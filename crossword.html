@@ -81,6 +81,12 @@ h1 .dot{color:var(--coral)}
 .su-add button{background:var(--bg2); border:3px solid var(--panel-line); font-size:24px}
 #suImgRow{display:flex; align-items:center; gap:10px; flex-wrap:wrap}
 #suImgRow button{background:var(--bg2); border:3px solid var(--panel-line); padding:0 14px}
+#suPaste{min-height:120px; border:3px dashed var(--coral); border-radius:16px; background:var(--coral-soft); display:flex; align-items:center; justify-content:center; text-align:center; padding:12px; cursor:pointer; outline:none; color:transparent; caret-color:transparent; overflow:hidden; position:relative; margin-bottom:10px}
+#suPaste::before{content:"📋 여기를 누르고 붙여넣기\A컴퓨터: Ctrl+V  ·  휴대폰·태블릿: 길게 눌러 [붙여넣기]"; white-space:pre-line; color:var(--ink); font-family:var(--font-title); font-size:20px; line-height:1.6; pointer-events:none}
+#suPaste:focus{border-style:solid; box-shadow:0 0 0 4px var(--yellow-strong)}
+#suPaste:focus::before{content:"📋 지금 붙여넣으세요!\A컴퓨터: Ctrl+V  ·  휴대폰·태블릿: 길게 눌러 [붙여넣기]"}
+#suPaste.drag{background:var(--yellow)}
+#suPaste *{display:none !important}
 #suImg img{max-height:150px; max-width:100%; border-radius:10px; border:2px solid var(--panel-line); cursor:zoom-in; display:block}
 .su-note{font-size:15px; color:var(--ink-soft); margin:6px 0 0}
 .su-row{display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap; padding-bottom:20px}
@@ -235,8 +241,9 @@ main{display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:st
       <h3>🎵 찬양</h3>
       <label for="suSong">찬양 제목</label><input id="suSong" type="text" placeholder="예: 십자가">
       <label>찬양 캡처</label>
-      <div id="suImgRow"><button id="suPick">📷 사진 고르기</button><span id="suImg"></span><button id="suDel" hidden>사진 지우기</button></div>
-      <p class="su-note">Ctrl+V로 붙여 넣어도 돼요. 사진을 누르면 크게 보여요.</p>
+      <div id="suPaste" contenteditable="true" role="textbox" aria-label="찬양 캡처를 붙여넣는 곳" spellcheck="false" inputmode="none"></div>
+      <div id="suImgRow"><button id="suClip">📋 붙여넣기</button><button id="suPick">📷 사진 고르기</button><span id="suImg"></span><button id="suDel" hidden>사진 지우기</button></div>
+      <p class="su-note">화면을 캡처한 뒤 위 칸에 바로 붙여넣으면 돼요. 사진 파일을 끌어다 놓아도 돼요. 사진을 누르면 크게 보여요.</p>
       <label for="suSongWords">찬양에서 고른 낱말 <small>(한 줄에 하나, "낱말 - 설명"처럼 써도 돼요)</small></label>
       <textarea id="suSongWords" placeholder="예:&#10;십자가 - 예수님이 달리신 나무"></textarea>
     </section>
@@ -947,10 +954,35 @@ async function takeFile(file){ try{ setSongImg(await shrinkImage(file)); }catch(
 $("#songFile").addEventListener("change", ev=>{ const f = ev.target.files[0]; ev.target.value = ""; if(f) takeFile(f); });
 $("#suPick").addEventListener("click", ()=>$("#songFile").click());
 $("#suDel").addEventListener("click", ()=>setSongImg(""));
+// 붙여넣기: 준비 화면 어디서든 Ctrl+V, 또는 붙여넣는 칸(휴대폰은 길게 눌러 붙여넣기)
+function clipImage(ev){
+  const dt = ev.clipboardData || ev.dataTransfer; if(!dt) return null;
+  const it = [...(dt.items||[])].find(i=>i.kind==="file" && i.type && i.type.startsWith("image/"));
+  if(it) return it.getAsFile();
+  return [...(dt.files||[])].find(f=>f.type && f.type.startsWith("image/")) || null;
+}
 document.addEventListener("paste", ev=>{
   if(!$("#setup").classList.contains("show")) return;
-  const it = [...((ev.clipboardData||{}).items||[])].find(i=>i.type && i.type.startsWith("image/"));
-  if(!it) return; ev.preventDefault(); takeFile(it.getAsFile());
+  const f = clipImage(ev);
+  if(f){ ev.preventDefault(); takeFile(f); return; }
+  if(ev.target && ev.target.id==="suPaste"){ ev.preventDefault(); toast("붙여넣을 사진이 없어요. 먼저 화면을 캡처해 주세요."); }
+});
+const pz = $("#suPaste");
+// 칸에 글자가 들어가지 않게 하고, 브라우저가 사진을 칸 안에 넣었으면 그 사진을 가져와요
+pz.addEventListener("input", async ()=>{
+  const img = pz.querySelector("img"); const src = img && img.src; pz.innerHTML = "";
+  if(src){ try{ const b = await (await fetch(src)).blob(); takeFile(new File([b], "capture", {type:b.type||"image/png"})); }catch(e){ toast("사진을 가져오지 못했어요. [📷 사진 고르기]를 써 주세요."); } }
+});
+pz.addEventListener("keydown", ev=>{ if(!(ev.ctrlKey||ev.metaKey) && ev.key.length===1) ev.preventDefault(); if(ev.key==="Enter") ev.preventDefault(); });
+pz.addEventListener("dragover", ev=>{ ev.preventDefault(); pz.classList.add("drag"); });
+pz.addEventListener("dragleave", ()=>pz.classList.remove("drag"));
+pz.addEventListener("drop", ev=>{ ev.preventDefault(); pz.classList.remove("drag"); const f = clipImage(ev); if(f) takeFile(f); else toast("사진 파일만 올릴 수 있어요"); });
+$("#suClip").addEventListener("click", async ()=>{
+  try{
+    const items = await navigator.clipboard.read();
+    for(const it of items){ const t = it.types.find(x=>x.startsWith("image/")); if(t){ const b = await it.getType(t); takeFile(new File([b], "capture", {type:t})); return; } }
+    toast("붙여넣을 사진이 없어요. 먼저 화면을 캡처해 주세요.");
+  }catch(e){ pz.focus(); toast("위 칸을 누르고 Ctrl+V (휴대폰은 길게 눌러 [붙여넣기]) 해 주세요", 4000); }
 });
 $("#suImg").addEventListener("click", ()=>{ if(!songImg) return; $("#imgView img").src = songImg; $("#imgView").classList.add("show"); });
 $("#imgView").addEventListener("click", ()=>$("#imgView").classList.remove("show"));
