@@ -59,32 +59,37 @@ h1 .dot{color:var(--coral)}
 .tbtn.tnew{background:var(--coral); border-color:var(--coral); color:#fff; box-shadow:0 4px 0 #c94b3d}
 #toast{position:fixed; left:50%; bottom:24px; transform:translateX(-50%); background:#24384a; color:#fff; font-family:var(--font-title); font-size:22px; padding:12px 22px; border-radius:999px; box-shadow:0 6px 20px rgba(0,0,0,.25); z-index:70; display:none; max-width:calc(100vw - 32px); text-align:center}
 #toast.show{display:block}
-/* 이번 주 말씀·찬양 */
-#week{display:flex; flex-wrap:wrap; align-items:stretch; gap:12px; background:var(--panel); border:3px solid var(--panel-line); border-radius:22px; padding:12px 14px; margin-bottom:12px; box-shadow:var(--shadow)}
-.wk-word{flex:3 1 340px; min-width:0; display:flex; gap:12px; align-items:flex-start}
-.wk-song{flex:1 1 200px; min-width:0; display:flex; gap:12px; align-items:center; background:var(--bg2); border-radius:16px; padding:8px 14px}
-.wk-ic{font-size:34px; line-height:1}
-.wk-label{font-family:var(--font-title); font-size:16px; color:var(--coral); letter-spacing:1px}
-.wk-ref{font-family:var(--font-title); font-size:clamp(22px,2.4vw,30px); line-height:1.25}
-.wk-text{font-size:clamp(18px,1.9vw,22px); line-height:1.5; margin-top:2px; word-break:keep-all}
-.wk-title{font-family:var(--font-title); font-size:clamp(22px,2.4vw,28px); line-height:1.25; word-break:keep-all}
-.wk-ex{display:inline-block; font-family:var(--font-body); font-size:14px; color:var(--ink-soft); border:2px dashed var(--panel-line); border-radius:999px; padding:0 8px; margin-left:6px; vertical-align:middle}
-.wk-img{display:block; max-width:100%; max-height:130px; border-radius:10px; border:2px solid var(--panel-line); background:#fff; cursor:zoom-in; padding:0; min-height:0; min-width:0}
-.wk-img img{display:block; max-width:100%; max-height:126px; border-radius:8px}
-.wk-up{background:var(--panel); border:2px dashed var(--coral); color:var(--ink); font-size:16px; padding:0 12px; margin-top:6px}
+/* 퍼즐 준비 화면 */
+#setup{position:fixed; inset:0; display:none; background:var(--bg); z-index:75; overflow-y:auto; padding:16px}
+#setup.show{display:block}
+.su-box{max-width:1100px; margin:0 auto; display:flex; flex-direction:column; gap:14px}
+.su-box h2{font-family:var(--font-title); font-weight:400; font-size:clamp(30px,4vw,42px); margin:4px 0 0}
+.su-lead{font-size:19px; margin:0; color:var(--ink-soft); word-break:keep-all}
+.su-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr)); gap:14px}
+.su-card{background:var(--panel); border:3px solid var(--panel-line); border-radius:22px; padding:16px 18px; box-shadow:var(--shadow); min-width:0}
+.su-card h3{font-family:var(--font-title); font-weight:400; font-size:26px; margin:0 0 4px}
+.su-card label{display:block; font-family:var(--font-title); font-size:18px; margin:12px 0 4px}
+.su-card label small{font-family:var(--font-body); font-size:14px; color:var(--ink-soft)}
+.su-card input, .su-card textarea{width:100%; font-family:var(--font-body); font-size:20px; border:3px solid var(--cell-line); border-radius:12px; padding:8px 12px; color:#24384a; background:#fff}
+.su-card input{height:52px}
+.su-card textarea{min-height:110px; resize:vertical}
+.chips{display:flex; flex-wrap:wrap; gap:8px; min-height:48px}
+.chips button{background:var(--coral-soft); color:var(--ink); border:2px solid var(--coral); font-size:19px; padding:0 14px}
+.chips .none{color:var(--ink-soft); font-size:16px; align-self:center}
+.su-add{display:flex; gap:8px; margin-top:8px}
+.su-add input{flex:1; min-width:0}
+.su-add button{background:var(--bg2); border:3px solid var(--panel-line); font-size:24px}
+#suImgRow{display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+#suImgRow button{background:var(--bg2); border:3px solid var(--panel-line); padding:0 14px}
+#suImg img{max-height:150px; max-width:100%; border-radius:10px; border:2px solid var(--panel-line); cursor:zoom-in; display:block}
+.su-note{font-size:15px; color:var(--ink-soft); margin:6px 0 0}
+.su-row{display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap; padding-bottom:20px}
+.su-row button{min-width:120px; font-size:22px; padding:0 22px}
+#suClose{background:var(--panel); border:3px solid var(--panel-line)}
+#suGo{font-size:26px; min-height:60px}
 #imgView{position:fixed; inset:0; display:none; align-items:center; justify-content:center; background:rgba(10,20,30,.85); z-index:90; padding:16px; cursor:zoom-out}
 #imgView.show{display:flex}
 #imgView img{max-width:100%; max-height:100%; border-radius:12px; background:#fff}
-#wfPrev{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:6px}
-#wfPrev img{max-height:110px; max-width:100%; border-radius:8px; border:2px solid #7fb7dc}
-#wfPrev button{background:#e6eef5; color:#24384a; font-size:17px; padding:0 12px}
-.wk-edit{align-self:center; background:var(--bg2); border:3px solid var(--panel-line); padding:0 14px}
-#weekForm .pop-box{text-align:left}
-#weekForm label{display:block; font-family:var(--font-title); font-size:18px; color:#24384a; margin:10px 0 4px}
-#weekForm input, #weekForm textarea{width:100%; font-family:var(--font-body); font-size:20px; border:3px solid #7fb7dc; border-radius:12px; padding:8px 12px; color:#24384a; background:#fff}
-#weekForm textarea{min-height:96px; resize:vertical}
-#weekForm .note{font-size:14px; color:#5a7184; margin:8px 0 0}
-#weekForm .ask-row{margin-top:16px; flex-wrap:wrap}
 #ask{position:fixed; inset:0; display:none; align-items:center; justify-content:center; background:rgba(15,34,50,.45); z-index:80; padding:16px}
 #ask.show{display:flex}
 #ask .pop-box{max-width:520px; width:100%; padding:24px 22px}
@@ -135,6 +140,7 @@ main{display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:st
 .card-empty .big{font-size:54px; line-height:1}
 .card-empty p{font-family:var(--font-title); font-size:24px; margin:10px 0 0; color:var(--ink)}
 .tag{display:inline-flex; align-items:center; gap:8px; background:var(--coral); color:#fff; font-family:var(--font-title); font-size:22px; padding:4px 14px; border-radius:999px}
+.src{display:inline-block; margin-left:8px; font-family:var(--font-title); font-size:18px; color:var(--ink); background:var(--bg2); border:2px solid var(--panel-line); padding:1px 12px; border-radius:999px}
 .len{display:inline-block; margin-left:8px; font-family:var(--font-title); font-size:20px; color:var(--coral); background:var(--coral-soft); padding:2px 12px; border-radius:999px}
 .clue{font-size:clamp(20px,2.2vw,26px); line-height:1.55; margin:14px 0; word-break:keep-all}
 .slots{display:flex; flex-wrap:wrap; gap:6px; margin:6px 0 14px}
@@ -194,18 +200,6 @@ main{display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:st
     </div>
   </header>
 
-  <section id="week" aria-label="말씀과 찬양">
-    <div class="wk-word"><span class="wk-ic" aria-hidden="true">📖</span><div>
-      <div class="wk-label">말씀<span class="wk-ex" id="wkEx" hidden>예시</span></div>
-      <div class="wk-ref" id="wkRef"></div><div class="wk-text" id="wkText"></div></div></div>
-    <div class="wk-song"><span class="wk-ic" aria-hidden="true">🎵</span><div>
-      <div class="wk-label">찬양</div><div class="wk-title" id="wkSong"></div>
-      <button class="wk-img" id="wkImg" hidden aria-label="찬양 캡처 크게 보기"><img alt="찬양 캡처"></button>
-      <button class="wk-up" id="wkUp">📷 캡처 올리기</button></div></div>
-    <input type="file" id="songFile" accept="image/*" hidden>
-    <button class="wk-edit" id="wkEdit">✏️ 고치기</button>
-  </section>
-
   <section id="teams" aria-label="모둠 점수판">
     <div class="teams-head">
       <strong>🏆 모둠 대항 점수판</strong>
@@ -225,19 +219,31 @@ main{display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:st
 
 <div id="toast" role="status"></div>
 <div id="imgView" role="dialog" aria-label="찬양 캡처 크게 보기"><img alt="찬양 캡처"></div>
-<div id="weekForm" class="ask-like" role="dialog" aria-modal="true" aria-labelledby="wfTitle" style="position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(15,34,50,.45);z-index:80;padding:16px">
-  <div class="pop-box" style="max-width:560px;width:100%;padding:22px">
-    <div id="wfTitle" style="font-family:var(--font-title);font-size:26px;color:#24384a">✏️ 말씀·찬양 고치기</div>
-    <label for="wfRef">말씀 (책 장:절)</label><input id="wfRef" type="text" placeholder="예: 요한복음 3장 16절">
-    <label for="wfText">말씀 내용 (개역개정)</label><textarea id="wfText" placeholder="성경을 보고 그대로 옮겨 써 주세요"></textarea>
-    <label for="wfSong">찬양 제목 (글로 쓰기, 안 써도 돼요)</label><input id="wfSong" type="text" placeholder="예: 십자가">
-    <label>찬양 캡처 사진</label>
-    <div id="wfPrev"><button id="wfPick">📷 사진 고르기</button><span id="wfPrevImg"></span><button id="wfDel" hidden>사진 지우기</button></div>
-    <p class="note" style="margin-top:4px">캡처한 화면을 고르거나, 이 창에서 Ctrl+V로 붙여 넣어도 돼요.</p>
-    <p class="note">여기서 고친 내용은 이 기기(이 브라우저)에만 저장돼요.</p>
-    <div class="ask-row"><button id="wfReset" style="background:#e6eef5;color:#24384a;padding:0 14px">처음 값으로</button><button id="wfNo" style="background:#e6eef5;color:#24384a;min-width:100px">취소</button><button class="btn-ok" id="wfYes" style="min-width:100px">저장</button></div>
+<div id="setup" role="dialog" aria-modal="true" aria-labelledby="suTitle"><div class="su-box">
+  <h2 id="suTitle">📝 퍼즐 준비</h2>
+  <p class="su-lead">말씀과 찬양을 넣고 [퍼즐 만들기]를 누르면, 주기도문·사도신경(새 번역) 낱말과 섞어서 퍼즐을 만들어요. 퍼즐이 시작되면 이 화면은 사라져요.</p>
+  <div class="su-grid">
+    <section class="su-card">
+      <h3>📖 말씀</h3>
+      <label for="suRef">책 장:절</label><input id="suRef" type="text" placeholder="예: 요한복음 3장 16절">
+      <label for="suText">말씀 내용 <small>(개역개정, 성경 그대로)</small></label><textarea id="suText"></textarea>
+      <label>말씀에서 뽑은 낱말 <small>(빼고 싶은 낱말은 누르세요)</small></label>
+      <div class="chips" id="suChips"></div>
+      <div class="su-add"><input id="suAdd" type="text" placeholder="낱말 더하기 (예: 영생)" aria-label="말씀 낱말 더하기"><button id="suAddBtn" aria-label="낱말 더하기">＋</button></div>
+    </section>
+    <section class="su-card">
+      <h3>🎵 찬양</h3>
+      <label for="suSong">찬양 제목</label><input id="suSong" type="text" placeholder="예: 십자가">
+      <label>찬양 캡처</label>
+      <div id="suImgRow"><button id="suPick">📷 사진 고르기</button><span id="suImg"></span><button id="suDel" hidden>사진 지우기</button></div>
+      <p class="su-note">Ctrl+V로 붙여 넣어도 돼요. 사진을 누르면 크게 보여요.</p>
+      <label for="suSongWords">찬양에서 고른 낱말 <small>(한 줄에 하나, "낱말 - 설명"처럼 써도 돼요)</small></label>
+      <textarea id="suSongWords" placeholder="예:&#10;십자가 - 예수님이 달리신 나무"></textarea>
+    </section>
   </div>
-</div>
+  <div class="su-row"><button id="suClose">닫기</button><button class="btn-ok" id="suGo">🧩 퍼즐 만들기</button></div>
+</div></div>
+<input type="file" id="songFile" accept="image/*" hidden>
 <div id="ask" role="dialog" aria-modal="true" aria-labelledby="askMsg"><div class="pop-box">
   <p id="askMsg"></p><input id="askInput" type="text" maxlength="12" autocomplete="off">
   <div class="ask-row"><button id="askNo">아니요</button><button class="btn-ok" id="askYes">네</button></div>
@@ -253,416 +259,164 @@ main{display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:st
 <script>
 /* ===== 퍼즐 데이터 (tools/make_puzzle.py 가 자동으로 바꿔 넣어요) ===== */
 const PUZZLE = /*PUZZLE_START*/{
- "rows": 14,
- "cols": 11,
+ "rows": 10,
+ "cols": 14,
  "entries": [
   {
-   "num": 3,
    "dir": "A",
-   "row": 2,
-   "col": 1,
-   "answer": "예수그리스도",
-   "clue": "하나님의 외아들, 우리 주님이에요. 사도신경에서 \"그 외아들 우리 주 ○○ ○○○를 믿사오니\"라고 고백해요."
-  },
-  {
-   "num": 4,
-   "dir": "A",
-   "row": 4,
-   "col": 0,
-   "answer": "목자",
-   "clue": "양을 돌보고 지켜 주는 사람이에요. 시편 23편 1절 \"여호와는 나의 ○○시니 내게 부족함이 없으리로다\". 찬양 「주는 나의 ○○」"
-  },
-  {
-   "num": 5,
-   "dir": "A",
-   "row": 4,
-   "col": 4,
-   "answer": "전도서",
-   "clue": "구약 성경 책 이름이에요. 잠언 다음, 아가 앞에 있어요."
-  },
-  {
-   "num": 7,
-   "dir": "A",
-   "row": 7,
-   "col": 4,
-   "answer": "주기도문",
-   "clue": "예수님이 가르쳐 주신 기도예요. \"하늘에 계신 우리 아버지여\"로 시작해요."
-  },
-  {
-   "num": 10,
-   "dir": "A",
-   "row": 9,
+   "row": 0,
    "col": 5,
-   "answer": "성경",
-   "clue": "하나님의 말씀이 담긴 책이에요. 모두 66권이에요."
+   "answer": "우편에앉아",
+   "clue": "하늘에 오르시어 전능하신 아버지 하나님 ○○○ ○○ 계시다가 (오른쪽이에요)",
+   "src": "사도신경",
+   "num": 1
   },
   {
-   "num": 11,
    "dir": "A",
-   "row": 10,
-   "col": 7,
-   "answer": "마가복음",
-   "clue": "신약 성경 두 번째 책이에요. 마태복음 다음에 있어요."
-  },
-  {
-   "num": 12,
-   "dir": "A",
-   "row": 11,
-   "col": 3,
-   "answer": "하나님나라",
-   "clue": "하나님이 다스리시는 나라예요. 주기도문에서 \"○○가 임하시오며\"라고 기도해요."
-  },
-  {
-   "num": 13,
-   "dir": "A",
-   "row": 12,
-   "col": 7,
-   "answer": "나사로",
-   "clue": "마르다와 마리아의 오빠예요. 예수님이 \"○○○야 나오라\" 하시며 다시 살리셨어요."
-  },
-  {
-   "num": 14,
-   "dir": "A",
-   "row": 13,
+   "row": 1,
    "col": 2,
-   "answer": "천국",
-   "clue": "하나님이 계신 하늘나라예요. 찬양 「○○은 마치」"
+   "answer": "사랑",
+   "clue": "요한복음 3장 16절 “하나님이 세상을 이처럼 ○○하사 독생자를 주셨으니 이는 …”",
+   "src": "말씀",
+   "num": 2
   },
   {
-   "num": 1,
-   "dir": "D",
-   "row": 0,
-   "col": 4,
-   "answer": "갈릴리",
-   "clue": "베드로가 고기를 잡던 호수예요. 예수님이 그 물 위를 걸으셨어요. \"○○○ 바다\""
-  },
-  {
-   "num": 2,
-   "dir": "D",
-   "row": 0,
-   "col": 6,
-   "answer": "고린도전서",
-   "clue": "로마서 다음에 있는 신약 성경 책이에요. 13장은 '사랑장'이라고 불러요."
-  },
-  {
-   "num": 3,
-   "dir": "D",
+   "dir": "A",
    "row": 2,
-   "col": 1,
-   "answer": "예배자",
-   "clue": "하나님께 예배드리는 사람이에요. 찬양 「나는 ○○○입니다」"
+   "col": 5,
+   "answer": "아버지하나님",
+   "clue": "나는 전능하신 ○○○ ○○○, 천지의 창조주를 믿습니다",
+   "src": "사도신경",
+   "num": 4
   },
   {
-   "num": 4,
-   "dir": "D",
+   "dir": "A",
    "row": 4,
    "col": 0,
-   "answer": "목동",
-   "clue": "양을 치는 아이예요. 다윗도 어릴 때 ○○이었어요."
+   "answer": "시험에빠지지",
+   "clue": "우리를 ○○○ ○○○ 않게 하시고",
+   "src": "주기도문",
+   "num": 6
   },
   {
-   "num": 5,
-   "dir": "D",
+   "dir": "A",
    "row": 4,
-   "col": 4,
-   "answer": "전신갑주",
-   "clue": "에베소서 6장 11절 \"하나님의 ○○ ○○를 입으라\". 찬양 「성결파워 ○○○○」"
-  },
-  {
-   "num": 6,
-   "dir": "D",
-   "row": 6,
-   "col": 6,
-   "answer": "사도신경",
-   "clue": "예배 때 다 함께 외우는 신앙 고백이에요. \"전능하사 천지를 만드신 하나님 아버지를 내가 믿사오며\"로 시작해요."
-  },
-  {
-   "num": 8,
-   "dir": "D",
-   "row": 8,
-   "col": 8,
-   "answer": "십자가",
-   "clue": "예수님이 우리 죄 때문에 달리신 나무예요. 같은 제목의 찬양 「○○○」도 있어요."
-  },
-  {
-   "num": 9,
-   "dir": "D",
-   "row": 8,
-   "col": 10,
-   "answer": "새마음",
-   "clue": "하나님이 주시는 새로운 마음이에요. 에스겔 36장 26절 \"새 ○○을 너희에게 주되\". 찬양 「○ ○○」"
-  },
-  {
-   "num": 10,
-   "dir": "D",
-   "row": 9,
-   "col": 5,
-   "answer": "성령님",
-   "clue": "우리 마음속에 함께 계시는 하나님이에요. 사도신경에서 \"○○을 믿사오며\"라고 고백해요. 찬양 「○○○」도 있어요."
-  },
-  {
-   "num": 11,
-   "dir": "D",
-   "row": 10,
    "col": 7,
-   "answer": "마라나타",
-   "clue": "\"주님, 어서 오세요!\"라는 뜻의 말이에요. 같은 제목의 찬양도 있어요."
+   "answer": "악에서구하소서",
+   "clue": "우리를 시험에 빠지지 않게 하시고, ○○○ ○○○○",
+   "src": "주기도문",
+   "num": 7
   },
   {
-   "num": 12,
+   "dir": "A",
+   "row": 6,
+   "col": 5,
+   "answer": "전능하신",
+   "clue": "나는 ○○○○ 아버지 하나님, 천지의 창조주를 믿습니다",
+   "src": "사도신경",
+   "num": 9
+  },
+  {
+   "dir": "A",
+   "row": 8,
+   "col": 6,
+   "answer": "영생",
+   "clue": "요한복음 3장 16절 “… 자마다 멸망하지 않고 ○○을 얻게 하려 하심이라”",
+   "src": "말씀",
+   "num": 10
+  },
+  {
    "dir": "D",
-   "row": 11,
-   "col": 3,
-   "answer": "하박국",
-   "clue": "구약 성경 책 이름이에요. 나훔 다음, 스바냐 앞에 있어요. 찬양 「무화과 나뭇잎이 마르고」의 말씀이 이 책에 나와요."
+   "row": 0,
+   "col": 5,
+   "answer": "우리아버지",
+   "clue": "하늘에 계신 ○○ ○○○",
+   "src": "주기도문",
+   "num": 1
+  },
+  {
+   "dir": "D",
+   "row": 1,
+   "col": 2,
+   "answer": "사흘만에",
+   "clue": "장사된 지 ○○ ○○ 죽은 자 가운데서 다시 살아나셨으며 (3일 만이에요)",
+   "src": "사도신경",
+   "num": 2
+  },
+  {
+   "dir": "D",
+   "row": 1,
+   "col": 13,
+   "answer": "죄를용서받는것",
+   "clue": "성도의 교제와 ○○ ○○○○ ○과 몸의 부활과",
+   "src": "사도신경",
+   "num": 3
+  },
+  {
+   "dir": "D",
+   "row": 2,
+   "col": 8,
+   "answer": "하늘에계신",
+   "clue": "○○○ ○○ 우리 아버지",
+   "src": "주기도문",
+   "num": 5
+  },
+  {
+   "dir": "D",
+   "row": 5,
+   "col": 6,
+   "answer": "권능과영광",
+   "clue": "나라와 ○○○ ○○이 영원히 아버지의 것입니다",
+   "src": "주기도문",
+   "num": 8
   }
  ],
- "notPlaced": [
-  "여호와닛시",
-  "삭개오",
-  "세상의빛",
-  "다윗",
-  "향유옥합",
-  "이사야",
-  "야곱"
- ]
+ "notPlaced": []
 }/*PUZZLE_END*/;
 
-/* ===== 낱말 창고: [새로운 낱말로 시작]을 누르면 여기서 낱말을 골라 새 퍼즐을 만들어요 =====
-   낱말을 더하려면 {"answer":"낱말","clue":"설명"}, 줄을 같은 모양으로 더 써 넣으면 돼요. */
-/* ===== 이번 주 말씀·찬양: 매주 여기 세 줄을 바꾸면 모든 기기에 똑같이 나와요 ===== */
-const WEEK = {
+/* ===== 처음 열었을 때 준비 화면에 미리 채워 둘 말씀·찬양 =====
+   songWords 는 한 줄에 낱말 하나("낱말 - 설명"도 돼요) */
+const SAMPLE = {
   ref:  "요한복음 3장 16절",
   text: "하나님이 세상을 이처럼 사랑하사 독생자를 주셨으니 이는 그를 믿는 자마다 멸망하지 않고 영생을 얻게 하려 하심이라",
-  song: "십자가",
-  example: true   /* 이번 주 말씀으로 바꾼 뒤에는 false 로 바꾸면 '예시' 표시가 사라져요 */
+  song: "",
+  songWords: ""
 };
 
+/* ===== 언제나 들어가는 낱말: 주기도문·사도신경 (새 번역, 2004) ===== */
 const WORD_BANK = /*BANK_START*/[
-{
-"answer": "사도신경",
-"clue": "예배 때 다 함께 외우는 신앙 고백이에요. \"전능하사 천지를 만드신 하나님 아버지를 내가 믿사오며\"로 시작해요."
-},
-{
-"answer": "주기도문",
-"clue": "예수님이 가르쳐 주신 기도예요. \"하늘에 계신 우리 아버지여\"로 시작해요."
-},
-{
-"answer": "예수그리스도",
-"clue": "하나님의 외아들, 우리 주님이에요. 사도신경에서 \"그 외아들 우리 주 ○○ ○○○를 믿사오니\"라고 고백해요."
-},
-{
-"answer": "성령님",
-"clue": "우리 마음속에 함께 계시는 하나님이에요. 사도신경에서 \"○○을 믿사오며\"라고 고백해요. 찬양 「○○○」도 있어요."
-},
-{
-"answer": "하나님나라",
-"clue": "하나님이 다스리시는 나라예요. 주기도문에서 \"○○가 임하시오며\"라고 기도해요."
-},
-{
-"answer": "십자가",
-"clue": "예수님이 우리 죄 때문에 달리신 나무예요. 같은 제목의 찬양 「○○○」도 있어요."
-},
-{
-"answer": "마라나타",
-"clue": "\"주님, 어서 오세요!\"라는 뜻의 말이에요. 같은 제목의 찬양도 있어요."
-},
-{
-"answer": "예배자",
-"clue": "하나님께 예배드리는 사람이에요. 찬양 「나는 ○○○입니다」"
-},
-{
-"answer": "목자",
-"clue": "양을 돌보고 지켜 주는 사람이에요. 시편 23편 1절 \"여호와는 나의 ○○시니 내게 부족함이 없으리로다\". 찬양 「주는 나의 ○○」"
-},
-{
-"answer": "목동",
-"clue": "양을 치는 아이예요. 다윗도 어릴 때 ○○이었어요."
-},
-{
-"answer": "천국",
-"clue": "하나님이 계신 하늘나라예요. 찬양 「○○은 마치」"
-},
-{
-"answer": "전신갑주",
-"clue": "에베소서 6장 11절 \"하나님의 ○○ ○○를 입으라\". 찬양 「성결파워 ○○○○」"
-},
-{
-"answer": "새마음",
-"clue": "하나님이 주시는 새로운 마음이에요. 에스겔 36장 26절 \"새 ○○을 너희에게 주되\". 찬양 「○ ○○」"
-},
-{
-"answer": "하박국",
-"clue": "구약 성경 책 이름이에요. 나훔 다음, 스바냐 앞에 있어요. 찬양 「무화과 나뭇잎이 마르고」의 말씀이 이 책에 나와요."
-},
-{
-"answer": "갈릴리",
-"clue": "베드로가 고기를 잡던 호수예요. 예수님이 그 물 위를 걸으셨어요. \"○○○ 바다\""
-},
-{
-"answer": "나사로",
-"clue": "마르다와 마리아의 오빠예요. 예수님이 \"○○○야 나오라\" 하시며 다시 살리셨어요."
-},
-{
-"answer": "성경",
-"clue": "하나님의 말씀이 담긴 책이에요. 모두 66권이에요."
-},
-{
-"answer": "마가복음",
-"clue": "신약 성경 두 번째 책이에요. 마태복음 다음에 있어요."
-},
-{
-"answer": "고린도전서",
-"clue": "로마서 다음에 있는 신약 성경 책이에요. 13장은 '사랑장'이라고 불러요."
-},
-{
-"answer": "전도서",
-"clue": "구약 성경 책 이름이에요. 잠언 다음, 아가 앞에 있어요."
-},
-{
-"answer": "삭개오",
-"clue": "키가 작아서 예수님을 보려고 나무 위에 올라간 세리예요."
-},
-{
-"answer": "여호와닛시",
-"clue": "\"여호와는 나의 깃발\"이라는 뜻이에요. 모세가 쌓은 제단 이름이에요(출애굽기 17장 15절)."
-},
-{
-"answer": "야곱",
-"clue": "이삭의 아들, 에서의 동생이에요. 하늘까지 닿은 사닥다리 꿈을 꾸었어요."
-},
-{
-"answer": "이사야",
-"clue": "\"한 아기가 우리에게 났고\"라고 예수님 오실 일을 미리 전한 예언자예요. 같은 이름의 성경 책도 있어요."
-},
-{
-"answer": "다윗",
-"clue": "물맷돌로 골리앗을 이긴 소년이에요. 나중에 이스라엘의 왕이 되었어요."
-},
-{
-"answer": "세상의빛",
-"clue": "마태복음 5장 14절 \"너희는 ○○○ ○이라\""
-},
-{
-"answer": "향유옥합",
-"clue": "예수님께 부어 드린 귀한 향기름과 그 그릇이에요."
-},
-{
-"answer": "베들레헴",
-"clue": "예수님이 태어나신 작은 마을이에요. '다윗의 동네'라고도 불러요."
-},
-{
-"answer": "구유",
-"clue": "소나 말의 밥그릇이에요. 아기 예수님이 여기에 누우셨어요. 누가복음 2장 7절 \"강보로 싸서 ○○에 뉘었으니\""
-},
-{
-"answer": "마리아",
-"clue": "예수님의 어머니예요. 천사에게 아기 예수님이 오신다는 소식을 들었어요."
-},
-{
-"answer": "요셉",
-"clue": "마리아의 남편이에요. 꿈에 천사를 만나 하나님 말씀에 순종했어요."
-},
-{
-"answer": "목자들",
-"clue": "밤에 들에서 양을 지키다가 천사에게 예수님 나신 소식을 들은 사람들이에요."
-},
-{
-"answer": "목수",
-"clue": "요셉이 하던 일이에요. 나무로 집이나 물건을 만들어요."
-},
-{
-"answer": "동방박사",
-"clue": "동쪽 나라에서 별을 따라와 아기 예수님께 선물을 드린 사람들이에요. 찬양 「저기 저 별이」도 이 이야기예요."
-},
-{
-"answer": "천사",
-"clue": "하나님의 소식을 전하는 하늘의 심부름꾼이에요."
-},
-{
-"answer": "가브리엘",
-"clue": "마리아에게 예수님이 태어나실 것을 알려 준 천사의 이름이에요."
-},
-{
-"answer": "임마누엘",
-"clue": "\"하나님이 우리와 함께 계시다\"라는 뜻의 이름이에요(마태복음 1장 23절)."
-},
-{
-"answer": "성탄절",
-"clue": "예수님이 태어나신 것을 기뻐하는 날, 12월 25일이에요."
-},
-{
-"answer": "대림절",
-"clue": "성탄절 전 4주 동안 예수님 오심을 기다리며 준비하는 때예요. 지금이 바로 이때예요!"
-},
-{
-"answer": "크리스마스",
-"clue": "성탄절을 영어로 부르는 말이에요."
-},
-{
-"answer": "아기예수",
-"clue": "구유에 누워 계신 ○○ ○○님이에요."
-},
-{
-"answer": "구세주",
-"clue": "세상을 죄에서 구해 주시는 분, 바로 예수님이에요."
-},
-{
-"answer": "나사렛",
-"clue": "예수님이 어린 시절을 보내며 자라신 마을이에요."
-},
-{
-"answer": "헤롯왕",
-"clue": "아기 예수님을 해치려고 했던 나쁜 왕이에요."
-},
-{
-"answer": "유대인의왕",
-"clue": "동방박사들이 찾아온 아기 왕이에요. 마태복음 2장 2절 \"○○○의 ○으로 나신 이가 어디 계시냐\""
-},
-{
-"answer": "세례요한",
-"clue": "예수님보다 조금 먼저 태어나, 예수님 오실 길을 준비한 사람이에요."
-},
-{
-"answer": "하나님",
-"clue": "세상을 너무나 사랑하셔서 아기 예수님을 보내 주신 분이에요(요한복음 3장 16절)."
-},
-{
-"answer": "예루살렘",
-"clue": "동방박사들이 아기 왕을 찾으러 먼저 들른 큰 도시예요."
-},
-{
-"answer": "이스라엘",
-"clue": "하나님이 택하신 백성, 예수님이 태어나신 나라예요."
-},
-{
-"answer": "엘리사벳",
-"clue": "세례 요한의 어머니예요. 마리아의 친척이에요."
-},
-{
-"answer": "마구간",
-"clue": "소와 말이 사는 집이에요. 그 안에 구유가 있어요."
-},
-{
-"answer": "유향",
-"clue": "동방박사의 선물 중 하나예요. 좋은 향기가 나요."
-},
-{
-"answer": "황금",
-"clue": "동방박사의 선물 중 하나예요. 반짝이는 귀한 금이에요."
-},
-{
-"answer": "몰약",
-"clue": "동방박사의 선물 중 하나예요. 향기가 나는 귀한 약이에요."
-},
-{
-"answer": "영광",
-"clue": "누가복음 2장 14절 \"지극히 높은 곳에서는 하나님께 ○○이요\""
-},
-{
-"answer": "평화",
-"clue": "누가복음 2장 14절 \"땅에서는 하나님이 기뻐하신 사람들 중에 ○○로다\""
-}
+ {"src": "주기도문", "answer": "하늘에계신", "clue": "○○○ ○○ 우리 아버지"},
+ {"src": "주기도문", "answer": "우리아버지", "clue": "하늘에 계신 ○○ ○○○"},
+ {"src": "주기도문", "answer": "아버지의이름", "clue": "○○○○ ○○을 거룩하게 하시며"},
+ {"src": "주기도문", "answer": "거룩하게", "clue": "아버지의 이름을 ○○○○ 하시며"},
+ {"src": "주기도문", "answer": "아버지의나라", "clue": "○○○○ ○○가 오게 하시며"},
+ {"src": "주기도문", "answer": "아버지의뜻", "clue": "○○○○ ○이 하늘에서와 같이 땅에서도 이루어지게 하소서"},
+ {"src": "주기도문", "answer": "일용할양식", "clue": "오늘 우리에게 ○○○ ○○을 주시고 (날마다 먹는 음식이에요)"},
+ {"src": "주기도문", "answer": "잘못한사람", "clue": "우리가 우리에게 ○○○ ○○을 용서하여 준 것 같이"},
+ {"src": "주기도문", "answer": "시험에빠지지", "clue": "우리를 ○○○ ○○○ 않게 하시고"},
+ {"src": "주기도문", "answer": "악에서구하소서", "clue": "우리를 시험에 빠지지 않게 하시고, ○○○ ○○○○"},
+ {"src": "주기도문", "answer": "권능과영광", "clue": "나라와 ○○○ ○○이 영원히 아버지의 것입니다"},
+ {"src": "주기도문", "answer": "영원히", "clue": "나라와 권능과 영광이 ○○○ 아버지의 것입니다"},
+ {"src": "주기도문", "answer": "아멘", "clue": "기도를 마칠 때 하는 말이에요. \"그대로 이루어지기를 바랍니다\"라는 뜻이에요."},
+ {"src": "사도신경", "answer": "전능하신", "clue": "나는 ○○○○ 아버지 하나님, 천지의 창조주를 믿습니다"},
+ {"src": "사도신경", "answer": "아버지하나님", "clue": "나는 전능하신 ○○○ ○○○, 천지의 창조주를 믿습니다"},
+ {"src": "사도신경", "answer": "천지의창조주", "clue": "나는 전능하신 아버지 하나님, ○○○ ○○○를 믿습니다 (하늘과 땅을 만드신 분이에요)"},
+ {"src": "사도신경", "answer": "유일하신아들", "clue": "나는 그의 ○○○○ ○○, 우리 주 예수 그리스도를 믿습니다"},
+ {"src": "사도신경", "answer": "예수그리스도", "clue": "나는 그의 유일하신 아들, 우리 주 ○○ ○○○○를 믿습니다"},
+ {"src": "사도신경", "answer": "성령으로", "clue": "그는 ○○○○ 잉태되어 동정녀 마리아에게서 나시고"},
+ {"src": "사도신경", "answer": "동정녀마리아", "clue": "그는 성령으로 잉태되어 ○○○ ○○○에게서 나시고"},
+ {"src": "사도신경", "answer": "본디오빌라도", "clue": "○○○ ○○○에게 고난을 받아"},
+ {"src": "사도신경", "answer": "고난", "clue": "본디오 빌라도에게 ○○을 받아 (아프고 힘든 일이에요)"},
+ {"src": "사도신경", "answer": "십자가", "clue": "○○○에 못 박혀 죽으시고"},
+ {"src": "사도신경", "answer": "사흘만에", "clue": "장사된 지 ○○ ○○ 죽은 자 가운데서 다시 살아나셨으며 (3일 만이에요)"},
+ {"src": "사도신경", "answer": "우편에앉아", "clue": "하늘에 오르시어 전능하신 아버지 하나님 ○○○ ○○ 계시다가 (오른쪽이에요)"},
+ {"src": "사도신경", "answer": "심판하러", "clue": "거기로부터 살아 있는 자와 죽은 자를 ○○○○ 오십니다"},
+ {"src": "사도신경", "answer": "성령을믿으며", "clue": "나는 ○○○ ○○○, 거룩한 공교회와"},
+ {"src": "사도신경", "answer": "거룩한공교회", "clue": "나는 성령을 믿으며, ○○○ ○○○와 성도의 교제와"},
+ {"src": "사도신경", "answer": "성도의교제", "clue": "거룩한 공교회와 ○○○ ○○와 죄를 용서받는 것과"},
+ {"src": "사도신경", "answer": "죄를용서받는것", "clue": "성도의 교제와 ○○ ○○○○ ○과 몸의 부활과"},
+ {"src": "사도신경", "answer": "몸의부활", "clue": "○○ ○○과 영원한 삶을 믿습니다"},
+ {"src": "사도신경", "answer": "영원한삶", "clue": "몸의 부활과 ○○○ ○을 믿습니다"}
 ]/*BANK_END*/;
 
 (function(){
@@ -797,7 +551,7 @@ function renderCard(){
   }
   const e = byId[sel], h = state.hints[e.id]||0, solved = !!state.solved[e.id];
   const slots = e.syl.map((s,i)=> solved ? `<span class="ok">${s}</span>` : (i<h ? `<span>${s}</span>` : `<span class="empty">○</span>`)).join("");
-  let html = `<div><span class="tag">${arrow(e.dir)} ${dirName(e.dir)} ${e.num}번</span><span class="len">${e.syl.length}글자</span></div>
+  let html = `<div><span class="tag">${arrow(e.dir)} ${dirName(e.dir)} ${e.num}번</span><span class="len">${e.syl.length}글자</span>${e.src?`<span class="src">${esc(e.src)}</span>`:""}</div>
     <p class="clue">${esc(e.clue)}</p><div class="slots" aria-label="${e.syl.length}글자">${slots}</div>`;
   if(solved){
     html += `<div class="solved-msg">✅ 맞혔어요! 정답: ${e.answer}</div>`;
@@ -947,20 +701,23 @@ $("#addTeam").addEventListener("click", ()=>{ if(teams.list.length>=8) return; t
 $("#zeroTeam").addEventListener("click", async ()=>{ if(!(await ask("모든 모둠 점수를 0으로 할까요?"))) return; teams.list.forEach(t=>t.score=0); save(); renderTeams(); });
 
 // ===== 새 퍼즐 만들기 (낱말 창고에서 골라 자동 배치 + 검사) =====
-const SIZE = 15, TARGET = 18, ATTEMPTS = 400;
+const SIZE = 15, TARGET = 18, ATTEMPTS = 1200;
 const rnd = n => Math.floor(Math.random()*n);
 function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=rnd(i+1); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 const sylOf = w => Array.from(w.replace(/\s/g,""));
 
-function tryBuild(avoid){
+function tryBuild(bank, avoid){
   const G = Array.from({length:SIZE}, () => Array(SIZE).fill(null));
   const D = Array.from({length:SIZE}, () => Array(SIZE).fill(""));
-  const pool = shuffle(WORD_BANK.map(w => ({w, s:sylOf(w.answer), k:Math.random()*4 + (avoid.has(w.answer)?8:0)})));
+  // 말씀·찬양 낱말(main)을 먼저, 그 낱말과 글자가 겹치는 구절(다리 낱말)을 그다음에 놓아요
+  const mains = bank.filter(w=>w.main).map(w=>new Set(sylOf(w.answer)));
+  const bridge = w => w.main ? 0 : mains.filter(ms=>sylOf(w.answer).some(ch=>ms.has(ch))).length;
+  const pool = shuffle(bank.map(w => ({w, s:sylOf(w.answer), b:bridge(w), k:Math.random()*4 + (w.main?0:5) - bridge(w)*2 + (avoid.has(w.answer)?3:0)})));
   pool.sort((a,b) => a.k-b.k);
+  const inG = (a,b) => a>=0&&b>=0&&a<SIZE&&b<SIZE;
   const fits = (s,r,c,d) => {
     const dr = d==="A"?0:1, dc = d==="A"?1:0, n = s.length, er = r+dr*(n-1), ec = c+dc*(n-1);
     if(r<0||c<0||er>=SIZE||ec>=SIZE) return false;
-    const inG = (a,b) => a>=0&&b>=0&&a<SIZE&&b<SIZE;
     if(inG(r-dr,c-dc) && G[r-dr][c-dc]) return false;
     if(inG(er+dr,ec+dc) && G[er+dr][ec+dc]) return false;
     let inter = 0;
@@ -972,27 +729,35 @@ function tryBuild(avoid){
     return inter>0 && inter<n;
   };
   const placed = [];
-  const put = (x,r,c,d) => { const dr=d==="A"?0:1, dc=d==="A"?1:0;
-    x.s.forEach((ch,i)=>{ G[r+dr*i][c+dc*i]=ch; D[r+dr*i][c+dc*i]+=d; }); placed.push({x,r,c,d}); };
-  let fi = pool.findIndex(x => x.s.length>=4); if(fi<0) fi = 0;
+  const put = (x,r,c,d) => { const dr=d==="A"?0:1, dc=d==="A"?1:0, prev=[];
+    x.s.forEach((ch,i)=>{ const a=r+dr*i, b=c+dc*i; prev.push([a,b,G[a][b],D[a][b]]); G[a][b]=ch; D[a][b]+=d; });
+    placed.push({x,r,c,d,prev}); };
+  const unput = () => { const p = placed.pop(); p.prev.forEach(([a,b,g,dd])=>{ G[a][b]=g; D[a][b]=dd; }); return p; };
+  const cands = x => { const out = [];
+    for(const p of placed){
+      const pdr=p.d==="A"?0:1, pdc=p.d==="A"?1:0, nd=p.d==="A"?"D":"A", ndr=nd==="A"?0:1, ndc=nd==="A"?1:0;
+      p.x.s.forEach((pch,j)=> x.s.forEach((ch,k)=>{
+        if(ch!==pch) return;
+        const rr=p.r+pdr*j-ndr*k, cc=p.c+pdc*j-ndc*k;
+        if(fits(x.s,rr,cc,nd)) out.push([rr,cc,nd]);
+      }));
+    }
+    return out; };
+  const clash = a => placed.some(p => p.x.s.join("").includes(a.s.join("")) || a.s.join("").includes(p.x.s.join("")));
+  const tryPlace = x => { if(clash(x)) return false; const cs = cands(x); if(!cs.length) return false;
+    const [rr,cc,nd] = cs[rnd(cs.length)]; put(x,rr,cc,nd); return true; };
+
+  const firsts = pool.map((x,i)=>i).filter(i => pool[i].s.length>=4 && (pool[i].b>0 || Math.random()<.3));
+  let fi = firsts.length ? firsts[rnd(Math.min(firsts.length,4))] : pool.findIndex(x => x.s.length>=4); if(fi<0) fi = 0;
   const first = pool.splice(fi,1)[0], d0 = Math.random()<.5?"A":"D", mid = SIZE>>1, off = (SIZE-first.s.length)>>1;
   put(first, d0==="A"?mid:off, d0==="A"?off:mid, d0);
-  const clash = a => placed.some(p => p.x.s.join("").includes(a.s.join("")) || a.s.join("").includes(p.x.s.join("")));
+
+  // 말씀·찬양 낱말이 앞쪽에 있으니 먼저 자리를 잡아요
   let progress = true;
   while(progress && placed.length<TARGET){
     progress = false;
     for(let i=0; i<pool.length && placed.length<TARGET; i++){
-      const x = pool[i]; if(clash(x)) continue;
-      const cands = [];
-      for(const p of placed){
-        const pdr=p.d==="A"?0:1, pdc=p.d==="A"?1:0, nd=p.d==="A"?"D":"A", ndr=nd==="A"?0:1, ndc=nd==="A"?1:0;
-        p.x.s.forEach((pch,j)=> x.s.forEach((ch,k)=>{
-          if(ch!==pch) return;
-          const rr=p.r+pdr*j-ndr*k, cc=p.c+pdc*j-ndc*k;
-          if(fits(x.s,rr,cc,nd)) cands.push([rr,cc,nd]);
-        }));
-      }
-      if(cands.length){ const [rr,cc,nd]=cands[rnd(cands.length)]; put(x,rr,cc,nd); pool.splice(i,1); i--; progress=true; }
+      if(tryPlace(pool[i])){ pool.splice(i,1); i--; progress = true; }
     }
   }
   return placed;
@@ -1001,7 +766,7 @@ function toPuzzle(placed){
   let r0=99,r1=-1,c0=99,c1=-1;
   placed.forEach(p=>{ const n=p.x.s.length; r0=Math.min(r0,p.r); c0=Math.min(c0,p.c);
     r1=Math.max(r1,p.r+(p.d==="D"?n-1:0)); c1=Math.max(c1,p.c+(p.d==="A"?n-1:0)); });
-  const entries = placed.map(p=>({dir:p.d, row:p.r-r0, col:p.c-c0, answer:p.x.w.answer, clue:p.x.w.clue}));
+  const entries = placed.map(p=>({dir:p.d, row:p.r-r0, col:p.c-c0, answer:p.x.w.answer, clue:p.x.w.clue, src:p.x.w.src||""}));
   const starts = [...new Set(entries.map(e=>e.row*100+e.col))].sort((a,b)=>a-b);
   entries.forEach(e=>{ e.num = starts.indexOf(e.row*100+e.col)+1; });
   entries.sort((a,b)=> a.dir===b.dir ? a.num-b.num : (a.dir==="A"?-1:1));
@@ -1023,34 +788,26 @@ function verify(P){
     for(const [a,b] of [[r+1,c],[r-1,c],[r,c+1],[r,c-1]]){ const k=a+","+b; if(!seen.has(k) && a>=0&&b>=0&&a<P.rows&&b<P.cols&&g[a][b]){ seen.add(k); q.push(k); } } }
   return seen.size===cells.length;
 }
-function makeNewPuzzle(){
-  const avoid = new Set(E.map(e=>e.answer));
+function makeNewPuzzle(bank){
+  const avoid = new Set(E ? E.map(e=>e.answer) : []);
   let best = null, bestScore = -1e9;
   for(let t=0;t<ATTEMPTS;t++){
-    const placed = tryBuild(avoid);
+    const placed = tryBuild(bank, avoid);
     const P = toPuzzle(placed);
-    const fresh = placed.filter(p=>!avoid.has(p.x.w.answer)).length;
-    const score = placed.length*100 + fresh*40 - P.rows*P.cols*0.6 - Math.abs(P.rows-P.cols)*8;
+    const mainN = placed.filter(p=>p.x.w.main).length, fresh = placed.filter(p=>!avoid.has(p.x.w.answer)).length;
+    const score = placed.length*100 + mainN*400 + fresh*15 - P.rows*P.cols*0.6 - Math.abs(P.rows-P.cols)*8;
     if(score>bestScore && verify(P)){ best=P; bestScore=score; }
   }
   return best;
 }
 let toastTimer = null;
-function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove("show"), 2600); }
+function toast(msg, ms){ const t=$("#toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove("show"), ms||2600); }
 
 function start(P){
   usePuzzle(P); load(); sel=null; choosing=null; focusCell=null;
   buildBoard(); fitBoard(); paint(); renderCard();
 }
-$("#btnNew").addEventListener("click", async ()=>{
-  if(!(await ask("새로운 낱말로 새 퍼즐을 만들까요?\n지금 퍼즐에서 맞힌 기록은 사라져요.\n(모둠 점수는 그대로예요)"))) return;
-  const P = makeNewPuzzle();
-  if(!P){ toast("퍼즐을 만들지 못했어요. 한 번 더 눌러 주세요."); return; }
-  try{ localStorage.setItem(KEY_CURRENT, JSON.stringify(P)); }catch(e){}
-  usePuzzle(P); try{ localStorage.removeItem(KEY); }catch(e){}
-  start(P);
-  toast(`🎲 새 퍼즐이에요! 낱말 ${P.entries.length}개`);
-});
+$("#btnNew").addEventListener("click", ()=>openSetup());
 
 // ===== 전체화면 (버튼 또는 F11) =====
 const fullBtn = $("#btnFull");
@@ -1068,30 +825,98 @@ fullBtn.addEventListener("click", ()=>{
 document.addEventListener("fullscreenchange", ()=>{ fullLabel(); setTimeout(fitBoard, 100); });
 document.addEventListener("webkitfullscreenchange", ()=>{ fullLabel(); setTimeout(fitBoard, 100); });
 
-// ===== 이번 주 말씀·찬양 =====
-const KEY_WEEK = "yunyeonbu-crossword-week";
-function getWeek(){ try{ const w = JSON.parse(localStorage.getItem(KEY_WEEK)||"null"); if(w && (w.ref||w.text||w.song)) return Object.assign({}, w, {example:false}); }catch(e){} return WEEK; }
-function renderWeek(){
-  const w = getWeek();
-  $("#wkRef").textContent = w.ref || "";
-  $("#wkText").textContent = w.text ? `“${w.text}”` : "";
-  $("#wkSong").textContent = w.song ? `「${w.song}」` : "";
-  const img = getSongImg();
-  $("#wkImg").hidden = !img; if(img) $("#wkImg img").src = img;
-  $("#wkUp").hidden = !!img;
-  $("#wkEx").hidden = !w.example;
-  setTimeout(fitBoard, 0);
-}
-// 찬양 캡처 사진 (이 기기에 저장)
+// ===== 퍼즐 준비 화면 (말씀·찬양 입력 → 낱말 뽑기 → 퍼즐 만들기) =====
+const KEY_SETUP = "yunyeonbu-crossword-setup";
 const KEY_SONGIMG = "yunyeonbu-crossword-songimg";
-function getSongImg(){ try{ return localStorage.getItem(KEY_SONGIMG) || ""; }catch(e){ return memImg || ""; } }
-let memImg = "";
-function setSongImg(d){
-  memImg = d || "";
-  try{ if(d) localStorage.setItem(KEY_SONGIMG, d); else localStorage.removeItem(KEY_SONGIMG); return true; }
-  catch(e){ toast("사진이 너무 커서 저장하지 못했어요. 더 작게 캡처해 주세요."); return false; }
+let setupData = Object.assign({}, SAMPLE, {removed:[], added:[]});
+try{ const d = JSON.parse(localStorage.getItem(KEY_SETUP)||"null"); if(d) setupData = Object.assign(setupData, d); }catch(e){}
+let songImg = ""; try{ songImg = localStorage.getItem(KEY_SONGIMG) || ""; }catch(e){}
+
+// 말씀에서 낱말 뽑기: 띄어쓰기로 나누고 조사·어미를 떼어 2~5글자 낱말만 남겨요
+const JOSA = ["에게서","으로부터","로부터","이시라","이니라","이라","이요","이니","이며","이다","에게","에서","까지","부터","으로","처럼","보다","마다","이나","께서","와","과","을","를","이","가","은","는","의","에","로","도","만","께","아","야"];
+const HA = ["하심이라","하시니라","하시리라","하시며","하시고","하시니","하시는","하신","하사","하여","하게","하고","하지","하니","하며","하라","하리라","하리니","하는","한","할","함"];
+const STOP = new Set(["이처럼","그러므로","그러나","그리고","또한","하심","하려","우리","너희","그들","내가","나의","너의","그의","자기","모든","어찌","어떤","무엇","이것","저것","그것","여기","거기","이제","지금","때에","것이","것을","것은"]);
+const VERB_END = /(니|며|고|라|다|게|서|지|면|요|려|셨|되|어|아|오|소|나|냐|까|자|든|러|되)$/;
+function extractWords(text){
+  const out = [];
+  for(let tok of (text||"").replace(/[^가-힣\s]/g," ").split(/\s+/)){
+    if(!tok) continue;
+    let w = tok, changed = true;
+    while(changed){ changed = false;
+      for(const h of HA) if(w.length>h.length && w.endsWith(h)){ w = w.slice(0,-h.length); changed = true; break; }
+      if(changed) continue;
+      for(const j of JOSA) if(w.length>j.length+1 && w.endsWith(j)){ w = w.slice(0,-j.length); changed = true; break; }
+    }
+    const n = Array.from(w).length;
+    if(w===tok && n===2 && /[는를을은가이의에도와과로]$/.test(w)) continue;   // 이는, 그를, 믿는 같은 말은 빼요
+    if(n<2 || n>6 || STOP.has(w) || (w===tok && VERB_END.test(w) && !HA.some(h=>tok.endsWith(h)))) continue;
+    if(!out.includes(w)) out.push(w);
+  }
+  return out;
 }
-// 사진을 알맞은 크기로 줄여요 (긴 쪽 1600px)
+function verseWords(){
+  const auto = extractWords(setupData.text).filter(w=>!setupData.removed.includes(w));
+  return [...auto, ...setupData.added.filter(w=>!auto.includes(w) && !setupData.removed.includes(w))];
+}
+function verseClue(word){
+  const toks = setupData.text.split(/\s+/), i = Math.max(0, toks.findIndex(t=>t.includes(word)));
+  let part = toks.slice(Math.max(0,i-3), Math.min(toks.length,i+4)).join(" ");
+  if(i-3>0) part = "… " + part; if(i+4<toks.length) part += " …";
+  part = part.split(word).join("○".repeat(Array.from(word).length));
+  return (setupData.ref ? setupData.ref + " " : "") + `“${part}”`;
+}
+function songWordList(){
+  return (setupData.songWords||"").split(/\n+/).map(l=>l.trim()).filter(Boolean).map(l=>{
+    const m = l.split(/\s+-\s+|\s*:\s*/); const w = m[0].replace(/\s/g,""); const hint = m.slice(1).join(" ").trim();
+    return {w, hint};
+  }).filter(x=>Array.from(x.w).length>=2 && /^[가-힣]+$/.test(x.w));
+}
+function buildBank(){
+  const seen = new Set(), bank = [];
+  const add = w => { if(!seen.has(w.answer)){ seen.add(w.answer); bank.push(w); } };
+  songWordList().forEach(x=>add({src:"찬양", main:true, answer:x.w,
+    clue: (setupData.song?`찬양 「${setupData.song}」에 나오는 낱말이에요.`:"이번에 배운 찬양에 나오는 낱말이에요.") + (x.hint?` ${x.hint}`:"")}));
+  const book = ((setupData.ref||"").match(/^[\uAC00-\uD7A3]{2,6}/)||[])[0];
+  if(book) add({src:"말씀", main:true, answer:book, clue:`말씀이 나오는 성경 책 이름이에요. ${(setupData.ref||"").replace(book, "○".repeat(Array.from(book).length))}`});
+  verseWords().forEach(w=>add({src:"말씀", main:true, answer:w, clue:verseClue(w)}));
+  WORD_BANK.forEach(w=>add(Object.assign({main:false}, w)));
+  return bank;
+}
+function saveSetup(){ try{ localStorage.setItem(KEY_SETUP, JSON.stringify(setupData)); }catch(e){} }
+function renderChips(){
+  const ws = verseWords();
+  $("#suChips").innerHTML = ws.length ? ws.map(w=>`<button data-w="${esc(w)}" aria-label="${esc(w)} 빼기">${esc(w)} ✕</button>`).join("") : `<span class="none">말씀을 쓰면 낱말이 여기에 나와요</span>`;
+}
+function renderSongImg(){
+  $("#suImg").innerHTML = songImg ? `<img src="${songImg}" alt="찬양 캡처">` : "";
+  $("#suDel").hidden = !songImg; $("#suPick").textContent = songImg ? "📷 다른 사진" : "📷 사진 고르기";
+}
+function openSetup(){
+  $("#suRef").value = setupData.ref||""; $("#suText").value = setupData.text||"";
+  $("#suSong").value = setupData.song||""; $("#suSongWords").value = setupData.songWords||"";
+  renderChips(); renderSongImg();
+  $("#setup").classList.add("show"); $("#setup").scrollTop = 0;
+}
+function closeSetup(){ $("#setup").classList.remove("show"); }
+$("#suText").addEventListener("input", ()=>{ setupData.text = $("#suText").value; renderChips(); saveSetup(); });
+$("#suRef").addEventListener("input", ()=>{ setupData.ref = $("#suRef").value.trim(); saveSetup(); });
+$("#suSong").addEventListener("input", ()=>{ setupData.song = $("#suSong").value.trim(); saveSetup(); });
+$("#suSongWords").addEventListener("input", ()=>{ setupData.songWords = $("#suSongWords").value; saveSetup(); });
+$("#suChips").addEventListener("click", ev=>{
+  const b = ev.target.closest("[data-w]"); if(!b) return; const w = b.dataset.w;
+  setupData.added = setupData.added.filter(x=>x!==w); if(!setupData.removed.includes(w)) setupData.removed.push(w);
+  saveSetup(); renderChips();
+});
+function addWord(){
+  const w = $("#suAdd").value.replace(/[^가-힣]/g,""); $("#suAdd").value = "";
+  if(Array.from(w).length<2){ toast("두 글자 이상 한글 낱말을 써 주세요"); return; }
+  setupData.removed = setupData.removed.filter(x=>x!==w); if(!setupData.added.includes(w)) setupData.added.push(w);
+  saveSetup(); renderChips();
+}
+$("#suAddBtn").addEventListener("click", addWord);
+$("#suAdd").addEventListener("keydown", ev=>{ if(ev.key==="Enter" && !(ev.isComposing||ev.keyCode===229)){ ev.preventDefault(); addWord(); } });
+
+// 찬양 캡처 사진: 알맞은 크기로 줄여서 이 기기에 저장
 function shrinkImage(file){
   return new Promise((resolve, reject)=>{
     if(!file || !/^image\//.test(file.type)){ reject(); return; }
@@ -1112,56 +937,43 @@ function shrinkImage(file){
     im.src = url;
   });
 }
-let pendingImg;   // undefined: 그대로, "": 지우기, 글자: 새 사진
-let fileTarget = "direct";
-function showPending(){
-  const d = pendingImg===undefined ? getSongImg() : pendingImg;
-  $("#wfPrevImg").innerHTML = d ? `<img src="${d}" alt="찬양 캡처 미리 보기">` : "";
-  $("#wfDel").hidden = !d; $("#wfPick").textContent = d ? "📷 다른 사진" : "📷 사진 고르기";
+function setSongImg(d){
+  songImg = d || "";
+  try{ if(d) localStorage.setItem(KEY_SONGIMG, d); else localStorage.removeItem(KEY_SONGIMG); }
+  catch(e){ toast("사진이 커서 이 기기에 저장하지 못했어요. 지금은 볼 수 있어요."); }
+  renderSongImg();
 }
-async function takeFile(file){
-  try{
-    const d = await shrinkImage(file);
-    if(fileTarget==="form"){ pendingImg = d; showPending(); }
-    else if(setSongImg(d)){ renderWeek(); toast("찬양 캡처를 올렸어요"); }
-  }catch(e){ toast("사진 파일만 올릴 수 있어요"); }
-}
+async function takeFile(file){ try{ setSongImg(await shrinkImage(file)); }catch(e){ toast("사진 파일만 올릴 수 있어요"); } }
 $("#songFile").addEventListener("change", ev=>{ const f = ev.target.files[0]; ev.target.value = ""; if(f) takeFile(f); });
-$("#wkUp").addEventListener("click", ()=>{ fileTarget = "direct"; $("#songFile").click(); });
-$("#wfPick").addEventListener("click", ()=>{ fileTarget = "form"; $("#songFile").click(); });
-$("#wfDel").addEventListener("click", ()=>{ pendingImg = ""; showPending(); });
+$("#suPick").addEventListener("click", ()=>$("#songFile").click());
+$("#suDel").addEventListener("click", ()=>setSongImg(""));
 document.addEventListener("paste", ev=>{
-  if($("#weekForm").style.display !== "flex") return;
-  const it = [...(ev.clipboardData||{}).items||[]].find(i=>i.type && i.type.startsWith("image/"));
-  if(!it) return; ev.preventDefault(); fileTarget = "form"; takeFile(it.getAsFile());
+  if(!$("#setup").classList.contains("show")) return;
+  const it = [...((ev.clipboardData||{}).items||[])].find(i=>i.type && i.type.startsWith("image/"));
+  if(!it) return; ev.preventDefault(); takeFile(it.getAsFile());
 });
-$("#wkImg").addEventListener("click", ()=>{ $("#imgView img").src = getSongImg(); $("#imgView").classList.add("show"); });
+$("#suImg").addEventListener("click", ()=>{ if(!songImg) return; $("#imgView img").src = songImg; $("#imgView").classList.add("show"); });
 $("#imgView").addEventListener("click", ()=>$("#imgView").classList.remove("show"));
 
-const wf = $("#weekForm");
-$("#wkEdit").addEventListener("click", ()=>{
-  const w = getWeek(); $("#wfRef").value = w.ref||""; $("#wfText").value = w.text||""; $("#wfSong").value = w.song||"";
-  pendingImg = undefined; showPending();
-  wf.style.display = "flex"; $("#wfRef").focus();
+$("#suClose").addEventListener("click", closeSetup);
+$("#suGo").addEventListener("click", ()=>{
+  const bank = buildBank();
+  const P = makeNewPuzzle(bank);
+  if(!P){ toast("퍼즐을 만들지 못했어요. 한 번 더 눌러 주세요."); return; }
+  try{ localStorage.setItem(KEY_CURRENT, JSON.stringify(P)); }catch(e){}
+  usePuzzle(P); try{ localStorage.removeItem(KEY); }catch(e){}
+  start(P); closeSetup();
+  const used = new Set(P.entries.map(e=>e.answer));
+  const left = bank.filter(w=>w.main && !used.has(w.answer)).map(w=>w.answer);
+  toast(`🧩 퍼즐 시작! 낱말 ${P.entries.length}개` + (left.length?` · 못 넣은 낱말: ${left.join(", ")}`:""), left.length?5000:2600);
 });
-$("#wfNo").addEventListener("click", ()=>{ wf.style.display = "none"; });
-$("#wfYes").addEventListener("click", ()=>{
-  const w = {ref:$("#wfRef").value.trim(), text:$("#wfText").value.trim().replace(/\s+/g," "), song:$("#wfSong").value.trim()};
-  try{ localStorage.setItem(KEY_WEEK, JSON.stringify(w)); }catch(e){}
-  if(pendingImg !== undefined) setSongImg(pendingImg);
-  wf.style.display = "none"; renderWeek(); toast("말씀·찬양을 저장했어요");
-});
-$("#wfReset").addEventListener("click", ()=>{
-  try{ localStorage.removeItem(KEY_WEEK); }catch(e){}
-  setSongImg("");
-  wf.style.display = "none"; renderWeek(); toast("처음 값으로 돌렸어요");
-});
-renderWeek();
 
 // ===== 시작 =====
 let first = PUZZLE;
-try{ const saved = JSON.parse(localStorage.getItem(KEY_CURRENT)||"null"); if(saved && saved.entries && verify(saved)) first = saved; }catch(e){}
+let hasSaved = false;
+try{ const saved = JSON.parse(localStorage.getItem(KEY_CURRENT)||"null"); if(saved && saved.entries && verify(saved) && saved.entries.every(e=>e.src)){ first = saved; hasSaved = true; } }catch(e){}
 renderTeams(); start(first);
+if(!hasSaved) openSetup();
 if(document.fonts && document.fonts.ready) document.fonts.ready.then(fitBoard);
 })();
 </script>
