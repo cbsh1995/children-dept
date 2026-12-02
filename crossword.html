@@ -59,6 +59,23 @@ h1 .dot{color:var(--coral)}
 .tbtn.tnew{background:var(--coral); border-color:var(--coral); color:#fff; box-shadow:0 4px 0 #c94b3d}
 #toast{position:fixed; left:50%; bottom:24px; transform:translateX(-50%); background:#24384a; color:#fff; font-family:var(--font-title); font-size:22px; padding:12px 22px; border-radius:999px; box-shadow:0 6px 20px rgba(0,0,0,.25); z-index:70; display:none; max-width:calc(100vw - 32px); text-align:center}
 #toast.show{display:block}
+/* 이번 주 말씀·찬양 */
+#week{display:flex; flex-wrap:wrap; align-items:stretch; gap:12px; background:var(--panel); border:3px solid var(--panel-line); border-radius:22px; padding:12px 14px; margin-bottom:12px; box-shadow:var(--shadow)}
+.wk-word{flex:3 1 340px; min-width:0; display:flex; gap:12px; align-items:flex-start}
+.wk-song{flex:1 1 200px; min-width:0; display:flex; gap:12px; align-items:center; background:var(--bg2); border-radius:16px; padding:8px 14px}
+.wk-ic{font-size:34px; line-height:1}
+.wk-label{font-family:var(--font-title); font-size:16px; color:var(--coral); letter-spacing:1px}
+.wk-ref{font-family:var(--font-title); font-size:clamp(22px,2.4vw,30px); line-height:1.25}
+.wk-text{font-size:clamp(18px,1.9vw,22px); line-height:1.5; margin-top:2px; word-break:keep-all}
+.wk-title{font-family:var(--font-title); font-size:clamp(22px,2.4vw,28px); line-height:1.25; word-break:keep-all}
+.wk-ex{display:inline-block; font-family:var(--font-body); font-size:14px; color:var(--ink-soft); border:2px dashed var(--panel-line); border-radius:999px; padding:0 8px; margin-left:6px; vertical-align:middle}
+.wk-edit{align-self:center; background:var(--bg2); border:3px solid var(--panel-line); padding:0 14px}
+#weekForm .pop-box{text-align:left}
+#weekForm label{display:block; font-family:var(--font-title); font-size:18px; color:#24384a; margin:10px 0 4px}
+#weekForm input, #weekForm textarea{width:100%; font-family:var(--font-body); font-size:20px; border:3px solid #7fb7dc; border-radius:12px; padding:8px 12px; color:#24384a; background:#fff}
+#weekForm textarea{min-height:96px; resize:vertical}
+#weekForm .note{font-size:14px; color:#5a7184; margin:8px 0 0}
+#weekForm .ask-row{margin-top:16px; flex-wrap:wrap}
 #ask{position:fixed; inset:0; display:none; align-items:center; justify-content:center; background:rgba(15,34,50,.45); z-index:80; padding:16px}
 #ask.show{display:flex}
 #ask .pop-box{max-width:520px; width:100%; padding:24px 22px}
@@ -168,6 +185,15 @@ main{display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:st
     </div>
   </header>
 
+  <section id="week" aria-label="이번 주 말씀과 찬양">
+    <div class="wk-word"><span class="wk-ic" aria-hidden="true">📖</span><div>
+      <div class="wk-label">이번 주 말씀<span class="wk-ex" id="wkEx" hidden>예시</span></div>
+      <div class="wk-ref" id="wkRef"></div><div class="wk-text" id="wkText"></div></div></div>
+    <div class="wk-song"><span class="wk-ic" aria-hidden="true">🎵</span><div>
+      <div class="wk-label">이번 주 찬양</div><div class="wk-title" id="wkSong"></div></div></div>
+    <button class="wk-edit" id="wkEdit">✏️ 고치기</button>
+  </section>
+
   <section id="teams" aria-label="모둠 점수판">
     <div class="teams-head">
       <strong>🏆 모둠 대항 점수판</strong>
@@ -186,6 +212,16 @@ main{display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:st
 </div>
 
 <div id="toast" role="status"></div>
+<div id="weekForm" class="ask-like" role="dialog" aria-modal="true" aria-labelledby="wfTitle" style="position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(15,34,50,.45);z-index:80;padding:16px">
+  <div class="pop-box" style="max-width:560px;width:100%;padding:22px">
+    <div id="wfTitle" style="font-family:var(--font-title);font-size:26px;color:#24384a">✏️ 이번 주 말씀·찬양 고치기</div>
+    <label for="wfRef">말씀 (책 장:절)</label><input id="wfRef" type="text" placeholder="예: 요한복음 3장 16절">
+    <label for="wfText">말씀 내용 (개역개정)</label><textarea id="wfText" placeholder="성경을 보고 그대로 옮겨 써 주세요"></textarea>
+    <label for="wfSong">찬양 제목</label><input id="wfSong" type="text" placeholder="예: 십자가">
+    <p class="note">여기서 고친 내용은 이 기기(이 브라우저)에만 저장돼요.</p>
+    <div class="ask-row"><button id="wfReset" style="background:#e6eef5;color:#24384a;padding:0 14px">처음 값으로</button><button id="wfNo" style="background:#e6eef5;color:#24384a;min-width:100px">취소</button><button class="btn-ok" id="wfYes" style="min-width:100px">저장</button></div>
+  </div>
+</div>
 <div id="ask" role="dialog" aria-modal="true" aria-labelledby="askMsg"><div class="pop-box">
   <p id="askMsg"></p><input id="askInput" type="text" maxlength="12" autocomplete="off">
   <div class="ask-row"><button id="askNo">아니요</button><button class="btn-ok" id="askYes">네</button></div>
@@ -378,6 +414,14 @@ const PUZZLE = /*PUZZLE_START*/{
 
 /* ===== 낱말 창고: [새로운 낱말로 시작]을 누르면 여기서 낱말을 골라 새 퍼즐을 만들어요 =====
    낱말을 더하려면 {"answer":"낱말","clue":"설명"}, 줄을 같은 모양으로 더 써 넣으면 돼요. */
+/* ===== 이번 주 말씀·찬양: 매주 여기 세 줄을 바꾸면 모든 기기에 똑같이 나와요 ===== */
+const WEEK = {
+  ref:  "요한복음 3장 16절",
+  text: "하나님이 세상을 이처럼 사랑하사 독생자를 주셨으니 이는 그를 믿는 자마다 멸망하지 않고 영생을 얻게 하려 하심이라",
+  song: "십자가",
+  example: true   /* 이번 주 말씀으로 바꾼 뒤에는 false 로 바꾸면 '예시' 표시가 사라져요 */
+};
+
 const WORD_BANK = /*BANK_START*/[
 {
 "answer": "사도신경",
@@ -1007,6 +1051,34 @@ fullBtn.addEventListener("click", ()=>{
 });
 document.addEventListener("fullscreenchange", ()=>{ fullLabel(); setTimeout(fitBoard, 100); });
 document.addEventListener("webkitfullscreenchange", ()=>{ fullLabel(); setTimeout(fitBoard, 100); });
+
+// ===== 이번 주 말씀·찬양 =====
+const KEY_WEEK = "yunyeonbu-crossword-week";
+function getWeek(){ try{ const w = JSON.parse(localStorage.getItem(KEY_WEEK)||"null"); if(w && (w.ref||w.text||w.song)) return Object.assign({}, w, {example:false}); }catch(e){} return WEEK; }
+function renderWeek(){
+  const w = getWeek();
+  $("#wkRef").textContent = w.ref || "";
+  $("#wkText").textContent = w.text ? `“${w.text}”` : "";
+  $("#wkSong").textContent = w.song ? `「${w.song}」` : "";
+  $("#wkEx").hidden = !w.example;
+  setTimeout(fitBoard, 0);
+}
+const wf = $("#weekForm");
+$("#wkEdit").addEventListener("click", ()=>{
+  const w = getWeek(); $("#wfRef").value = w.ref||""; $("#wfText").value = w.text||""; $("#wfSong").value = w.song||"";
+  wf.style.display = "flex"; $("#wfRef").focus();
+});
+$("#wfNo").addEventListener("click", ()=>{ wf.style.display = "none"; });
+$("#wfYes").addEventListener("click", ()=>{
+  const w = {ref:$("#wfRef").value.trim(), text:$("#wfText").value.trim().replace(/\s+/g," "), song:$("#wfSong").value.trim()};
+  try{ localStorage.setItem(KEY_WEEK, JSON.stringify(w)); }catch(e){}
+  wf.style.display = "none"; renderWeek(); toast("이번 주 말씀·찬양을 저장했어요");
+});
+$("#wfReset").addEventListener("click", ()=>{
+  try{ localStorage.removeItem(KEY_WEEK); }catch(e){}
+  wf.style.display = "none"; renderWeek(); toast("처음 값으로 돌렸어요");
+});
+renderWeek();
 
 // ===== 시작 =====
 let first = PUZZLE;
