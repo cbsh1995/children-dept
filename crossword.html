@@ -88,6 +88,9 @@ h1 .dot{color:var(--coral)}
 #suPaste:focus::before{content:"📋 지금 붙여넣으세요!\A컴퓨터: Ctrl+V  ·  휴대폰·태블릿: 길게 눌러 [붙여넣기]"}
 #suPaste.drag{background:var(--yellow)}
 #suPaste *{display:none !important}
+.su-ocr{font-family:var(--font-title); font-size:18px; margin:8px 0 0; color:var(--ink); min-height:0}
+.su-ocr:empty{display:none}
+#suRead{background:var(--yellow) !important; border-color:var(--yellow-strong) !important; color:#5b4300}
 #suImg img{max-height:150px; max-width:100%; border-radius:10px; border:2px solid var(--panel-line); cursor:zoom-in; display:block}
 .su-note{font-size:15px; color:var(--ink-soft); margin:6px 0 0}
 .su-row{display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap; padding-bottom:20px}
@@ -245,7 +248,8 @@ main{display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:st
       <label for="suSong">찬양 제목</label><input id="suSong" type="text" placeholder="예: 십자가">
       <label>찬양 캡처</label>
       <div id="suPaste" contenteditable="true" role="textbox" aria-label="찬양 캡처를 붙여넣는 곳" spellcheck="false"></div>
-      <div id="suImgRow"><button id="suClip">📋 붙여넣기</button><button id="suPick">📷 사진 고르기</button><span id="suImg"></span><button id="suDel" hidden>사진 지우기</button></div>
+      <div id="suImgRow"><button id="suClip">📋 붙여넣기</button><button id="suPick">📷 사진 고르기</button><span id="suImg"></span><button id="suDel" hidden>사진 지우기</button><button id="suRead" hidden>🔍 캡처에서 낱말 찾기</button></div>
+      <p class="su-ocr" id="suOcr" role="status"></p>
       <p class="su-note">화면을 캡처한 뒤 위 칸에 바로 붙여넣으면 돼요. 사진 파일을 끌어다 놓아도 돼요. 사진을 누르면 크게 보여요.</p>
       <label for="suSongWords">찬양에서 고른 낱말 <small>(한 줄에 하나, "낱말 - 설명"처럼 써도 돼요)</small></label>
       <textarea id="suSongWords" placeholder="예:&#10;십자가 - 예수님이 달리신 나무"></textarea>
@@ -904,6 +908,7 @@ function renderChips(){
 function renderSongImg(){
   $("#suImg").innerHTML = songImg ? `<img src="${songImg}" alt="찬양 캡처">` : "";
   $("#suDel").hidden = !songImg; $("#suPick").textContent = songImg ? "📷 다른 사진" : "📷 사진 고르기";
+  $("#suRead").hidden = !(songImg && typeof canSeeImages!=="undefined" && canSeeImages);
 }
 function openSetup(){
   $("#suRef").value = setupData.ref||""; $("#suText").value = setupData.text||"";
@@ -955,13 +960,81 @@ function shrinkImage(file){
     im.src = url;
   });
 }
-function setSongImg(d){
+function setSongImg(d, fresh){
   songImg = d || "";
+  if(!d) $("#suOcr").textContent = "";
   try{ if(d) localStorage.setItem(KEY_SONGIMG, d); else localStorage.removeItem(KEY_SONGIMG); }
   catch(e){ toast("사진이 커서 이 기기에 저장하지 못했어요. 지금은 볼 수 있어요."); }
   renderSongImg();
+  if(d && fresh) readCapture();
 }
-async function takeFile(file){ try{ setSongImg(await shrinkImage(file)); toast("찬양 캡처를 넣었어요"); }catch(e){ toast("사진을 읽지 못했어요. [📷 사진 고르기]로 올려 주세요.", 4000); } }
+async function takeFile(file){ try{ setSongImg(await shrinkImage(file), true); toast("찬양 캡처를 넣었어요"); }catch(e){ toast("사진을 읽지 못했어요. [📷 사진 고르기]로 올려 주세요.", 4000); } }
+
+// ===== 캡처 속 가사에서 낱말 찾기 (claude.ai 주소로 열었을 때 Claude가 사진을 읽어 줘요) =====
+let sampler = null, canSeeImages = false, reading = null;
+(async ()=>{
+  try{
+    sampler = window.claude && window.claude.use ? await window.claude.use("sample") : null;
+    if(sampler){ const lim = await sampler.limits().catch(()=>null); canSeeImages = !!(lim && lim.images); }
+  }catch(e){ sampler = null; }
+  renderSongImg();
+})();
+function dataUrlToBlob(d){
+  const [head, b64] = d.split(","); const type = (head.match(/data:([^;]+)/)||[])[1] || "image/jpeg";
+  const bin = atob(b64), arr = new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) arr[i] = bin.charCodeAt(i);
+  return new Blob([arr], {type});
+}
+async function readCapture(){
+  const st = $("#suOcr");
+  if(!songImg) return;
+  if(!sampler || !canSeeImages){
+    st.textContent = "💡 이 파일에서는 사진 속 글자를 읽지 못해요. 사진을 보며 아래 칸에 낱말을 써 주세요. (claude.ai 주소로 열면 저절로 찾아 줘요)";
+    return;
+  }
+  if(reading) reading.abort();
+  const ctl = reading = new AbortController();
+  st.textContent = "🔍 캡처 속 가사를 읽는 중이에요… (처음 한 번은 허락을 묻는 창이 떠요)";
+  $("#suRead").disabled = true;
+  const prompt = `이 사진은 교회학교 유년부(초등 1~3학년)에서 부르는 찬양 가사 화면을 캡처한 것이에요.
+가사 속에서 아이들이 가로세로 낱말 퍼즐로 풀기 좋은 낱말을 골라 주세요.
+규칙:
+- 한글만, 띄어쓰기 없이 2~6글자인 명사나 짧은 명사구 (예: 십자가, 하나님, 사랑, 예수님)
+- 6~10개, 하나님·예수님·믿음과 관련된 낱말을 먼저, 같은 낱말은 한 번만
+- 각 낱말에 1~3학년이 읽기 쉬운 짧은 설명(10~30자)을 붙여 주세요. 가사 문장을 그대로 옮겨 쓰지 말고 낱말의 뜻만 설명해 주세요.
+- 사진에 찬양 제목이 보이면 title에 넣고, 없으면 빈 글자("")로 두세요.
+- 사진에서 가사를 읽을 수 없으면 words를 빈 목록으로 두세요.
+다른 말 없이 JSON 하나만 보내 주세요: {"title":"","words":[{"word":"십자가","hint":"예수님이 우리를 위해 달리신 나무"}]}`;
+  try{
+    const res = await sampler.json(prompt, {images: dataUrlToBlob(songImg), signal: ctl.signal});
+    if(ctl !== reading) return;
+    const words = (Array.isArray(res && res.words) ? res.words : [])
+      .map(x=>({w:String(x && x.word || "").replace(/[^\uAC00-\uD7A3]/g,""), h:String(x && x.hint || "").replace(/[\r\n]+/g," ").trim().slice(0,60)}))
+      .filter(x=>Array.from(x.w).length>=2 && Array.from(x.w).length<=7);
+    const title = String(res && res.title || "").trim().slice(0,40);
+    if(title && !$("#suSong").value.trim()){ $("#suSong").value = title; setupData.song = title; }
+    const have = new Set(songWordList().map(x=>x.w));
+    const add = words.filter(x=>!have.has(x.w));
+    if(add.length){
+      const cur = $("#suSongWords").value.replace(/\s+$/,"");
+      $("#suSongWords").value = (cur ? cur + "\n" : "") + add.map(x=>x.h ? `${x.w} - ${x.h}` : x.w).join("\n");
+      setupData.songWords = $("#suSongWords").value;
+    }
+    saveSetup();
+    st.textContent = words.length
+      ? `✅ 캡처에서 낱말 ${words.length}개를 찾았어요${add.length<words.length?` (새로 넣은 낱말 ${add.length}개)`:""}. 아래 칸에서 고치거나 지워도 돼요.`
+      : "😢 캡처에서 가사를 읽지 못했어요. 더 크게 캡처하거나, 아래 칸에 직접 써 주세요.";
+  }catch(e){
+    if(ctl !== reading || (e && e.code)==="cancelled") return;
+    const c = e && e.code;
+    st.textContent = c==="not_granted" || c==="sampling_disabled" ? "💡 사진 읽기를 허락하지 않았어요. 사진을 보며 아래 칸에 낱말을 써 주세요."
+      : c==="rate_limited" ? "⏳ 지금은 사진 읽기를 잠시 쉬어야 해요. 조금 뒤에 [🔍 캡처에서 낱말 찾기]를 눌러 주세요."
+      : c==="image_rejected" ? "사진을 읽을 수 없어요. 다른 캡처로 해 주세요."
+      : "😢 사진을 읽다가 문제가 생겼어요. [🔍 캡처에서 낱말 찾기]를 다시 눌러 주세요.";
+  }finally{
+    if(ctl === reading){ reading = null; $("#suRead").disabled = false; }
+  }
+}
+$("#suRead").addEventListener("click", ()=>readCapture());
 $("#songFile").addEventListener("change", ev=>{ const f = ev.target.files[0]; ev.target.value = ""; if(f) takeFile(f); });
 $("#suPick").addEventListener("click", ()=>$("#songFile").click());
 $("#suDel").addEventListener("click", ()=>setSongImg(""));
