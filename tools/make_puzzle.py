@@ -1,8 +1,10 @@
 # -*- coding: utf-8 -*-
 """낱말 퍼즐 자동 배치 + 검사 스크립트.
-사용법:  python3 tools/make_puzzle.py
- - tools/words.json 의 낱말을 읽어 퍼즐판을 만들고, 검사한 뒤
- - crossword.html 안의 퍼즐 데이터 부분을 새로 바꿔 넣습니다.
+사용법:  python3 tools/make_puzzle.py [낱말파일] [퍼즐파일] [번호]
+ 예)     python3 tools/make_puzzle.py tools/words.json crossword.html
+         python3 tools/make_puzzle.py tools/words_christmas.json crossword2.html
+ - 낱말 파일을 읽어 퍼즐판을 만들고, 검사한 뒤
+ - 퍼즐 파일(html) 안의 퍼즐 데이터 부분을 새로 바꿔 넣습니다.
 """
 import json, random, re, sys, os
 from collections import deque
@@ -12,8 +14,8 @@ ROOT = os.path.dirname(HERE)
 SIZE = 15
 TRIES = 15000
 
-def load():
-    with open(os.path.join(HERE, "words.json"), encoding="utf-8") as f:
+def load(path=None):
+    with open(path or os.path.join(HERE, "words.json"), encoding="utf-8") as f:
         return json.load(f)
 
 def can_place(grid, dirs, w, r, c, d, first):
@@ -138,11 +140,14 @@ def verify(rows, cols, entries):
     return errs, g
 
 def main():
-    data = load()
+    args = sys.argv[1:]
+    words_path = args[0] if len(args) > 0 else None
+    html_path = args[1] if len(args) > 1 else os.path.join(ROOT, "crossword.html")
+    data = load(words_path)
     words = [dict(w, s=list(w["answer"].replace(" ", ""))) for w in data]
     for w in words:
         w["_links"] = sum(1 for o in words if o is not w for ch in w["s"] if ch in o["s"])
-    seed = int(sys.argv[1]) if len(sys.argv) > 1 else 2026
+    seed = int(args[2]) if len(args) > 2 else 2026
     rng = random.Random(seed)
     best = None
     for _ in range(TRIES):
@@ -171,7 +176,6 @@ def main():
     print("검사 통과: 글자 충돌 없음 / 의도치 않은 붙음 없음 / 모두 하나로 이어짐")
     out = dict(rows=rows, cols=cols, entries=[{k: e[k] for k in ("num", "dir", "row", "col", "answer", "clue")} for e in entries],
                notPlaced=[w["answer"] for w in pending])
-    html_path = os.path.join(ROOT, "crossword.html")
     if os.path.exists(html_path):
         html = open(html_path, encoding="utf-8").read()
         js = "/*PUZZLE_START*/" + json.dumps(out, ensure_ascii=False, indent=1) + "/*PUZZLE_END*/"
