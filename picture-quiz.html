@@ -34,7 +34,7 @@ body{
   background-image:radial-gradient(circle at 10% 6%, var(--bg2) 0 130px, transparent 131px),
                    radial-gradient(circle at 92% 26%, var(--bg2) 0 100px, transparent 101px);
   color:var(--ink); font-family:var(--font-body); font-size:18px; line-height:1.5;
-  min-height:100vh; padding:12px 16px 40px;
+  min-height:100vh; padding-block:12px 40px; padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px));
 }
 button,select{font-family:var(--font-title); font-size:18px; min-height:48px; min-width:48px; border-radius:14px; border:0; cursor:pointer; color:inherit; touch-action:manipulation}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:4px solid var(--yellow-strong); outline-offset:2px}
@@ -69,7 +69,7 @@ h1 span{color:var(--coral)}
 .card.done .who{position:absolute; top:6px; right:8px; font-size:16px; padding:2px 10px; border-radius:999px; color:#fff}
 
 /* 문제 화면 */
-#play{position:fixed; inset:0; background:var(--bg); z-index:50; display:none; overflow:auto; padding:12px 16px 24px}
+#play{position:fixed; inset:0; background:var(--bg); z-index:50; display:none; overflow:auto; padding-top:calc(12px + env(safe-area-inset-top, 0px)); padding-bottom:calc(24px + env(safe-area-inset-bottom, 0px)); padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px))}
 #play.show{display:block}
 .ptop{display:flex; flex-wrap:wrap; align-items:center; gap:10px 16px; max-width:1100px; margin:0 auto 10px}
 .ptop h2{font-family:var(--font-title); font-weight:400; font-size:clamp(28px,4vw,42px); margin:0}
@@ -123,6 +123,12 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .slot .f button{min-height:44px; font-size:16px; padding:0 12px; background:var(--bg); border:2px solid var(--panel-line)}
 .danger{background:#fde2e2!important; color:#b42318!important; border:2px solid #f4a5a5!important}
 
+#ask{width:min(460px,calc(100vw - 32px))}
+#ask .dbody{text-align:center; font-size:22px; padding:22px 20px}
+#ask .row{display:flex; gap:10px; justify-content:center; margin-top:16px}
+#ask .row button{flex:1; min-height:60px; font-size:22px}
+#askYes{background:var(--coral); color:#fff}
+#askNo{background:var(--bg); border:3px solid var(--panel-line)}
 #toast{position:fixed; left:50%; bottom:24px; transform:translateX(-50%); background:#3a2f24; color:#fff; font-family:var(--font-title); font-size:22px; padding:12px 22px; border-radius:999px; box-shadow:0 6px 20px rgba(0,0,0,.25); z-index:90; display:none; max-width:calc(100vw - 32px); text-align:center}
 #toast.show{display:block}
 .confetti{position:fixed; top:-60px; font-size:34px; z-index:80; pointer-events:none; animation:fall linear forwards}
@@ -180,6 +186,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
     <div id="slots"></div>
   </div>
 </dialog>
+<dialog id="ask"><div class="dbody"><div id="askMsg"></div><div class="row"><button id="askNo">아니요</button><button id="askYes">네, 할게요</button></div></div></dialog>
 <input type="file" id="file" accept="image/*" hidden>
 <div id="toast" role="status"></div>
 
@@ -474,11 +481,18 @@ let toastTimer;
 function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove("show"), 2800); }
 
 /* ===== 위쪽 버튼 ===== */
+/* 확인 창 (인터넷 주소에서도 되도록 페이지 안에 만듦) */
+let askYes=null;
+function ask(msg, yes){ $("#askMsg").textContent=msg; askYes=yes; $("#ask").showModal(); $("#askNo").focus(); }
+$("#askNo").onclick=()=>$("#ask").close();
+$("#askYes").onclick=()=>{ $("#ask").close(); const f=askYes; askYes=null; if(f) f(); };
 $("#btnShuffle").onclick = ()=>{
-  if(S.done.some(Boolean) && !confirm("새 그림으로 섞으면 점수와 진행이 처음부터 시작돼요. 할까요?")) return;
+  if(S.done.some(Boolean)) ask("새 그림으로 섞으면 점수와 진행이 처음부터 시작돼요. 할까요?", doShuffle); else doShuffle();
+};
+function doShuffle(){
   S.slots = freshSlots(S.slots); S.focus = Array(SLOTS).fill(null); S.done = Array(SLOTS).fill(null); S.scores=[0,0,0,0];
   save(); renderBoard(); renderScores(); toast("🎲 새 그림으로 바꿨어요!");
-};
+}
 $("#btnFull").onclick = ()=>{
   const d=document.documentElement;
   try{ if(document.fullscreenElement) document.exitFullscreen(); else if(d.requestFullscreen) d.requestFullscreen(); }catch(e){}
@@ -547,10 +561,10 @@ $("#file").onchange = ()=>{
 $("#btnTeacher").onclick = ()=>{ $("#teamCount").value=S.teams; renderSlots(); $("#dlg").showModal(); };
 $("#dClose").onclick = ()=>$("#dlg").close();
 $("#teamCount").onchange = ()=>{ S.teams=+$("#teamCount").value; save(); renderScores(); };
-$("#btnReset").onclick = ()=>{
-  if(!confirm("점수와 푼 문제를 모두 처음으로 돌릴까요? (그림은 그대로예요)")) return;
+$("#btnReset").onclick = ()=>ask("점수와 푼 문제를 모두 처음으로 돌릴까요? (그림은 그대로예요)", ()=>{
+  $("#dlg").close();
   S.done=Array(SLOTS).fill(null); S.scores=[0,0,0,0]; S.focus=Array(SLOTS).fill(null); save(); renderBoard(); renderScores(); toast("처음부터 다시 시작해요!");
-};
+});
 
 renderScores(); renderBoard();
 </script>
