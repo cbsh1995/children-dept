@@ -976,7 +976,7 @@ function setSongImg(d, fresh){
   try{ if(d) localStorage.setItem(KEY_SONGIMG, d); else localStorage.removeItem(KEY_SONGIMG); }
   catch(e){ toast("사진이 커서 이 기기에 저장하지 못했어요. 지금은 볼 수 있어요."); }
   renderSongImg();
-  if(d && fresh) readCapture();
+  if(d && fresh){ $("#suRead").textContent = "🔍 캡처에서 낱말 찾기"; readCapture(false); }
 }
 async function takeFile(file){ try{ setSongImg(await shrinkImage(file), true); toast("찬양 캡처를 넣었어요"); }catch(e){ toast("사진을 읽지 못했어요. [📷 사진 고르기]로 올려 주세요.", 4000); } }
 
@@ -997,7 +997,25 @@ function dataUrlToBlob(d){
   const bin = atob(b64), arr = new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) arr[i] = bin.charCodeAt(i);
   return new Blob([arr], {type});
 }
-async function readCapture(){
+// 찾은 낱말 넣기: 전에 저절로 찾아 넣은 낱말은 빼고 새 낱말로 바꿔요 (선생님이 직접 쓴 낱말은 그대로)
+function applyFound(words){
+  const auto = new Set(setupData.auto || []);
+  const keep = ($("#suSongWords").value||"").split(/\n+/).map(l=>l.trim()).filter(Boolean)
+    .filter(l=>!auto.has(l.split(/\s+-\s+|\s*:\s*/)[0].replace(/\s/g,"")));
+  const have = new Set(keep.map(l=>l.split(/\s+-\s+|\s*:\s*/)[0].replace(/\s/g,"")));
+  const add = words.filter(x=>!have.has(x.w));
+  $("#suSongWords").value = [...keep, ...add.map(x=>x.h ? `${x.w} - ${x.h}` : x.w)].join("\n");
+  setupData.songWords = $("#suSongWords").value;
+  setupData.auto = add.map(x=>x.w);
+  setupData.seen = [...new Set([...(setupData.seen||[]), ...add.map(x=>x.w)])];
+  saveSetup();
+  return add;
+}
+function avoidLine(again){
+  const seen = again ? (setupData.seen||[]) : [];
+  return seen.length ? `\n- 이미 골랐던 낱말은 빼고, 다른 낱말로 골라 주세요: ${seen.slice(-40).join(", ")}` : "";
+}
+async function readCapture(again){
   const st = $("#suOcr");
   if(!songImg) return;
   if(!sampler || !canSeeImages){
@@ -1006,7 +1024,8 @@ async function readCapture(){
   }
   if(reading) reading.abort();
   const ctl = reading = new AbortController();
-  st.textContent = "🔍 캡처 속 가사를 읽는 중이에요… (처음 한 번은 허락을 묻는 창이 떠요)";
+  if(!again) setupData.seen = [];
+  st.textContent = again ? "🔍 다른 낱말을 찾는 중이에요…" : "🔍 캡처 속 가사를 읽는 중이에요… (처음 한 번은 허락을 묻는 창이 떠요)";
   $("#suRead").disabled = true;
   const prompt = `이 사진은 교회학교 유년부(초등 1~3학년)에서 부르는 찬양 가사 화면을 캡처한 것이에요.
 가사 속에서 아이들이 가로세로 낱말 퍼즐로 풀기 좋은 낱말을 골라 주세요.
@@ -1015,28 +1034,24 @@ async function readCapture(){
 - 6~10개, 하나님·예수님·믿음과 관련된 낱말을 먼저, 같은 낱말은 한 번만
 - 각 낱말에 1~3학년이 읽기 쉬운 짧은 설명(10~30자)을 붙여 주세요. 가사 문장을 그대로 옮겨 쓰지 말고 낱말의 뜻만 설명해 주세요.
 - 사진에 찬양 제목이 보이면 title에 넣고, 없으면 빈 글자("")로 두세요.
-- 사진에서 가사를 읽을 수 없으면 words를 빈 목록으로 두세요.${($("#suSong").value||"").trim() ? `
+- 사진에서 가사를 읽을 수 없으면 words를 빈 목록으로 두세요.${avoidLine(again)}${($("#suSong").value||"").trim() ? `
 - 선생님이 적은 찬양 제목: 「${($("#suSong").value||"").trim().slice(0,40)}」. 이 찬양을 확실히 알고 있으면 사진에서 잘린 가사도 참고해서 낱말을 골라도 돼요. 확실하지 않으면 사진에 보이는 글자만 쓰세요.` : ""}
 다른 말 없이 JSON 하나만 보내 주세요: {"title":"","words":[{"word":"십자가","hint":"예수님이 우리를 위해 달리신 나무"}]}`;
   try{
-    const res = await sampler.json(prompt, {images: dataUrlToBlob(songImg), signal: ctl.signal});
+    const res = await sampler.json(prompt, {images: dataUrlToBlob(songImg), signal: ctl.signal, cache: false});
     if(ctl !== reading) return;
     const words = (Array.isArray(res && res.words) ? res.words : [])
       .map(x=>({w:String(x && x.word || "").replace(/[^\uAC00-\uD7A3]/g,""), h:String(x && x.hint || "").replace(/[\r\n]+/g," ").trim().slice(0,60)}))
       .filter(x=>Array.from(x.w).length>=2 && Array.from(x.w).length<=7);
     const title = String(res && res.title || "").trim().slice(0,40);
     if(title && !$("#suSong").value.trim()){ $("#suSong").value = title; setupData.song = title; }
-    const have = new Set(songWordList().map(x=>x.w));
-    const add = words.filter(x=>!have.has(x.w));
-    if(add.length){
-      const cur = $("#suSongWords").value.replace(/\s+$/,"");
-      $("#suSongWords").value = (cur ? cur + "\n" : "") + add.map(x=>x.h ? `${x.w} - ${x.h}` : x.w).join("\n");
-      setupData.songWords = $("#suSongWords").value;
-    }
+    const add = words.length ? applyFound(words) : [];
     saveSetup();
-    st.textContent = words.length
-      ? `✅ 캡처에서 낱말 ${words.length}개를 찾았어요${add.length<words.length?` (새로 넣은 낱말 ${add.length}개)`:""}. 아래 칸에서 고치거나 지워도 돼요.`
+    st.textContent = add.length
+      ? `✅ 캡처에서 낱말 ${add.length}개를 찾았어요. 다른 낱말을 원하면 [🔍 다른 낱말 찾기]를 누르세요.`
+      : again && words.length===0 ? "🙂 이 캡처에서 더 찾을 새 낱말이 없어요. 지금 낱말을 쓰거나 다른 캡처를 넣어 주세요."
       : "😢 캡처에서 가사를 읽지 못했어요. 더 크게 캡처하거나, 아래 칸에 직접 써 주세요.";
+    $("#suRead").textContent = "🔍 다른 낱말 찾기";
   }catch(e){
     if(ctl !== reading || (e && e.code)==="cancelled") return;
     const c = e && e.code;
@@ -1048,11 +1063,14 @@ async function readCapture(){
     if(ctl === reading){ reading = null; $("#suRead").disabled = false; }
   }
 }
-$("#suRead").addEventListener("click", ()=>readCapture());
+$("#suRead").addEventListener("click", ()=>readCapture(true));
 
 // 찬양 제목으로 낱말 찾기: Claude가 이미 아는 찬양이면 그 가사에서 낱말을 골라요 (인터넷 검색은 안 돼요)
+let lastTitle = "";
 async function findByTitle(){
   const st = $("#suOcr"), title = $("#suSong").value.trim().slice(0,40);
+  const again = title === lastTitle; lastTitle = title;
+  if(!again) setupData.seen = [];
   if(!title){ toast("먼저 찬양 제목을 써 주세요"); $("#suSong").focus(); return; }
   if(!sampler){ toast("이 파일에서는 제목으로 찾을 수 없어요. claude.ai 주소로 열어 주세요.", 4000); return; }
   if(reading) reading.abort();
@@ -1063,23 +1081,18 @@ async function findByTitle(){
 규칙:
 - 이 제목의 찬양 가사를 확실히 알고 있을 때만 고르세요. 모르거나 헷갈리면 known을 false로, words를 빈 목록으로 두세요. 절대 지어내지 마세요.
 - 한글만, 띄어쓰기 없이 2~6글자인 명사나 짧은 명사구, 6~10개, 가사에 실제로 나오는 낱말만, 같은 낱말은 한 번만
-- 각 낱말에 1~3학년이 읽기 쉬운 짧은 설명(10~30자)을 붙이세요. 가사 문장을 옮겨 쓰지 말고 낱말의 뜻만 설명하세요.
+- 각 낱말에 1~3학년이 읽기 쉬운 짧은 설명(10~30자)을 붙이세요. 가사 문장을 옮겨 쓰지 말고 낱말의 뜻만 설명하세요.${avoidLine(again)}
 다른 말 없이 JSON 하나만 보내 주세요: {"known":true,"words":[{"word":"십자가","hint":"예수님이 우리를 위해 달리신 나무"}]}`;
   try{
-    const res = await sampler.json(prompt, {signal: ctl.signal});
+    const res = await sampler.json(prompt, {signal: ctl.signal, cache: false});
     if(ctl !== reading) return;
     const words = (res && res.known && Array.isArray(res.words) ? res.words : [])
       .map(x=>({w:String(x && x.word || "").replace(/[^\uAC00-\uD7A3]/g,""), h:String(x && x.hint || "").replace(/[\r\n]+/g," ").trim().slice(0,60)}))
       .filter(x=>Array.from(x.w).length>=2 && Array.from(x.w).length<=7);
-    const have = new Set(songWordList().map(x=>x.w));
-    const add = words.filter(x=>!have.has(x.w));
-    if(add.length){
-      const cur = $("#suSongWords").value.replace(/\s+$/,"");
-      $("#suSongWords").value = (cur ? cur + "\n" : "") + add.map(x=>x.h ? `${x.w} - ${x.h}` : x.w).join("\n");
-      setupData.songWords = $("#suSongWords").value; saveSetup();
-    }
-    st.textContent = words.length
-      ? `✅ 「${title}」에서 낱말 ${add.length}개를 더했어요. 제목만 보고 찾은 낱말이라 틀릴 수 있으니, 가사와 맞는지 꼭 확인해 주세요.`
+    const add = words.length ? applyFound(words) : [];
+    st.textContent = add.length
+      ? `✅ 「${title}」에서 낱말 ${add.length}개를 찾았어요. 제목만 보고 찾은 낱말이라 틀릴 수 있으니 꼭 확인해 주세요. 다시 누르면 다른 낱말을 찾아요.`
+      : again && res && res.known ? `🙂 「${title}」에서 더 찾을 새 낱말이 없어요.`
       : `😢 「${title}」 가사를 확실히 몰라서 낱말을 찾지 못했어요. 캡처를 붙여넣거나 아래 칸에 직접 써 주세요.`;
   }catch(e){
     if(ctl !== reading || (e && e.code)==="cancelled") return;
@@ -1138,7 +1151,7 @@ $("#imgView").addEventListener("click", ()=>$("#imgView").classList.remove("show
 $("#suClose").addEventListener("click", closeSetup);
 $("#suClear").addEventListener("click", async ()=>{
   if(!(await ask("말씀·찬양 입력과 캡처 사진을 모두 지울까요?"))) return;
-  setupData = {ref:"", text:"", song:"", songWords:"", removed:[], added:[]}; saveSetup(); setSongImg("");
+  setupData = {ref:"", text:"", song:"", songWords:"", removed:[], added:[], auto:[], seen:[]}; saveSetup(); setSongImg("");
   openSetup(); $("#suRef").focus();
 });
 $("#suGo").addEventListener("click", ()=>makeAndStart());
