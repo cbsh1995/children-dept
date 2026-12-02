@@ -56,6 +56,7 @@ h1 .dot{color:var(--coral)}
 .tools{display:flex; flex-wrap:wrap; gap:8px}
 .tbtn{background:var(--panel); border:3px solid var(--panel-line); padding:0 14px; box-shadow:var(--shadow)}
 .tbtn:active{transform:translateY(2px); box-shadow:none}
+.tbtn.tsetup{background:var(--yellow); border-color:var(--yellow-strong); color:#5b4300; box-shadow:0 4px 0 #d4a900}
 .tbtn.tnew{background:var(--coral); border-color:var(--coral); color:#fff; box-shadow:0 4px 0 #c94b3d}
 #toast{position:fixed; left:50%; bottom:24px; transform:translateX(-50%); background:#24384a; color:#fff; font-family:var(--font-title); font-size:22px; padding:12px 22px; border-radius:999px; box-shadow:0 6px 20px rgba(0,0,0,.25); z-index:70; display:none; max-width:calc(100vw - 32px); text-align:center}
 #toast.show{display:block}
@@ -198,8 +199,8 @@ main{display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:st
       <div class="bar"><i id="pBar"></i></div>
     </div>
     <div class="tools">
+      <button class="tbtn tsetup" id="btnSetup">📝 말씀·찬양 다시 입력</button>
       <button class="tbtn tnew" id="btnNew">🎲 새로운 낱말로 시작</button>
-      <button class="tbtn" id="btnSetup">📝 말씀·찬양 다시 입력</button>
       <button class="tbtn" id="btnTeams">🏆 모둠 점수판</button>
       <button class="tbtn" id="btnSound" aria-pressed="true">🔊 소리 켜짐</button>
       <button class="tbtn" id="btnReveal">👀 정답 모두 보기(선생님용)</button>
