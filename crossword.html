@@ -194,13 +194,13 @@ main{display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:st
     </div>
   </header>
 
-  <section id="week" aria-label="이번 주 말씀과 찬양">
+  <section id="week" aria-label="말씀과 찬양">
     <div class="wk-word"><span class="wk-ic" aria-hidden="true">📖</span><div>
-      <div class="wk-label">이번 주 말씀<span class="wk-ex" id="wkEx" hidden>예시</span></div>
+      <div class="wk-label">말씀<span class="wk-ex" id="wkEx" hidden>예시</span></div>
       <div class="wk-ref" id="wkRef"></div><div class="wk-text" id="wkText"></div></div></div>
     <div class="wk-song"><span class="wk-ic" aria-hidden="true">🎵</span><div>
-      <div class="wk-label">이번 주 찬양</div><div class="wk-title" id="wkSong"></div>
-      <button class="wk-img" id="wkImg" hidden aria-label="찬양 캡처 크게 보기"><img alt="이번 주 찬양 캡처"></button>
+      <div class="wk-label">찬양</div><div class="wk-title" id="wkSong"></div>
+      <button class="wk-img" id="wkImg" hidden aria-label="찬양 캡처 크게 보기"><img alt="찬양 캡처"></button>
       <button class="wk-up" id="wkUp">📷 캡처 올리기</button></div></div>
     <input type="file" id="songFile" accept="image/*" hidden>
     <button class="wk-edit" id="wkEdit">✏️ 고치기</button>
@@ -224,10 +224,10 @@ main{display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:st
 </div>
 
 <div id="toast" role="status"></div>
-<div id="imgView" role="dialog" aria-label="찬양 캡처 크게 보기"><img alt="이번 주 찬양 캡처"></div>
+<div id="imgView" role="dialog" aria-label="찬양 캡처 크게 보기"><img alt="찬양 캡처"></div>
 <div id="weekForm" class="ask-like" role="dialog" aria-modal="true" aria-labelledby="wfTitle" style="position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(15,34,50,.45);z-index:80;padding:16px">
   <div class="pop-box" style="max-width:560px;width:100%;padding:22px">
-    <div id="wfTitle" style="font-family:var(--font-title);font-size:26px;color:#24384a">✏️ 이번 주 말씀·찬양 고치기</div>
+    <div id="wfTitle" style="font-family:var(--font-title);font-size:26px;color:#24384a">✏️ 말씀·찬양 고치기</div>
     <label for="wfRef">말씀 (책 장:절)</label><input id="wfRef" type="text" placeholder="예: 요한복음 3장 16절">
     <label for="wfText">말씀 내용 (개역개정)</label><textarea id="wfText" placeholder="성경을 보고 그대로 옮겨 써 주세요"></textarea>
     <label for="wfSong">찬양 제목 (글로 쓰기, 안 써도 돼요)</label><input id="wfSong" type="text" placeholder="예: 십자가">
@@ -1149,7 +1149,7 @@ $("#wfYes").addEventListener("click", ()=>{
   const w = {ref:$("#wfRef").value.trim(), text:$("#wfText").value.trim().replace(/\s+/g," "), song:$("#wfSong").value.trim()};
   try{ localStorage.setItem(KEY_WEEK, JSON.stringify(w)); }catch(e){}
   if(pendingImg !== undefined) setSongImg(pendingImg);
-  wf.style.display = "none"; renderWeek(); toast("이번 주 말씀·찬양을 저장했어요");
+  wf.style.display = "none"; renderWeek(); toast("말씀·찬양을 저장했어요");
 });
 $("#wfReset").addEventListener("click", ()=>{
   try{ localStorage.removeItem(KEY_WEEK); }catch(e){}
