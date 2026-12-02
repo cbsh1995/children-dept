@@ -244,7 +244,7 @@ main{display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:st
       <h3>🎵 찬양</h3>
       <label for="suSong">찬양 제목</label><input id="suSong" type="text" placeholder="예: 십자가">
       <label>찬양 캡처</label>
-      <div id="suPaste" contenteditable="true" role="textbox" aria-label="찬양 캡처를 붙여넣는 곳" spellcheck="false" inputmode="none"></div>
+      <div id="suPaste" contenteditable="true" role="textbox" aria-label="찬양 캡처를 붙여넣는 곳" spellcheck="false"></div>
       <div id="suImgRow"><button id="suClip">📋 붙여넣기</button><button id="suPick">📷 사진 고르기</button><span id="suImg"></span><button id="suDel" hidden>사진 지우기</button></div>
       <p class="su-note">화면을 캡처한 뒤 위 칸에 바로 붙여넣으면 돼요. 사진 파일을 끌어다 놓아도 돼요. 사진을 누르면 크게 보여요.</p>
       <label for="suSongWords">찬양에서 고른 낱말 <small>(한 줄에 하나, "낱말 - 설명"처럼 써도 돼요)</small></label>
@@ -931,10 +931,14 @@ $("#suAddBtn").addEventListener("click", addWord);
 $("#suAdd").addEventListener("keydown", ev=>{ if(ev.key==="Enter" && !(ev.isComposing||ev.keyCode===229)){ ev.preventDefault(); addWord(); } });
 
 // 찬양 캡처 사진: 알맞은 크기로 줄여서 이 기기에 저장
+function readAsDataURL(file){
+  return new Promise((resolve, reject)=>{ const fr = new FileReader(); fr.onload = ()=>resolve(fr.result); fr.onerror = reject; fr.readAsDataURL(file); });
+}
 function shrinkImage(file){
-  return new Promise((resolve, reject)=>{
-    if(!file || !/^image\//.test(file.type)){ reject(); return; }
-    const url = URL.createObjectURL(file), im = new Image();
+  return new Promise(async (resolve, reject)=>{
+    if(!file || (file.type && !/^image\//.test(file.type))){ reject(); return; }
+    let url; try{ url = typeof file==="string" ? file : await readAsDataURL(file); }catch(e){ reject(); return; }
+    const im = new Image();
     im.onload = ()=>{
       let side = 1600, q = 0.85, out = "";
       for(let k=0;k<4;k++){
@@ -945,9 +949,9 @@ function shrinkImage(file){
         if(out.length < 1500000) break;
         side *= 0.75; q -= 0.1;
       }
-      URL.revokeObjectURL(url); resolve(out);
+      resolve(out);
     };
-    im.onerror = ()=>{ URL.revokeObjectURL(url); reject(); };
+    im.onerror = ()=>reject();
     im.src = url;
   });
 }
@@ -957,28 +961,35 @@ function setSongImg(d){
   catch(e){ toast("사진이 커서 이 기기에 저장하지 못했어요. 지금은 볼 수 있어요."); }
   renderSongImg();
 }
-async function takeFile(file){ try{ setSongImg(await shrinkImage(file)); }catch(e){ toast("사진 파일만 올릴 수 있어요"); } }
+async function takeFile(file){ try{ setSongImg(await shrinkImage(file)); toast("찬양 캡처를 넣었어요"); }catch(e){ toast("사진을 읽지 못했어요. [📷 사진 고르기]로 올려 주세요.", 4000); } }
 $("#songFile").addEventListener("change", ev=>{ const f = ev.target.files[0]; ev.target.value = ""; if(f) takeFile(f); });
 $("#suPick").addEventListener("click", ()=>$("#songFile").click());
 $("#suDel").addEventListener("click", ()=>setSongImg(""));
 // 붙여넣기: 준비 화면 어디서든 Ctrl+V, 또는 붙여넣는 칸(휴대폰은 길게 눌러 붙여넣기)
 function clipImage(ev){
   const dt = ev.clipboardData || ev.dataTransfer; if(!dt) return null;
-  const it = [...(dt.items||[])].find(i=>i.kind==="file" && i.type && i.type.startsWith("image/"));
-  if(it) return it.getAsFile();
-  return [...(dt.files||[])].find(f=>f.type && f.type.startsWith("image/")) || null;
+  const items = [...(dt.items||[])];
+  const it = items.find(i=>i.kind==="file" && i.type && i.type.startsWith("image/")) || items.find(i=>i.kind==="file");
+  if(it){ const f = it.getAsFile(); if(f) return f; }
+  const f = [...(dt.files||[])][0]; if(f) return f;
+  // 웹 페이지에서 '이미지 복사'를 하면 사진이 글(html) 안에 들어 있을 때가 있어요
+  const html = dt.getData && dt.getData("text/html"); const m = html && html.match(/<img[^>]+src="(data:image\/[^"]+)"/i);
+  return m ? m[1] : null;
 }
 document.addEventListener("paste", ev=>{
   if(!$("#setup").classList.contains("show")) return;
   const f = clipImage(ev);
   if(f){ ev.preventDefault(); takeFile(f); return; }
-  if(ev.target && ev.target.id==="suPaste"){ ev.preventDefault(); toast("붙여넣을 사진이 없어요. 먼저 화면을 캡처해 주세요."); }
+  const inBox = ev.target && ev.target.closest && ev.target.closest("#suPaste");
+  if(inBox){ ev.preventDefault(); toast("복사해 둔 사진이 없어요. 화면을 캡처(또는 사진 복사)한 뒤 다시 붙여넣어 주세요.", 4000); }
 });
 const pz = $("#suPaste");
 // 칸에 글자가 들어가지 않게 하고, 브라우저가 사진을 칸 안에 넣었으면 그 사진을 가져와요
 pz.addEventListener("input", async ()=>{
   const img = pz.querySelector("img"); const src = img && img.src; pz.innerHTML = "";
-  if(src){ try{ const b = await (await fetch(src)).blob(); takeFile(new File([b], "capture", {type:b.type||"image/png"})); }catch(e){ toast("사진을 가져오지 못했어요. [📷 사진 고르기]를 써 주세요."); } }
+  if(!src) return;
+  if(src.startsWith("data:")){ takeFile(src); return; }
+  try{ const b = await (await fetch(src)).blob(); takeFile(new File([b], "capture", {type:b.type||"image/png"})); }catch(e){ toast("사진을 가져오지 못했어요. [📷 사진 고르기]로 올려 주세요.", 4000); }
 });
 pz.addEventListener("keydown", ev=>{ if(!(ev.ctrlKey||ev.metaKey) && ev.key.length===1) ev.preventDefault(); if(ev.key==="Enter") ev.preventDefault(); });
 pz.addEventListener("dragover", ev=>{ ev.preventDefault(); pz.classList.add("drag"); });
