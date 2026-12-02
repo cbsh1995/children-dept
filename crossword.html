@@ -53,9 +53,12 @@ h1 .dot{color:var(--coral)}
 .progress b em{font-style:normal; color:var(--coral); font-size:30px}
 .bar{flex:1; height:16px; background:var(--bg); border-radius:999px; overflow:hidden; min-width:60px}
 .bar i{display:block; height:100%; width:0; background:linear-gradient(90deg,#5ed37f,var(--green)); border-radius:999px; transition:width .5s}
-.tools{display:flex; flex-wrap:wrap; gap:8px}
-.tbtn{background:var(--panel); border:3px solid var(--panel-line); padding:0 14px; box-shadow:var(--shadow)}
+.tools{display:flex; flex-wrap:wrap; gap:8px; width:100%; align-items:center}
+.tools .gap{flex:1}
+.tbtn{background:var(--panel); border:3px solid var(--panel-line); padding:0 14px; box-shadow:var(--shadow); transition:transform .12s, box-shadow .12s}
 .tbtn:active{transform:translateY(2px); box-shadow:none}
+.tbtn.quiet{background:transparent; border:2px dashed var(--panel-line); box-shadow:none; color:var(--ink-soft); font-size:16px; min-height:44px}
+@media (hover:hover){ .tbtn:not(.quiet):hover{transform:translateY(-2px)} .tbtn.quiet:hover{color:var(--ink); border-style:solid} }
 
 /* 모둠 점수판 */
 #teams{display:none; background:var(--panel); border:3px dashed var(--coral); border-radius:20px; padding:10px 12px; margin-bottom:12px; box-shadow:var(--shadow)}
@@ -78,16 +81,18 @@ main{display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:st
 .board-panel{background:var(--panel); border:3px solid var(--panel-line); border-radius:24px; padding:12px; box-shadow:var(--shadow); position:relative}
 .board-panel::before,.board-panel::after{content:""; position:absolute; top:-10px; width:22px; height:22px; border-radius:50%; background:var(--coral); box-shadow:inset -3px -3px 0 rgba(0,0,0,.18)}
 .board-panel::before{left:24px} .board-panel::after{right:24px}
-#board{display:grid; gap:3px; margin:0 auto; container-type:inline-size; width:100%}
-.cell{aspect-ratio:1/1; position:relative; border-radius:6px; user-select:none; -webkit-user-select:none}
+#board{display:grid; gap:2px; margin:0 auto; container-type:inline-size; width:100%}
+.cell{aspect-ratio:1/1; position:relative; border-radius:8px; user-select:none; -webkit-user-select:none}
 .cell.blank{background:transparent}
-.cell.on{background:var(--cell); border:2px solid var(--cell-line); cursor:pointer; color:#24384a}
-.cell.on.sel{background:var(--yellow)}
+.cell.on{background:var(--cell); border:3px solid var(--cell-line); cursor:pointer; color:#24384a; box-shadow:0 3px 0 rgba(36,56,74,.10); transition:transform .12s, background-color .2s}
+@media (hover:hover){ .cell.on:hover{transform:translateY(-2px)} }
+.cell.on.sel{background:var(--yellow); border-color:#e0b000; animation:pick .35s ease-out}
 .cell.on.focus{background:var(--yellow-strong); border-color:#b88700}
-.cell.on.ok{background:#e9f9ee}
+.cell.on.ok{background:#dff6e6; border-color:#7ccf95}
 .cell.on.ok.sel{background:var(--yellow)}
-.cell .n{position:absolute; left:3%; top:0; font-family:var(--font-title); color:var(--coral); line-height:1; font-size:var(--nfs,12px)}
-.cell .ch{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-family:var(--font-title); font-size:var(--cfs,22px); padding-top:6%}
+@keyframes pick{50%{transform:scale(1.08)}}
+.cell .n{position:absolute; left:-5px; top:-5px; box-shadow:0 0 0 2px var(--panel); font-family:var(--font-title); color:#fff; background:var(--coral); border-radius:999px; line-height:1; padding:1px 4px 0; min-width:1.2em; text-align:center; font-size:var(--nfs,12px); z-index:1}
+.cell .ch{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-family:var(--font-title); font-size:var(--cfs,22px); padding-top:12%}
 .cell .ch.good{color:var(--green)}
 .cell .ch.hint{color:var(--hint)}
 .cell .ch.teacher{color:var(--teacher)}
@@ -99,9 +104,9 @@ main{display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:st
 .card-empty p{font-family:var(--font-title); font-size:24px; margin:10px 0 0; color:var(--ink)}
 .tag{display:inline-flex; align-items:center; gap:8px; background:var(--coral); color:#fff; font-family:var(--font-title); font-size:22px; padding:4px 14px; border-radius:999px}
 .len{display:inline-block; margin-left:8px; font-family:var(--font-title); font-size:20px; color:var(--coral); background:var(--coral-soft); padding:2px 12px; border-radius:999px}
-.clue{font-size:clamp(20px,2.2vw,26px); line-height:1.55; margin:14px 0; word-break:keep-all}
-.slots{display:flex; flex-wrap:wrap; gap:6px; margin:6px 0 14px}
-.slots span{width:48px; height:48px; display:flex; align-items:center; justify-content:center; border:3px solid var(--cell-line); border-radius:10px; background:var(--cell); color:#24384a; font-family:var(--font-title); font-size:28px}
+.clue{font-size:clamp(22px,2.3vw,32px); line-height:1.55; margin:16px 0; word-break:keep-all}
+.slots{display:flex; flex-wrap:wrap; gap:8px; margin:6px 0 16px}
+.slots span{width:56px; height:56px; display:flex; align-items:center; justify-content:center; border:3px solid var(--cell-line); border-radius:10px; background:var(--cell); color:#24384a; font-family:var(--font-title); font-size:28px}
 .slots span.empty{color:#b6c4cf}
 .slots span.ok{color:var(--green); border-color:var(--green)}
 .answer-row{display:flex; gap:8px}
@@ -150,8 +155,9 @@ main{display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:st
     <div class="tools">
       <button class="tbtn" id="btnTeams">🏆 모둠 점수판</button>
       <button class="tbtn" id="btnSound" aria-pressed="true">🔊 소리 켜짐</button>
-      <button class="tbtn" id="btnReveal">👀 정답 모두 보기(선생님용)</button>
-      <button class="tbtn" id="btnReset">🔄 처음부터 다시</button>
+      <span class="gap"></span>
+      <button class="tbtn quiet" id="btnReveal">👀 정답 모두 보기(선생님용)</button>
+      <button class="tbtn quiet" id="btnReset">🔄 처음부터 다시</button>
     </div>
   </header>
 
@@ -429,8 +435,8 @@ for(let r=0;r<R;r++){ cellEls.push([]); for(let c=0;c<C;c++){
 }}
 function sizeFonts(){
   const w = board.clientWidth / C;
-  board.style.setProperty("--cfs", Math.max(12, w*0.56)+"px");
-  board.style.setProperty("--nfs", Math.max(9, w*0.3)+"px");
+  board.style.setProperty("--cfs", Math.max(12, w*0.46)+"px");
+  board.style.setProperty("--nfs", Math.max(10, w*0.27)+"px");
 }
 function fitBoard(){
   // 화면 높이에 맞게 퍼즐판 크기 조절 (교실 TV·가로 화면)
