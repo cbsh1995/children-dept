@@ -245,7 +245,8 @@ main{display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:st
     </section>
     <section class="su-card">
       <h3>🎵 찬양</h3>
-      <label for="suSong">찬양 제목</label><input id="suSong" type="text" placeholder="예: 십자가">
+      <label for="suSong">찬양 제목</label>
+      <div class="su-add" style="margin-top:0"><input id="suSong" type="text" placeholder="예: 십자가"><button id="suTitleFind" hidden style="background:var(--yellow);border-color:var(--yellow-strong);color:#5b4300;font-size:17px;padding:0 12px;white-space:nowrap">🔎 제목으로 낱말 찾기</button></div>
       <label>찬양 캡처</label>
       <div id="suPaste" contenteditable="true" role="textbox" aria-label="찬양 캡처를 붙여넣는 곳" spellcheck="false"></div>
       <div id="suImgRow"><button id="suClip">📋 붙여넣기</button><button id="suPick">📷 사진 고르기</button><span id="suImg"></span><button id="suDel" hidden>사진 지우기</button><button id="suRead" hidden>🔍 캡처에서 낱말 찾기</button></div>
@@ -909,6 +910,7 @@ function renderSongImg(){
   $("#suImg").innerHTML = songImg ? `<img src="${songImg}" alt="찬양 캡처">` : "";
   $("#suDel").hidden = !songImg; $("#suPick").textContent = songImg ? "📷 다른 사진" : "📷 사진 고르기";
   $("#suRead").hidden = !(songImg && typeof canSeeImages!=="undefined" && canSeeImages);
+  if(typeof sampler!=="undefined") $("#suTitleFind").hidden = !sampler;
 }
 function openSetup(){
   $("#suRef").value = setupData.ref||""; $("#suText").value = setupData.text||"";
@@ -1002,7 +1004,8 @@ async function readCapture(){
 - 6~10개, 하나님·예수님·믿음과 관련된 낱말을 먼저, 같은 낱말은 한 번만
 - 각 낱말에 1~3학년이 읽기 쉬운 짧은 설명(10~30자)을 붙여 주세요. 가사 문장을 그대로 옮겨 쓰지 말고 낱말의 뜻만 설명해 주세요.
 - 사진에 찬양 제목이 보이면 title에 넣고, 없으면 빈 글자("")로 두세요.
-- 사진에서 가사를 읽을 수 없으면 words를 빈 목록으로 두세요.
+- 사진에서 가사를 읽을 수 없으면 words를 빈 목록으로 두세요.${($("#suSong").value||"").trim() ? `
+- 선생님이 적은 찬양 제목: 「${($("#suSong").value||"").trim().slice(0,40)}」. 이 찬양을 확실히 알고 있으면 사진에서 잘린 가사도 참고해서 낱말을 골라도 돼요. 확실하지 않으면 사진에 보이는 글자만 쓰세요.` : ""}
 다른 말 없이 JSON 하나만 보내 주세요: {"title":"","words":[{"word":"십자가","hint":"예수님이 우리를 위해 달리신 나무"}]}`;
   try{
     const res = await sampler.json(prompt, {images: dataUrlToBlob(songImg), signal: ctl.signal});
@@ -1035,6 +1038,49 @@ async function readCapture(){
   }
 }
 $("#suRead").addEventListener("click", ()=>readCapture());
+
+// 찬양 제목으로 낱말 찾기: Claude가 이미 아는 찬양이면 그 가사에서 낱말을 골라요 (인터넷 검색은 안 돼요)
+async function findByTitle(){
+  const st = $("#suOcr"), title = $("#suSong").value.trim().slice(0,40);
+  if(!title){ toast("먼저 찬양 제목을 써 주세요"); $("#suSong").focus(); return; }
+  if(!sampler){ toast("이 파일에서는 제목으로 찾을 수 없어요. claude.ai 주소로 열어 주세요.", 4000); return; }
+  if(reading) reading.abort();
+  const ctl = reading = new AbortController();
+  st.textContent = `🔎 「${title}」 가사에서 낱말을 찾는 중이에요… (처음 한 번은 허락을 묻는 창이 떠요)`;
+  $("#suTitleFind").disabled = true;
+  const prompt = `교회학교 유년부(초등 1~3학년) 찬양 「${title}」의 가사에서, 아이들이 가로세로 낱말 퍼즐로 풀기 좋은 낱말을 골라 주세요.
+규칙:
+- 이 제목의 찬양 가사를 확실히 알고 있을 때만 고르세요. 모르거나 헷갈리면 known을 false로, words를 빈 목록으로 두세요. 절대 지어내지 마세요.
+- 한글만, 띄어쓰기 없이 2~6글자인 명사나 짧은 명사구, 6~10개, 가사에 실제로 나오는 낱말만, 같은 낱말은 한 번만
+- 각 낱말에 1~3학년이 읽기 쉬운 짧은 설명(10~30자)을 붙이세요. 가사 문장을 옮겨 쓰지 말고 낱말의 뜻만 설명하세요.
+다른 말 없이 JSON 하나만 보내 주세요: {"known":true,"words":[{"word":"십자가","hint":"예수님이 우리를 위해 달리신 나무"}]}`;
+  try{
+    const res = await sampler.json(prompt, {signal: ctl.signal});
+    if(ctl !== reading) return;
+    const words = (res && res.known && Array.isArray(res.words) ? res.words : [])
+      .map(x=>({w:String(x && x.word || "").replace(/[^\uAC00-\uD7A3]/g,""), h:String(x && x.hint || "").replace(/[\r\n]+/g," ").trim().slice(0,60)}))
+      .filter(x=>Array.from(x.w).length>=2 && Array.from(x.w).length<=7);
+    const have = new Set(songWordList().map(x=>x.w));
+    const add = words.filter(x=>!have.has(x.w));
+    if(add.length){
+      const cur = $("#suSongWords").value.replace(/\s+$/,"");
+      $("#suSongWords").value = (cur ? cur + "\n" : "") + add.map(x=>x.h ? `${x.w} - ${x.h}` : x.w).join("\n");
+      setupData.songWords = $("#suSongWords").value; saveSetup();
+    }
+    st.textContent = words.length
+      ? `✅ 「${title}」에서 낱말 ${add.length}개를 더했어요. 제목만 보고 찾은 낱말이라 틀릴 수 있으니, 가사와 맞는지 꼭 확인해 주세요.`
+      : `😢 「${title}」 가사를 확실히 몰라서 낱말을 찾지 못했어요. 캡처를 붙여넣거나 아래 칸에 직접 써 주세요.`;
+  }catch(e){
+    if(ctl !== reading || (e && e.code)==="cancelled") return;
+    const c = e && e.code;
+    st.textContent = c==="not_granted" || c==="sampling_disabled" ? "💡 낱말 찾기를 허락하지 않았어요. 아래 칸에 낱말을 직접 써 주세요."
+      : c==="rate_limited" ? "⏳ 지금은 잠시 쉬어야 해요. 조금 뒤에 다시 눌러 주세요."
+      : "😢 낱말을 찾다가 문제가 생겼어요. 다시 눌러 주세요.";
+  }finally{
+    if(ctl === reading){ reading = null; $("#suTitleFind").disabled = false; }
+  }
+}
+$("#suTitleFind").addEventListener("click", findByTitle);
 $("#songFile").addEventListener("change", ev=>{ const f = ev.target.files[0]; ev.target.value = ""; if(f) takeFile(f); });
 $("#suPick").addEventListener("click", ()=>$("#songFile").click());
 $("#suDel").addEventListener("click", ()=>setSongImg(""));
