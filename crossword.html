@@ -56,6 +56,9 @@ h1 .dot{color:var(--coral)}
 .tools{display:flex; flex-wrap:wrap; gap:8px}
 .tbtn{background:var(--panel); border:3px solid var(--panel-line); padding:0 14px; box-shadow:var(--shadow)}
 .tbtn:active{transform:translateY(2px); box-shadow:none}
+.tbtn.tnew{background:var(--coral); border-color:var(--coral); color:#fff; box-shadow:0 4px 0 #c94b3d}
+#toast{position:fixed; left:50%; bottom:24px; transform:translateX(-50%); background:#24384a; color:#fff; font-family:var(--font-title); font-size:22px; padding:12px 22px; border-radius:999px; box-shadow:0 6px 20px rgba(0,0,0,.25); z-index:70; display:none; max-width:calc(100vw - 32px); text-align:center}
+#toast.show{display:block}
 
 /* 모둠 점수판 */
 #teams{display:none; background:var(--panel); border:3px dashed var(--coral); border-radius:20px; padding:10px 12px; margin-bottom:12px; box-shadow:var(--shadow)}
@@ -148,10 +151,12 @@ main{display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:st
       <div class="bar"><i id="pBar"></i></div>
     </div>
     <div class="tools">
+      <button class="tbtn tnew" id="btnNew">🎲 새로운 낱말로 시작</button>
       <button class="tbtn" id="btnTeams">🏆 모둠 점수판</button>
       <button class="tbtn" id="btnSound" aria-pressed="true">🔊 소리 켜짐</button>
       <button class="tbtn" id="btnReveal">👀 정답 모두 보기(선생님용)</button>
       <button class="tbtn" id="btnReset">🔄 처음부터 다시</button>
+      <button class="tbtn" id="btnFull">⛶ 전체화면 (F11)</button>
     </div>
   </header>
 
@@ -172,6 +177,7 @@ main{display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:st
   <p class="foot">번호가 있는 칸이나 하얀 칸을 누르면 문제가 나와요.</p>
 </div>
 
+<div id="toast" role="status"></div>
 <div id="pop" role="alert"><div class="pop-box"><div class="pop-mark" id="popMark"></div><div class="pop-text" id="popText"></div></div></div>
 <div id="party" role="alert"><div class="pop-box">
   <div style="font-size:72px">🎉</div>
@@ -358,32 +364,263 @@ const PUZZLE = /*PUZZLE_START*/{
  ]
 }/*PUZZLE_END*/;
 
+/* ===== 낱말 창고: [새로운 낱말로 시작]을 누르면 여기서 낱말을 골라 새 퍼즐을 만들어요 =====
+   낱말을 더하려면 {"answer":"낱말","clue":"설명"}, 줄을 같은 모양으로 더 써 넣으면 돼요. */
+const WORD_BANK = /*BANK_START*/[
+{
+"answer": "사도신경",
+"clue": "예배 때 다 함께 외우는 신앙 고백이에요. \"전능하사 천지를 만드신 하나님 아버지를 내가 믿사오며\"로 시작해요."
+},
+{
+"answer": "주기도문",
+"clue": "예수님이 가르쳐 주신 기도예요. \"하늘에 계신 우리 아버지여\"로 시작해요."
+},
+{
+"answer": "예수그리스도",
+"clue": "하나님의 외아들, 우리 주님이에요. 사도신경에서 \"그 외아들 우리 주 ○○ ○○○를 믿사오니\"라고 고백해요."
+},
+{
+"answer": "성령님",
+"clue": "우리 마음속에 함께 계시는 하나님이에요. 사도신경에서 \"○○을 믿사오며\"라고 고백해요. 찬양 「○○○」도 있어요."
+},
+{
+"answer": "하나님나라",
+"clue": "하나님이 다스리시는 나라예요. 주기도문에서 \"○○가 임하시오며\"라고 기도해요."
+},
+{
+"answer": "십자가",
+"clue": "예수님이 우리 죄 때문에 달리신 나무예요. 같은 제목의 찬양 「○○○」도 있어요."
+},
+{
+"answer": "마라나타",
+"clue": "\"주님, 어서 오세요!\"라는 뜻의 말이에요. 같은 제목의 찬양도 있어요."
+},
+{
+"answer": "예배자",
+"clue": "하나님께 예배드리는 사람이에요. 찬양 「나는 ○○○입니다」"
+},
+{
+"answer": "목자",
+"clue": "양을 돌보고 지켜 주는 사람이에요. 시편 23편 1절 \"여호와는 나의 ○○시니 내게 부족함이 없으리로다\". 찬양 「주는 나의 ○○」"
+},
+{
+"answer": "목동",
+"clue": "양을 치는 아이예요. 다윗도 어릴 때 ○○이었어요."
+},
+{
+"answer": "천국",
+"clue": "하나님이 계신 하늘나라예요. 찬양 「○○은 마치」"
+},
+{
+"answer": "전신갑주",
+"clue": "에베소서 6장 11절 \"하나님의 ○○ ○○를 입으라\". 찬양 「성결파워 ○○○○」"
+},
+{
+"answer": "새마음",
+"clue": "하나님이 주시는 새로운 마음이에요. 에스겔 36장 26절 \"새 ○○을 너희에게 주되\". 찬양 「○ ○○」"
+},
+{
+"answer": "하박국",
+"clue": "구약 성경 책 이름이에요. 나훔 다음, 스바냐 앞에 있어요. 찬양 「무화과 나뭇잎이 마르고」의 말씀이 이 책에 나와요."
+},
+{
+"answer": "갈릴리",
+"clue": "베드로가 고기를 잡던 호수예요. 예수님이 그 물 위를 걸으셨어요. \"○○○ 바다\""
+},
+{
+"answer": "나사로",
+"clue": "마르다와 마리아의 오빠예요. 예수님이 \"○○○야 나오라\" 하시며 다시 살리셨어요."
+},
+{
+"answer": "성경",
+"clue": "하나님의 말씀이 담긴 책이에요. 모두 66권이에요."
+},
+{
+"answer": "마가복음",
+"clue": "신약 성경 두 번째 책이에요. 마태복음 다음에 있어요."
+},
+{
+"answer": "고린도전서",
+"clue": "로마서 다음에 있는 신약 성경 책이에요. 13장은 '사랑장'이라고 불러요."
+},
+{
+"answer": "전도서",
+"clue": "구약 성경 책 이름이에요. 잠언 다음, 아가 앞에 있어요."
+},
+{
+"answer": "삭개오",
+"clue": "키가 작아서 예수님을 보려고 나무 위에 올라간 세리예요."
+},
+{
+"answer": "여호와닛시",
+"clue": "\"여호와는 나의 깃발\"이라는 뜻이에요. 모세가 쌓은 제단 이름이에요(출애굽기 17장 15절)."
+},
+{
+"answer": "야곱",
+"clue": "이삭의 아들, 에서의 동생이에요. 하늘까지 닿은 사닥다리 꿈을 꾸었어요."
+},
+{
+"answer": "이사야",
+"clue": "\"한 아기가 우리에게 났고\"라고 예수님 오실 일을 미리 전한 예언자예요. 같은 이름의 성경 책도 있어요."
+},
+{
+"answer": "다윗",
+"clue": "물맷돌로 골리앗을 이긴 소년이에요. 나중에 이스라엘의 왕이 되었어요."
+},
+{
+"answer": "세상의빛",
+"clue": "마태복음 5장 14절 \"너희는 ○○○ ○이라\""
+},
+{
+"answer": "향유옥합",
+"clue": "예수님께 부어 드린 귀한 향기름과 그 그릇이에요."
+},
+{
+"answer": "베들레헴",
+"clue": "예수님이 태어나신 작은 마을이에요. '다윗의 동네'라고도 불러요."
+},
+{
+"answer": "구유",
+"clue": "소나 말의 밥그릇이에요. 아기 예수님이 여기에 누우셨어요. 누가복음 2장 7절 \"강보로 싸서 ○○에 뉘었으니\""
+},
+{
+"answer": "마리아",
+"clue": "예수님의 어머니예요. 천사에게 아기 예수님이 오신다는 소식을 들었어요."
+},
+{
+"answer": "요셉",
+"clue": "마리아의 남편이에요. 꿈에 천사를 만나 하나님 말씀에 순종했어요."
+},
+{
+"answer": "목자들",
+"clue": "밤에 들에서 양을 지키다가 천사에게 예수님 나신 소식을 들은 사람들이에요."
+},
+{
+"answer": "목수",
+"clue": "요셉이 하던 일이에요. 나무로 집이나 물건을 만들어요."
+},
+{
+"answer": "동방박사",
+"clue": "동쪽 나라에서 별을 따라와 아기 예수님께 선물을 드린 사람들이에요. 찬양 「저기 저 별이」도 이 이야기예요."
+},
+{
+"answer": "천사",
+"clue": "하나님의 소식을 전하는 하늘의 심부름꾼이에요."
+},
+{
+"answer": "가브리엘",
+"clue": "마리아에게 예수님이 태어나실 것을 알려 준 천사의 이름이에요."
+},
+{
+"answer": "임마누엘",
+"clue": "\"하나님이 우리와 함께 계시다\"라는 뜻의 이름이에요(마태복음 1장 23절)."
+},
+{
+"answer": "성탄절",
+"clue": "예수님이 태어나신 것을 기뻐하는 날, 12월 25일이에요."
+},
+{
+"answer": "대림절",
+"clue": "성탄절 전 4주 동안 예수님 오심을 기다리며 준비하는 때예요. 지금이 바로 이때예요!"
+},
+{
+"answer": "크리스마스",
+"clue": "성탄절을 영어로 부르는 말이에요."
+},
+{
+"answer": "아기예수",
+"clue": "구유에 누워 계신 ○○ ○○님이에요."
+},
+{
+"answer": "구세주",
+"clue": "세상을 죄에서 구해 주시는 분, 바로 예수님이에요."
+},
+{
+"answer": "나사렛",
+"clue": "예수님이 어린 시절을 보내며 자라신 마을이에요."
+},
+{
+"answer": "헤롯왕",
+"clue": "아기 예수님을 해치려고 했던 나쁜 왕이에요."
+},
+{
+"answer": "유대인의왕",
+"clue": "동방박사들이 찾아온 아기 왕이에요. 마태복음 2장 2절 \"○○○의 ○으로 나신 이가 어디 계시냐\""
+},
+{
+"answer": "세례요한",
+"clue": "예수님보다 조금 먼저 태어나, 예수님 오실 길을 준비한 사람이에요."
+},
+{
+"answer": "하나님",
+"clue": "세상을 너무나 사랑하셔서 아기 예수님을 보내 주신 분이에요(요한복음 3장 16절)."
+},
+{
+"answer": "예루살렘",
+"clue": "동방박사들이 아기 왕을 찾으러 먼저 들른 큰 도시예요."
+},
+{
+"answer": "이스라엘",
+"clue": "하나님이 택하신 백성, 예수님이 태어나신 나라예요."
+},
+{
+"answer": "엘리사벳",
+"clue": "세례 요한의 어머니예요. 마리아의 친척이에요."
+},
+{
+"answer": "마구간",
+"clue": "소와 말이 사는 집이에요. 그 안에 구유가 있어요."
+},
+{
+"answer": "유향",
+"clue": "동방박사의 선물 중 하나예요. 좋은 향기가 나요."
+},
+{
+"answer": "황금",
+"clue": "동방박사의 선물 중 하나예요. 반짝이는 귀한 금이에요."
+},
+{
+"answer": "몰약",
+"clue": "동방박사의 선물 중 하나예요. 향기가 나는 귀한 약이에요."
+},
+{
+"answer": "영광",
+"clue": "누가복음 2장 14절 \"지극히 높은 곳에서는 하나님께 ○○이요\""
+},
+{
+"answer": "평화",
+"clue": "누가복음 2장 14절 \"땅에서는 하나님이 기뻐하신 사람들 중에 ○○로다\""
+}
+]/*BANK_END*/;
+
 (function(){
 "use strict";
 const $ = s => document.querySelector(s);
-const E = PUZZLE.entries.map(e => Object.assign({}, e, {
-  id: e.dir + e.num, syl: Array.from(e.answer.replace(/\s/g, ""))
-}));
-const byId = Object.fromEntries(E.map(e => [e.id, e]));
-const R = PUZZLE.rows, C = PUZZLE.cols;
+let E, byId, R, C, grid, KEY;
 const dirName = d => d === "A" ? "가로" : "세로";
 const arrow = d => d === "A" ? "→" : "↓";
 function cellsOf(e){ const out=[]; for(let i=0;i<e.syl.length;i++) out.push(e.dir==="A"?[e.row,e.col+i]:[e.row+i,e.col]); return out; }
 
-// 칸 정보
-const grid = Array.from({length:R}, () => Array.from({length:C}, () => null));
-E.forEach(e => cellsOf(e).forEach(([r,c],i) => {
-  grid[r][c] = grid[r][c] || {ch:e.syl[i], words:{}, num:null};
-  grid[r][c].words[e.dir] = {id:e.id, idx:i};
-}));
-E.forEach(e => { grid[e.row][e.col].num = e.num; });
+function usePuzzle(P){
+  E = P.entries.map(e => Object.assign({}, e, { id: e.dir + e.num, syl: Array.from(e.answer.replace(/\s/g, "")) }));
+  byId = Object.fromEntries(E.map(e => [e.id, e]));
+  R = P.rows; C = P.cols;
+  grid = Array.from({length:R}, () => Array.from({length:C}, () => null));
+  E.forEach(e => cellsOf(e).forEach(([r,c],i) => {
+    grid[r][c] = grid[r][c] || {ch:e.syl[i], words:{}, num:null};
+    grid[r][c].words[e.dir] = {id:e.id, idx:i};
+  }));
+  E.forEach(e => { grid[e.row][e.col].num = e.num; });
+  KEY = "yunyeonbu-crossword:" + E.map(e=>e.id+e.answer).join("|");
+}
 
 // ===== 저장 =====
-const KEY = "yunyeonbu-crossword:" + E.map(e=>e.id+e.answer).join("|");
 const KEY_TEAMS = "yunyeonbu-crossword-teams";
+const KEY_CURRENT = "yunyeonbu-crossword-current";
 const state = { solved:{}, hints:{}, revealed:false, sound:true };
 let teams = { show:false, active:0, list:[{name:"1모둠",score:0},{name:"2모둠",score:0}] };
 function load(){
+  state.solved = {}; state.hints = {}; state.revealed = false;
   try{ const s = JSON.parse(localStorage.getItem(KEY)||"null"); if(s) Object.assign(state, s); }catch(e){}
   try{ const t = JSON.parse(localStorage.getItem(KEY_TEAMS)||"null"); if(t && Array.isArray(t.list)) teams = t; }catch(e){}
 }
@@ -416,17 +653,20 @@ function sound(kind){
 
 // ===== 퍼즐판 그리기 =====
 const board = $("#board");
-board.style.gridTemplateColumns = `repeat(${C}, minmax(0,1fr))`;
-const cellEls = [];
-for(let r=0;r<R;r++){ cellEls.push([]); for(let c=0;c<C;c++){
-  const d = document.createElement("div");
-  const g = grid[r][c];
-  if(g){
-    d.className = "cell on"; d.dataset.r=r; d.dataset.c=c; d.setAttribute("role","button"); d.tabIndex=0;
-    d.innerHTML = (g.num?`<span class="n">${g.num}</span>`:"") + `<span class="ch"></span>`;
-  } else d.className = "cell blank";
-  board.appendChild(d); cellEls[r].push(d);
-}}
+let cellEls = [];
+function buildBoard(){
+  board.innerHTML = ""; cellEls = [];
+  board.style.gridTemplateColumns = `repeat(${C}, minmax(0,1fr))`;
+  for(let r=0;r<R;r++){ cellEls.push([]); for(let c=0;c<C;c++){
+    const d = document.createElement("div");
+    const g = grid[r][c];
+    if(g){
+      d.className = "cell on"; d.dataset.r=r; d.dataset.c=c; d.setAttribute("role","button"); d.tabIndex=0;
+      d.innerHTML = (g.num?`<span class="n">${g.num}</span>`:"") + `<span class="ch"></span>`;
+    } else d.className = "cell blank";
+    board.appendChild(d); cellEls[r].push(d);
+  }}
+}
 function sizeFonts(){
   const w = board.clientWidth / C;
   board.style.setProperty("--cfs", Math.max(12, w*0.56)+"px");
@@ -622,8 +862,132 @@ $("#btnTeams").addEventListener("click", ()=>{ teams.show = !teams.show; save();
 $("#addTeam").addEventListener("click", ()=>{ if(teams.list.length>=8) return; teams.list.push({name:(teams.list.length+1)+"모둠", score:0}); save(); renderTeams(); });
 $("#zeroTeam").addEventListener("click", ()=>{ if(!confirm("모든 모둠 점수를 0으로 할까요?")) return; teams.list.forEach(t=>t.score=0); save(); renderTeams(); });
 
+// ===== 새 퍼즐 만들기 (낱말 창고에서 골라 자동 배치 + 검사) =====
+const SIZE = 15, TARGET = 18, ATTEMPTS = 400;
+const rnd = n => Math.floor(Math.random()*n);
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=rnd(i+1); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+const sylOf = w => Array.from(w.replace(/\s/g,""));
+
+function tryBuild(avoid){
+  const G = Array.from({length:SIZE}, () => Array(SIZE).fill(null));
+  const D = Array.from({length:SIZE}, () => Array(SIZE).fill(""));
+  const pool = shuffle(WORD_BANK.map(w => ({w, s:sylOf(w.answer), k:Math.random()*4 + (avoid.has(w.answer)?8:0)})));
+  pool.sort((a,b) => a.k-b.k);
+  const fits = (s,r,c,d) => {
+    const dr = d==="A"?0:1, dc = d==="A"?1:0, n = s.length, er = r+dr*(n-1), ec = c+dc*(n-1);
+    if(r<0||c<0||er>=SIZE||ec>=SIZE) return false;
+    const inG = (a,b) => a>=0&&b>=0&&a<SIZE&&b<SIZE;
+    if(inG(r-dr,c-dc) && G[r-dr][c-dc]) return false;
+    if(inG(er+dr,ec+dc) && G[er+dr][ec+dc]) return false;
+    let inter = 0;
+    for(let i=0;i<n;i++){
+      const rr=r+dr*i, cc=c+dc*i, g=G[rr][cc];
+      if(g){ if(g!==s[i] || D[rr][cc].includes(d)) return false; inter++; }
+      else for(const [pr,pc] of [[rr+dc,cc+dr],[rr-dc,cc-dr]]) if(inG(pr,pc) && G[pr][pc]) return false;
+    }
+    return inter>0 && inter<n;
+  };
+  const placed = [];
+  const put = (x,r,c,d) => { const dr=d==="A"?0:1, dc=d==="A"?1:0;
+    x.s.forEach((ch,i)=>{ G[r+dr*i][c+dc*i]=ch; D[r+dr*i][c+dc*i]+=d; }); placed.push({x,r,c,d}); };
+  let fi = pool.findIndex(x => x.s.length>=4); if(fi<0) fi = 0;
+  const first = pool.splice(fi,1)[0], d0 = Math.random()<.5?"A":"D", mid = SIZE>>1, off = (SIZE-first.s.length)>>1;
+  put(first, d0==="A"?mid:off, d0==="A"?off:mid, d0);
+  const clash = a => placed.some(p => p.x.s.join("").includes(a.s.join("")) || a.s.join("").includes(p.x.s.join("")));
+  let progress = true;
+  while(progress && placed.length<TARGET){
+    progress = false;
+    for(let i=0; i<pool.length && placed.length<TARGET; i++){
+      const x = pool[i]; if(clash(x)) continue;
+      const cands = [];
+      for(const p of placed){
+        const pdr=p.d==="A"?0:1, pdc=p.d==="A"?1:0, nd=p.d==="A"?"D":"A", ndr=nd==="A"?0:1, ndc=nd==="A"?1:0;
+        p.x.s.forEach((pch,j)=> x.s.forEach((ch,k)=>{
+          if(ch!==pch) return;
+          const rr=p.r+pdr*j-ndr*k, cc=p.c+pdc*j-ndc*k;
+          if(fits(x.s,rr,cc,nd)) cands.push([rr,cc,nd]);
+        }));
+      }
+      if(cands.length){ const [rr,cc,nd]=cands[rnd(cands.length)]; put(x,rr,cc,nd); pool.splice(i,1); i--; progress=true; }
+    }
+  }
+  return placed;
+}
+function toPuzzle(placed){
+  let r0=99,r1=-1,c0=99,c1=-1;
+  placed.forEach(p=>{ const n=p.x.s.length; r0=Math.min(r0,p.r); c0=Math.min(c0,p.c);
+    r1=Math.max(r1,p.r+(p.d==="D"?n-1:0)); c1=Math.max(c1,p.c+(p.d==="A"?n-1:0)); });
+  const entries = placed.map(p=>({dir:p.d, row:p.r-r0, col:p.c-c0, answer:p.x.w.answer, clue:p.x.w.clue}));
+  const starts = [...new Set(entries.map(e=>e.row*100+e.col))].sort((a,b)=>a-b);
+  entries.forEach(e=>{ e.num = starts.indexOf(e.row*100+e.col)+1; });
+  entries.sort((a,b)=> a.dir===b.dir ? a.num-b.num : (a.dir==="A"?-1:1));
+  return {rows:r1-r0+1, cols:c1-c0+1, entries};
+}
+// 검사: 글자 충돌, 의도하지 않은 글자 붙음, 모두 하나로 이어짐
+function verify(P){
+  const g = Array.from({length:P.rows}, () => Array(P.cols).fill(null));
+  for(const e of P.entries){ const s=sylOf(e.answer);
+    for(let i=0;i<s.length;i++){ const r=e.row+(e.dir==="D"?i:0), c=e.col+(e.dir==="A"?i:0);
+      if(r>=P.rows||c>=P.cols) return false; if(g[r][c] && g[r][c]!==s[i]) return false; g[r][c]=s[i]; } }
+  const want = new Set(P.entries.map(e=>`${e.dir},${e.row},${e.col},${sylOf(e.answer).length}`)), found = new Set();
+  for(let r=0;r<P.rows;r++){ let c=0; while(c<P.cols){ if(g[r][c]){ const s0=c; while(c<P.cols&&g[r][c]) c++; if(c-s0>=2) found.add(`A,${r},${s0},${c-s0}`);} else c++; } }
+  for(let c=0;c<P.cols;c++){ let r=0; while(r<P.rows){ if(g[r][c]){ const s0=r; while(r<P.rows&&g[r][c]) r++; if(r-s0>=2) found.add(`D,${s0},${c},${r-s0}`);} else r++; } }
+  if(want.size!==found.size || [...want].some(x=>!found.has(x))) return false;
+  const cells=[]; g.forEach((row,r)=>row.forEach((v,c)=>{ if(v) cells.push(r+","+c); }));
+  const seen=new Set([cells[0]]), q=[cells[0]];
+  while(q.length){ const [r,c]=q.pop().split(",").map(Number);
+    for(const [a,b] of [[r+1,c],[r-1,c],[r,c+1],[r,c-1]]){ const k=a+","+b; if(!seen.has(k) && a>=0&&b>=0&&a<P.rows&&b<P.cols&&g[a][b]){ seen.add(k); q.push(k); } } }
+  return seen.size===cells.length;
+}
+function makeNewPuzzle(){
+  const avoid = new Set(E.map(e=>e.answer));
+  let best = null, bestScore = -1e9;
+  for(let t=0;t<ATTEMPTS;t++){
+    const placed = tryBuild(avoid);
+    const P = toPuzzle(placed);
+    const fresh = placed.filter(p=>!avoid.has(p.x.w.answer)).length;
+    const score = placed.length*100 + fresh*40 - P.rows*P.cols*0.6 - Math.abs(P.rows-P.cols)*8;
+    if(score>bestScore && verify(P)){ best=P; bestScore=score; }
+  }
+  return best;
+}
+let toastTimer = null;
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove("show"), 2600); }
+
+function start(P){
+  usePuzzle(P); load(); sel=null; choosing=null; focusCell=null;
+  buildBoard(); fitBoard(); paint(); renderCard();
+}
+$("#btnNew").addEventListener("click", ()=>{
+  if(!confirm("새로운 낱말로 새 퍼즐을 만들까요?\n지금 퍼즐에서 맞힌 기록은 사라져요. (모둠 점수는 그대로예요)")) return;
+  const P = makeNewPuzzle();
+  if(!P){ toast("퍼즐을 만들지 못했어요. 한 번 더 눌러 주세요."); return; }
+  try{ localStorage.setItem(KEY_CURRENT, JSON.stringify(P)); }catch(e){}
+  usePuzzle(P); try{ localStorage.removeItem(KEY); }catch(e){}
+  start(P);
+  toast(`🎲 새 퍼즐이에요! 낱말 ${P.entries.length}개`);
+});
+
+// ===== 전체화면 (버튼 또는 F11) =====
+const fullBtn = $("#btnFull");
+const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+function fullLabel(){ fullBtn.textContent = fsEl() ? "⛶ 전체화면 끄기 (Esc)" : "⛶ 전체화면 (F11)"; }
+fullBtn.addEventListener("click", ()=>{
+  const d = document.documentElement;
+  try{
+    if(fsEl()) (document.exitFullscreen||document.webkitExitFullscreen).call(document);
+    else if(d.requestFullscreen) d.requestFullscreen();
+    else if(d.webkitRequestFullscreen) d.webkitRequestFullscreen();
+    else toast("이 기기에서는 전체화면이 안 돼요. 컴퓨터에서는 F11을 눌러 보세요.");
+  }catch(e){ toast("컴퓨터에서는 F11 키를 눌러 보세요."); }
+});
+document.addEventListener("fullscreenchange", ()=>{ fullLabel(); setTimeout(fitBoard, 100); });
+document.addEventListener("webkitfullscreenchange", ()=>{ fullLabel(); setTimeout(fitBoard, 100); });
+
 // ===== 시작 =====
-load(); renderTeams(); fitBoard(); paint(); renderCard();
+let first = PUZZLE;
+try{ const saved = JSON.parse(localStorage.getItem(KEY_CURRENT)||"null"); if(saved && saved.entries && verify(saved)) first = saved; }catch(e){}
+renderTeams(); start(first);
 if(document.fonts && document.fonts.ready) document.fonts.ready.then(fitBoard);
 })();
 </script>
