@@ -90,6 +90,7 @@ h1 .dot{color:var(--coral)}
 #suPaste *{display:none !important}
 .su-ocr{font-family:var(--font-title); font-size:18px; margin:8px 0 0; color:var(--ink); min-height:0}
 .su-ocr:empty{display:none}
+#suCapLink a{color:var(--coral); font-weight:700}
 #suRead{background:var(--yellow) !important; border-color:var(--yellow-strong) !important; color:#5b4300}
 #suImg img{max-height:150px; max-width:100%; border-radius:10px; border:2px solid var(--panel-line); cursor:zoom-in; display:block}
 .su-note{font-size:15px; color:var(--ink-soft); margin:6px 0 0}
@@ -247,11 +248,14 @@ main{display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:st
       <h3>🎵 찬양</h3>
       <label for="suSong">찬양 제목</label>
       <div class="su-add" style="margin-top:0"><input id="suSong" type="text" placeholder="예: 십자가"><button id="suTitleFind" hidden style="background:var(--yellow);border-color:var(--yellow-strong);color:#5b4300;font-size:17px;padding:0 12px;white-space:nowrap">🔎 제목으로 낱말 찾기</button></div>
-      <label>찬양 캡처</label>
+      <div id="suCapWrap" hidden>
+      <label>찬양 캡처 <small>(붙여넣으면 가사에서 낱말을 저절로 찾아요)</small></label>
       <div id="suPaste" contenteditable="true" role="textbox" aria-label="찬양 캡처를 붙여넣는 곳" spellcheck="false"></div>
       <div id="suImgRow"><button id="suClip">📋 붙여넣기</button><button id="suPick">📷 사진 고르기</button><span id="suImg"></span><button id="suDel" hidden>사진 지우기</button><button id="suRead" hidden>🔍 캡처에서 낱말 찾기</button></div>
       <p class="su-ocr" id="suOcr" role="status"></p>
       <p class="su-note">화면을 캡처한 뒤 위 칸에 바로 붙여넣으면 돼요. 사진 파일을 끌어다 놓아도 돼요. 사진을 누르면 크게 보여요.</p>
+      </div>
+      <p class="su-note" id="suCapLink" hidden>📷 찬양 캡처로 낱말 찾기는 <a href="https://claude.ai/artifact/3ej3pFR9Fh43wSZwS9dUon" target="_blank" rel="noopener">claude.ai 주소</a>로 열었을 때만 할 수 있어요. 여기서는 아래 칸에 찬양 낱말을 직접 써 주세요.</p>
       <label for="suSongWords">찬양에서 고른 낱말 <small>(한 줄에 하나, "낱말 - 설명"처럼 써도 돼요)</small></label>
       <textarea id="suSongWords" placeholder="예:&#10;십자가 - 예수님이 달리신 나무"></textarea>
     </section>
@@ -979,6 +983,9 @@ let sampler = null, canSeeImages = false, reading = null;
     sampler = window.claude && window.claude.use ? await window.claude.use("sample") : null;
     if(sampler){ const lim = await sampler.limits().catch(()=>null); canSeeImages = !!(lim && lim.images); }
   }catch(e){ sampler = null; }
+  // 사진 속 글자를 읽을 수 있을 때(claude.ai 주소)만 캡처 칸을 보여 줘요
+  $("#suCapWrap").hidden = !canSeeImages;
+  $("#suCapLink").hidden = canSeeImages;
   renderSongImg();
 })();
 function dataUrlToBlob(d){
@@ -1096,7 +1103,7 @@ function clipImage(ev){
   return m ? m[1] : null;
 }
 document.addEventListener("paste", ev=>{
-  if(!$("#setup").classList.contains("show")) return;
+  if(!$("#setup").classList.contains("show") || !canSeeImages) return;
   const f = clipImage(ev);
   if(f){ ev.preventDefault(); takeFile(f); return; }
   const inBox = ev.target && ev.target.closest && ev.target.closest("#suPaste");
