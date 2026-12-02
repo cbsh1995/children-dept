@@ -141,6 +141,30 @@ main{display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:st
 @keyframes fall{to{transform:translateY(115vh) rotate(540deg)}}
 .foot{color:var(--ink-soft); font-size:14px; text-align:center; margin-top:18px}
 @media (max-width:520px){ body{font-size:17px} .tbtn{font-size:16px; padding:0 10px} .slots span{width:42px;height:42px;font-size:24px} }
+/* TV 큰 글씨 */
+@media (min-width:900px){
+  body.big header{flex-wrap:nowrap; margin-bottom:10px}
+  body.big h1{font-size:30px; white-space:nowrap}
+  body.big .progress{flex:1 1 160px; padding:4px 12px}
+  body.big .tools{width:auto; flex-wrap:nowrap}
+  body.big .tools .gap{display:none}
+  body.big .tbtn{white-space:nowrap}
+  body.big .tbtn.quiet{font-size:14px; padding:0 8px}
+  body.big main{grid-template-columns:minmax(0,1.6fr) minmax(360px,1fr)}
+  body.big .foot{display:none}
+  body.big .wrap{max-width:1760px}
+}
+body.big .tag{font-size:30px; padding:6px 18px}
+body.big .len{font-size:26px}
+body.big .clue{font-size:clamp(28px,2.9vw,46px)}
+body.big .slots span{width:72px; height:72px; font-size:40px}
+body.big .answer-row input{height:76px; font-size:36px}
+body.big .btn-ok{font-size:30px; padding:0 28px}
+body.big .btn-hint{font-size:24px; min-height:60px}
+body.big .choose p{font-size:30px}
+body.big .choose button{font-size:32px; min-height:80px}
+body.big .card-empty p{font-size:34px}
+#btnBig[aria-pressed="true"]{background:var(--yellow); border-color:var(--yellow-strong)}
 @media (prefers-reduced-motion: reduce){ *{animation:none !important; transition:none !important} }
 </style>
 </head>
@@ -155,6 +179,7 @@ main{display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:st
     <div class="tools">
       <button class="tbtn" id="btnTeams">🏆 모둠 점수판</button>
       <button class="tbtn" id="btnSound" aria-pressed="true">🔊 소리 켜짐</button>
+      <button class="tbtn" id="btnBig" aria-pressed="false">🔍 TV 큰 글씨</button>
       <span class="gap"></span>
       <button class="tbtn quiet" id="btnReveal">👀 정답 모두 보기(선생님용)</button>
       <button class="tbtn quiet" id="btnReset">🔄 처음부터 다시</button>
@@ -387,7 +412,7 @@ E.forEach(e => { grid[e.row][e.col].num = e.num; });
 // ===== 저장 =====
 const KEY = "yunyeonbu-crossword:" + E.map(e=>e.id+e.answer).join("|");
 const KEY_TEAMS = "yunyeonbu-crossword-teams";
-const state = { solved:{}, hints:{}, revealed:false, sound:true };
+const state = { solved:{}, hints:{}, revealed:false, sound:true, big:false };
 let teams = { show:false, active:0, list:[{name:"1모둠",score:0},{name:"2모둠",score:0}] };
 function load(){
   try{ const s = JSON.parse(localStorage.getItem(KEY)||"null"); if(s) Object.assign(state, s); }catch(e){}
@@ -474,6 +499,9 @@ function paint(){
   $("#btnReveal").textContent = state.revealed ? "🙈 정답 숨기기" : "👀 정답 모두 보기(선생님용)";
   $("#btnSound").textContent = state.sound ? "🔊 소리 켜짐" : "🔈 소리 꺼짐";
   $("#btnSound").setAttribute("aria-pressed", state.sound);
+  document.body.classList.toggle("big", !!state.big);
+  $("#btnBig").textContent = state.big ? "🔍 큰 글씨 끄기" : "🔍 TV 큰 글씨";
+  $("#btnBig").setAttribute("aria-pressed", !!state.big);
 }
 
 // ===== 문제 카드 =====
@@ -598,6 +626,7 @@ $("#btnReset").addEventListener("click", ()=>{
   save(); paint(); renderCard();
 });
 $("#btnSound").addEventListener("click", ()=>{ state.sound = !state.sound; save(); paint(); if(state.sound) sound("good"); });
+$("#btnBig").addEventListener("click", ()=>{ state.big = !state.big; save(); paint(); fitBoard(); });
 
 // ===== 모둠 점수판 =====
 function renderTeams(){
