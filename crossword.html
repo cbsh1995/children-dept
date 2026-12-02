@@ -93,6 +93,7 @@ h1 .dot{color:var(--coral)}
 #suCapLink a{color:var(--coral); font-weight:700}
 #suRead{background:var(--yellow) !important; border-color:var(--yellow-strong) !important; color:#5b4300}
 #suImg img{max-height:150px; max-width:100%; border-radius:10px; border:2px solid var(--panel-line); cursor:zoom-in; display:block}
+#suLeft:empty{display:none}
 .su-note{font-size:15px; color:var(--ink-soft); margin:6px 0 0}
 .su-row{display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap; padding-bottom:20px}
 .su-row button{min-width:120px; font-size:22px; padding:0 22px}
@@ -260,6 +261,7 @@ main{display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:st
       <textarea id="suSongWords" placeholder="예:&#10;십자가 - 예수님이 달리신 나무"></textarea>
     </section>
   </div>
+  <p class="su-note" id="suLeft"></p>
   <div class="su-row"><button id="suClear">🗑️ 모두 지우기</button><button id="suClose">닫기</button><button class="btn-ok" id="suGo">🧩 퍼즐 만들기</button></div>
 </div></div>
 <input type="file" id="songFile" accept="image/*" hidden>
@@ -916,7 +918,9 @@ function renderSongImg(){
   $("#suRead").hidden = !(songImg && typeof canSeeImages!=="undefined" && canSeeImages);
   if(typeof sampler!=="undefined") $("#suTitleFind").hidden = !sampler;
 }
+let lastLeft = [];
 function openSetup(){
+  $("#suLeft").textContent = lastLeft.length ? `지난번 퍼즐에 못 넣은 낱말: ${lastLeft.join(", ")} (세 글자 이상 낱말을 더하면 잘 들어가요)` : "";
   $("#suRef").value = setupData.ref||""; $("#suText").value = setupData.text||"";
   $("#suSong").value = setupData.song||""; $("#suSongWords").value = setupData.songWords||"";
   renderChips(); renderSongImg();
@@ -1147,7 +1151,9 @@ function makeAndStart(){
   start(P); closeSetup();
   const used = new Set(P.entries.map(e=>e.answer));
   const left = bank.filter(w=>w.main && !used.has(w.answer)).map(w=>w.answer);
-  toast(`🧩 퍼즐 시작! 낱말 ${P.entries.length}개` + (left.length?` · 못 넣은 낱말: ${left.join(", ")}`:""), left.length?5000:2600);
+  // 아이들이 보는 화면에는 낱말을 보여 주지 않아요. 못 넣은 낱말은 준비 화면에서만 알려 줘요
+  lastLeft = left;
+  toast(`🧩 퍼즐 시작! 낱말 ${P.entries.length}개`);
 }
 
 // ===== 시작 =====
