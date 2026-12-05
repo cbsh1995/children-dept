@@ -567,7 +567,7 @@ const CREDITS = {
 };
 const PHOTO_DIR = "quiz-photos/";
 const SLOTS = 12;
-const STAGES = [0.15, 0.32, 1];   // 보이는 넓이(사진 짧은 쪽 대비): 1단계(아주 가까이) → 2단계 → 3단계(전체). 작을수록 어려워요
+const STAGES = [0.15, 0.32, 0.6, 1];   // 보이는 넓이(사진 짧은 쪽 대비): 1단계(아주아주 가까이) → 2단계 → 3단계 → 4단계(전체). 작을수록 어려워요
 const CARD_COLORS = ["#ff8a5b","#4fb0ff","#3cc47c","#b07cff","#ffb02e","#ff6fa8","#2ec4b6","#7a8cff"];
 const KEY = "photoquiz.v1";
 const $ = s => document.querySelector(s);
@@ -598,6 +598,7 @@ function prog(){
   return p;
 }
 function save(){
+  if(keyWin) setTimeout(updateKeyWin, 0);   // 정답 창도 같이 바꾸기
   try{ localStorage.setItem(KEY, JSON.stringify(S)); return true; }
   catch(e){ toast("저장 공간이 꽉 찼어요."); return false; }
 }
@@ -720,7 +721,7 @@ function renderBoard(){
     b.appendChild(c);
   });
 }
-function renderAll(){ renderCats(); renderBoard(); if($("#dlg").open) renderKey(); if(isBig()) fitScreen(); }
+function renderAll(){ renderCats(); renderBoard(); if($("#dlg").open) renderKey(); updateKeyWin(); if(isBig()) fitScreen(); }
 
 /* ===== 문제 열기 ===== */
 async function openQuiz(i){
@@ -748,7 +749,7 @@ async function openQuiz(i){
 function updateUI(){
   const st = $("#steps"); st.innerHTML="";
   for(let k=0;k<STAGES.length;k++){ const d=document.createElement("i"); if(k<=cur.stage) d.className="on"; st.appendChild(d); }
-  const label = ["아주아주 가까이","조금 멀리","사진 전체"][cur.stage] || "";
+  const label = ["아주아주 가까이","조금 멀리","더 멀리","사진 전체"][cur.stage] || "";
   $("#worth").innerHTML = cur.revealed ? (cur.again ? "<em>정답</em>을 본 사진이에요" : "<em>정답!</em> 🎉") : `<em>${cur.stage+1}단계</em> · ${label}`;
   const last = cur.stage>=STAGES.length-1;
   $("#bMore").disabled = cur.revealed || last;
@@ -918,7 +919,76 @@ function placeDlg(x, y){
   y = Math.max(0, Math.min(y, innerHeight - h));
   dlg.style.left = x + "px"; dlg.style.top = y + "px";
 }
+/* 정답을 따로 된 새 인터넷 창(팝업)에 띄워요. 그 창은 이 페이지 밖으로, 다른 모니터로도 옮길 수 있어요. */
+var keyWin = null;   // var: 일찍 불려도 오류 없게
+const KEY_CSS = `
+body{margin:0; padding:16px; background:#fff4d6; color:#3a2f24; font-family:'Gowun Dodum','Apple SD Gothic Neo','Malgun Gothic',sans-serif}
+h1{font-family:'Jua','Apple SD Gothic Neo','Malgun Gothic',sans-serif; font-weight:400; font-size:30px; margin:0 0 4px}
+p{margin:0 0 14px; color:#7a6a58; font-size:16px}
+.g{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:12px}
+.k{position:relative; background:#fff; border:3px solid #ffd27a; border-radius:16px; overflow:hidden}
+.k.done{border-color:#7cc98a; background:#e3f6e4}
+.k img{width:100%; aspect-ratio:4/3; object-fit:cover; display:block; background:#fffdf7}
+.n{position:absolute; top:6px; left:6px; min-width:38px; height:38px; border-radius:19px; background:#ff6f5e; color:#fff; font-family:'Jua',sans-serif; font-size:24px; display:flex; align-items:center; justify-content:center; padding:0 6px; box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.m{font-size:22px; font-weight:700; text-align:center; padding:8px 6px 0}
+.s{font-size:14px; text-align:center; color:#7a6a58; padding:2px 6px 8px}`;
+// 새 창이 사진을 직접 못 불러올 때를 대비해, 이 페이지가 작은 사진을 만들어 넘겨줘요.
+const thumbs = {};
+function makeThumbs(){
+  prog().order.forEach((id,i)=>{
+    const it = itemAt(i); if(!it || thumbs[id]) return;
+    thumbs[id] = "loading";
+    getSource(it).then(src=>{
+      if(!src){ delete thumbs[id]; return; }
+      try{
+        const k = 320/Math.max(src.w, src.h), c = document.createElement("canvas");
+        c.width = Math.round(src.w*k); c.height = Math.round(src.h*k);
+        c.getContext("2d").drawImage(src.cv, 0, 0, c.width, c.height);
+        thumbs[id] = c.toDataURL("image/jpeg", 0.8);
+      }catch(e){ thumbs[id] = "url"; }   // 만들 수 없으면 사진 주소를 그대로 써요
+      updateKeyWin();
+    });
+  });
+}
+function keyWinBody(){
+  const p = prog(), cat = (CATS.find(c=>c.id===S.cat)||{}).label || "";
+  const cards = p.order.map((id,i)=>{
+    const it = itemAt(i); if(!it) return "";
+    const st = p.done[id] ? "✅ 정답 봤어요" : p.seen[id]!==undefined ? `👀 ${p.seen[id]+1}단계까지 봤어요` : "아직 안 열었어요";
+    const t = thumbs[id], src = t && t.startsWith("data:") ? t : t==="url" ? new URL(photoURL(it), location.href).href : "";
+    return `<div class="k${p.done[id]?" done":""}"><span class="n">${i+1}</span>${src ? `<img src="${esc(src)}" alt="">` : `<div style="aspect-ratio:4/3;background:#fffdf7"></div>`}<div class="m">${esc(it.name)}</div><div class="s">${st}</div></div>`;
+  }).join("");
+  return `<h1>🔑 정답 · ${esc(cat)}</h1><p>이 창은 잡고 끌어서 어디로든 옮길 수 있어요. 퀴즈에서 분야를 바꾸거나 새판을 짜면 이 창도 같이 바뀌어요.</p><div class="g">${cards}</div>`;
+}
+function updateKeyWin(){
+  if(!keyWin) return;
+  try{
+    if(keyWin.closed){ keyWin = null; return; }
+    const d = keyWin.document;
+    if(!d.getElementById("keyRoot")){
+      d.open();
+      d.write(`<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>👀 선생님 보기 · 정답</title><link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet"><style>${KEY_CSS}</style></head><body><div id="keyRoot"></div></body></html>`);
+      d.close();
+    }
+    makeThumbs();
+    d.getElementById("keyRoot").innerHTML = keyWinBody();
+  }catch(e){ keyWin = null; }
+}
+function openKeyWin(){
+  let w = null;
+  try{
+    const W = Math.min(980, screen.availWidth - 40), H = Math.min(720, screen.availHeight - 60);
+    w = window.open("", "photoquiz_key", `popup=yes,width=${W},height=${H},left=${screen.availWidth - W - 20},top=40`);
+  }catch(e){ w = null; }
+  if(!w) return false;
+  keyWin = w; updateKeyWin();
+  if(!keyWin){ try{ w.close(); }catch(e){} return false; }
+  try{ w.focus(); }catch(e){}
+  return true;
+}
 $("#btnTeacher").onclick = ()=>{
+  if(openKeyWin()){ if(dlg.open) dlg.close(); return; }
+  toast("새 창이 막혀 있어서 이 화면 안에 띄웠어요");
   renderKey();
   if(dlg.open){ dlg.classList.remove("mini"); $("#dMini").textContent="➖ 작게"; return; }
   dlg.show(); dlg.scrollTop = 0;
