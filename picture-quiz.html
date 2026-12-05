@@ -138,6 +138,12 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 #ask .row{display:flex; gap:10px; justify-content:center; margin-top:16px}
 #ask .row button{flex:1; min-height:60px; font-size:22px}
 #askYes{background:var(--coral); color:#fff}
+#shuf{width:min(480px,calc(100vw - 32px))}
+#shuf .dbody{display:flex; flex-direction:column; gap:12px; padding:22px 20px}
+.shq{font-family:var(--font-title); font-size:28px; text-align:center}
+.shp{text-align:center; margin:0 0 4px!important}
+.shb{background:var(--coral)}
+.shall{background:var(--blue)}
 #askNo{background:var(--bg); border:3px solid var(--panel-line)}
 /* 분야 고르기 */
 .cats{display:flex; flex-wrap:wrap; gap:10px; margin-bottom:14px}
@@ -210,6 +216,13 @@ html.big .foot{display:none}
   <div class="dhead"><h3>📷 사진 출처</h3><button class="tbtn" id="credClose">닫기</button></div>
   <div class="dbody"><p>사진은 위키미디어 공용(Wikimedia Commons)의 자유 이용 사진이에요. 찍은 분과 이용 조건은 아래와 같아요.</p><ol class="credits" id="credList"></ol></div>
 </dialog>
+<dialog id="shuf"><div class="dbody">
+  <div class="shq">🎲 어떻게 새판을 짤까요?</div>
+  <p class="shp">새판을 짜면 사진 12장이 모두 새 사진으로 바뀌고, 회색·연두색 표시도 지워져요.</p>
+  <button class="big shb" id="shufOne">이 분야만</button>
+  <button class="big shb shall" id="shufAll">🌈 모든 분야 다</button>
+  <button class="big b-back" id="shufNo">그만두기</button>
+</div></dialog>
 <dialog id="ask"><div class="dbody"><div id="askMsg"></div><div class="row"><button id="askNo">아니요</button><button id="askYes">네, 할게요</button></div></div></dialog>
 <div id="toast" role="status"></div>
 
@@ -838,8 +851,16 @@ $("#askYes").onclick=()=>{ $("#ask").close(); const f=askYes; askYes=null; if(f)
 
 /* ===== 위쪽 버튼 ===== */
 $("#btnShuffle").onclick = ()=>{
-  const p = prog();
-  if(Object.keys(p.done).length || Object.keys(p.seen||{}).length) ask("새판을 짜면 이 분야 사진 12장이 모두 새 사진으로 바뀌고 처음부터 해요. 할까요?", newBoard); else newBoard();
+  const cat = CATS.find(c=>c.id===S.cat) || CATS[0];
+  $("#shufOne").textContent = `${cat.label} 분야만`;
+  $("#shuf").showModal(); $("#shufNo").focus();
+};
+$("#shufNo").onclick = ()=>$("#shuf").close();
+$("#shufOne").onclick = ()=>{ $("#shuf").close(); newBoard(); };
+$("#shufAll").onclick = ()=>{
+  $("#shuf").close();
+  for(const c of CATS){ const old = S.prog[c.id]; S.prog[c.id] = freshProg(c.id, old ? old.order : []); }
+  save(); renderAll(); toast("🌈 모든 분야 새판을 짰어요! 사진이 모두 바뀌었어요");
 };
 function newBoard(){
   const before = prog().order;
