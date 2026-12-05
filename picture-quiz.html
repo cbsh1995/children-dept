@@ -13,19 +13,19 @@
   --ink:#3a2f24; --ink-soft:#7a6a58;
   --coral:#ff6f5e; --yellow:#ffe066; --yellow-strong:#ffc928;
   --green:#22a447; --blue:#3b82f6; --purple:#8b5cf6;
-  --frame:#fffdf7; --shadow:0 5px 0 rgba(58,47,36,.14);
+  --frame:#fffdf7; --shadow:0 5px 0 rgba(58,47,36,.14); --done-bg:#e3f6e4; --done-line:#7cc98a;
   --font-title:'Jua','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;
   --font-body:'Gowun Dodum','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     --bg:#1f1a2e; --bg2:#2a2340; --panel:#2f2848; --panel-line:#5b4d86;
-    --ink:#f5efe6; --ink-soft:#c3b8d6; --frame:#fffdf7; --shadow:0 5px 0 rgba(0,0,0,.35);
+    --ink:#f5efe6; --ink-soft:#c3b8d6; --frame:#fffdf7; --shadow:0 5px 0 rgba(0,0,0,.35); --done-bg:#1f3a2a; --done-line:#4f9a63;
   }
 }
 :root[data-theme="dark"]{
   --bg:#1f1a2e; --bg2:#2a2340; --panel:#2f2848; --panel-line:#5b4d86;
-  --ink:#f5efe6; --ink-soft:#c3b8d6; --frame:#fffdf7; --shadow:0 5px 0 rgba(0,0,0,.35);
+  --ink:#f5efe6; --ink-soft:#c3b8d6; --frame:#fffdf7; --shadow:0 5px 0 rgba(0,0,0,.35); --done-bg:#1f3a2a; --done-line:#4f9a63;
 }
 *{box-sizing:border-box}
 html,body{margin:0}
@@ -49,12 +49,9 @@ h1 span{color:var(--coral)}
 .guide{margin:0 0 12px; color:var(--ink-soft); font-size:20px}
 
 /* 점수판 */
-.scores{display:flex; flex-wrap:wrap; gap:10px; margin-bottom:16px}
-.team{flex:1 1 180px; display:flex; align-items:center; gap:8px; background:var(--panel); border:4px solid var(--tc); border-radius:20px; padding:6px 10px 6px 16px; box-shadow:var(--shadow)}
-.team b{font-family:var(--font-title); font-weight:400; font-size:24px; color:var(--tc)}
-.team .pt{font-family:var(--font-title); font-size:38px; margin-left:auto; min-width:56px; text-align:right}
-.team .pt small{font-size:20px}
-.team .minus{background:transparent; color:var(--ink-soft); font-size:22px; min-width:40px; min-height:40px}
+/* 한 번 연 번호(회색) · 정답까지 본 번호(연두) */
+.card.seen{background:#9aa3ad!important; color:#fff; box-shadow:0 7px 0 #6f7882; flex-direction:column; gap:0}
+.card.seen .tag{font-size:clamp(15px,1.8vw,20px); background:rgba(0,0,0,.22); border-radius:999px; padding:2px 12px; margin-top:4px; text-shadow:none}
 
 /* 번호판 */
 .board{display:grid; grid-template-columns:repeat(4,1fr); gap:14px}
@@ -62,7 +59,7 @@ h1 span{color:var(--coral)}
 @media (max-width:420px){ .board{grid-template-columns:repeat(2,1fr)} }
 .card{position:relative; aspect-ratio:1/1; border-radius:24px; font-family:var(--font-title); font-size:clamp(48px,9vw,96px); color:#fff; box-shadow:0 7px 0 rgba(0,0,0,.18); display:flex; align-items:center; justify-content:center; text-shadow:0 3px 0 rgba(0,0,0,.15); overflow:hidden}
 .card:hover{filter:brightness(1.06)}
-.card.done{background:var(--panel)!important; border:4px dashed var(--panel-line); color:var(--ink); box-shadow:none; flex-direction:column; gap:2px; text-shadow:none}
+.card.done{background:var(--done-bg)!important; border:4px solid var(--done-line); color:var(--ink); box-shadow:none; flex-direction:column; gap:2px; text-shadow:none}
 .card.done .em{font-size:clamp(40px,7vw,72px); line-height:1.1}
 .card.done img{width:58%; aspect-ratio:1/1; object-fit:cover; border-radius:14px}
 .card.done .nm{font-size:clamp(18px,2.4vw,26px)}
@@ -97,12 +94,6 @@ h1 span{color:var(--coral)}
 .answer .nm{font-family:var(--font-title); font-size:clamp(40px,6vw,60px); color:var(--green); line-height:1.2}
 .answer .st{font-size:21px; margin:6px 0 4px}
 .answer .ref{font-size:17px; color:var(--ink-soft)}
-.award{display:none; flex-direction:column; gap:10px}
-.award.show{display:flex}
-.award p{margin:0; font-family:var(--font-title); font-size:22px; text-align:center}
-.award .row{display:flex; flex-wrap:wrap; gap:10px}
-.award .row button{flex:1 1 120px; min-height:64px; font-size:24px; color:#fff; background:var(--tc); box-shadow:0 5px 0 rgba(0,0,0,.18)}
-.award .none{background:var(--panel); border:3px solid var(--panel-line); color:var(--ink); min-height:56px}
 @keyframes pop{0%{transform:scale(.6); opacity:0} 70%{transform:scale(1.06)} 100%{transform:scale(1); opacity:1}}
 .keys{color:var(--ink-soft); font-size:15px; text-align:center; margin-top:10px}
 
@@ -159,8 +150,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
     </div>
   </header>
   <div class="cats" id="cats" role="group" aria-label="분야 고르기"></div>
-  <p class="guide">번호를 누르면 아주 가까이 찍은 사진이 나와요. 무엇일까요? 빨리 맞힐수록 점수가 커요! ⭐</p>
-  <div class="scores" id="scores"></div>
+  <p class="guide">번호를 누르면 아주아주 가까이 찍은 사진이 나와요. 무엇일까요? 한 번 연 번호는 <b>회색</b>, 정답을 본 번호는 <b>연두색</b>이 돼요.</p>
   <div class="board" id="board"></div>
 </div>
 
@@ -179,7 +169,6 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
       <div class="hintbox" id="hintbox"></div>
       <button class="big b-ans" id="bAns">🎉 정답 보기</button>
       <div class="answer" id="answer"><div class="nm" id="aName"></div><div class="st" id="aStory"></div><div class="ref" id="aRef"></div></div>
-      <div class="award" id="award"><p>누가 맞혔나요?</p><div class="row" id="awardRow"></div><button class="none" id="bNone">아무도 못 맞혔어요</button></div>
       <button class="big b-back" id="bBack">◀ 번호판으로</button>
       <div class="keys">키보드: 스페이스 = 더 넓게 · 엔터 = 정답 · Esc = 돌아가기</div>
     </div>
@@ -191,9 +180,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
   <div class="dhead"><h3>✏️ 선생님 메뉴</h3><button class="tbtn" id="dClose">닫기</button></div>
   <div class="dbody">
     <div class="opt">
-      <label for="teamCount" style="font-family:var(--font-title);font-size:20px">모둠 수</label>
-      <select id="teamCount"><option>2</option><option>3</option><option>4</option></select>
-      <button class="tbtn danger" id="btnReset">점수·진행 모두 처음부터</button>
+      <button class="tbtn danger" id="btnReset">모든 분야 처음부터</button>
       <button class="tbtn" id="btnCredits">📷 사진 출처</button>
     </div>
     <h4 style="font-family:var(--font-title);font-weight:400;font-size:22px;margin:8px 0 0">📷 선생님 사진 분야 만들기</h4>
@@ -563,10 +550,7 @@ const CREDITS = {
 };
 const PHOTO_DIR = "quiz-photos/";
 const SLOTS = 12;
-const STAGES = [0.25, 0.5, 1];   // 보이는 넓이(사진 전체 대비): 1단계 → 2단계 → 3단계
-const POINTS = [3, 2, 1];
-const TEAM_COLORS = ["#ff6f5e","#3b82f6","#22a447","#8b5cf6"];
-const TEAM_NAMES = ["1모둠","2모둠","3모둠","4모둠"];
+const STAGES = [0.13, 0.32, 1];   // 보이는 넓이(사진 짧은 쪽 대비): 1단계(아주 가까이) → 2단계 → 3단계(전체). 작을수록 어려워요
 const CARD_COLORS = ["#ff8a5b","#4fb0ff","#3cc47c","#b07cff","#ffb02e","#ff6fa8","#2ec4b6","#7a8cff"];
 const KEY = "photoquiz.v1";
 const $ = s => document.querySelector(s);
@@ -581,17 +565,19 @@ function catItems(cid){
 function freshProg(cid, avoid){
   const ids = shuffle(catItems(cid).map(it=>it.id)), no = new Set(avoid||[]);
   const fresh = ids.filter(id=>!no.has(id)), old = ids.filter(id=>no.has(id));
-  return {order:shuffle(fresh.concat(old).slice(0, SLOTS)), focus:{}, done:{}};
+  return {order:shuffle(fresh.concat(old).slice(0, SLOTS)), focus2:{}, seen:{}, done:{}};
 }
 let S;
 try{ S = JSON.parse(localStorage.getItem(KEY)); }catch(e){ S = null; }
-if(!S || !S.prog) S = {cat:CATS[0].id, prog:{}, scores:[0,0,0,0], teams:2, custom:[]};
+if(!S || !S.prog) S = {cat:CATS[0].id, prog:{}, custom:[]};
 while(S.custom.length<SLOTS) S.custom.push({name:"", clue:"", img:""});
 function prog(){
   const ids = catItems(S.cat).map(it=>it.id);
   let p = S.prog[S.cat];
   // 사진이 바뀌었으면(선생님 사진 등) 순서를 다시 맞추기
   if(!p || p.order.length!==Math.min(SLOTS, ids.length) || p.order.some(id=>!ids.includes(id))){ p = S.prog[S.cat] = freshProg(S.cat); }
+  if(!p.seen) p.seen = {};
+  if(!p.focus2) p.focus2 = {};   // 어려워진 확대 위치(예전 위치는 쓰지 않아요)
   return p;
 }
 function save(){
@@ -614,30 +600,29 @@ function getSource(it){
   });
   srcCache.set(url, p); return p;
 }
-// 처음 확대할 곳: 가운데 가까이에서 색과 모양이 바뀌는 곳(무엇인지 조금은 보이는 곳)
+// 처음 확대할 곳: 흐린 배경·빈 하늘은 빼고(초점이 맞은 부분만), 그중 가장 눈에 띄는 곳도 피해서 '살짝 어려운' 곳을 골라요
 function pickFocus(src){
-  const G=48, f=STAGES[0], r=Math.round(G*f/2);
+  const G=96, r=Math.max(2,Math.round(G*STAGES[0]/2));
   let d=null;
   try{
     const t=document.createElement("canvas"); t.width=t.height=G;
     const x=t.getContext("2d"); x.drawImage(src.cv,0,0,G,G); d=x.getImageData(0,0,G,G).data;
   }catch(e){ d=null; }   // 파일로 열면 사진을 읽을 수 없어요 → 가운데 근처에서 고르기
   if(!d) return [0.35+Math.random()*0.3, 0.35+Math.random()*0.3];
-  let best=[.5,.5], bestScore=-1e9;
-  const lo=Math.round(G*0.2), hi=Math.round(G*0.8);
-  for(let n=0;n<160;n++){
-    const ci=Math.max(r,Math.min(G-r, lo+Math.floor(Math.random()*(hi-lo))));
-    const cj=Math.max(r,Math.min(G-r, lo+Math.floor(Math.random()*(hi-lo))));
-    let m=[0,0,0], q=[0,0,0], tot=0;
-    for(let j=cj-r;j<cj+r;j++) for(let i=ci-r;i<ci+r;i++){
-      const o=(j*G+i)*4; tot++;
-      for(let c=0;c<3;c++){ m[c]+=d[o+c]; q[c]+=d[o+c]*d[o+c]; }
-    }
-    let sd=0; for(let c=0;c<3;c++){ const mu=m[c]/tot; sd+=Math.sqrt(Math.max(0,q[c]/tot-mu*mu)); }
-    const sc = Math.min(sd,110)/110 - Math.hypot(ci-G/2,cj-G/2)/G*0.8 + Math.random()*0.2;
-    if(sc>bestScore){ bestScore=sc; best=[ci/G, cj/G]; }
+  const L=new Float32Array(G*G);
+  for(let k=0;k<G*G;k++) L[k]=0.3*d[k*4]+0.59*d[k*4+1]+0.11*d[k*4+2];
+  const lo=Math.round(G*0.12), hi=Math.round(G*0.88), cand=[];
+  for(let n=0;n<140;n++){
+    const ci=Math.max(r+1,Math.min(G-r-1, lo+Math.floor(Math.random()*(hi-lo))));
+    const cj=Math.max(r+1,Math.min(G-r-1, lo+Math.floor(Math.random()*(hi-lo))));
+    let g=0, tot=0;   // 선명함(밝기가 바뀌는 정도)
+    for(let j=cj-r;j<cj+r;j++) for(let i=ci-r;i<ci+r;i++){ g+=Math.abs(L[j*G+i+1]-L[j*G+i])+Math.abs(L[(j+1)*G+i]-L[j*G+i]); tot++; }
+    cand.push({g:g/tot - Math.hypot(ci-G/2,cj-G/2)/G*6, at:[ci/G, cj/G]});
   }
-  return best;
+  cand.sort((a,b)=>a.g-b.g);
+  // 선명한 순서로 가운데~위쪽(55%~85%) 중 하나: 흐린 곳도, 제일 눈에 띄는 곳도 아니게
+  const a=Math.floor(cand.length*0.55), b=Math.floor(cand.length*0.85);
+  return cand[a+Math.floor(Math.random()*(b-a))].at;
 }
 
 /* ===== 그리기 ===== */
@@ -682,7 +667,7 @@ function animateTo(target, ms=700){
   cur.anim = requestAnimationFrame(step);
 }
 
-/* ===== 분야 · 점수 · 번호판 ===== */
+/* ===== 분야 · 번호판 ===== */
 function renderCats(){
   const box=$("#cats"); box.innerHTML="";
   const list = CATS.map(c=>({id:c.id, label:c.label}));
@@ -696,15 +681,6 @@ function renderCats(){
     box.appendChild(b);
   }
 }
-function renderScores(){
-  const box = $("#scores"); box.innerHTML="";
-  for(let t=0;t<S.teams;t++){
-    const d = document.createElement("div"); d.className="team"; d.style.setProperty("--tc",TEAM_COLORS[t]);
-    d.innerHTML = `<b>${TEAM_NAMES[t]}</b><button class="minus" aria-label="${TEAM_NAMES[t]} 1점 빼기">−</button><span class="pt">${S.scores[t]}<small>점</small></span>`;
-    d.querySelector(".minus").onclick = ()=>{ if(S.scores[t]>0){ S.scores[t]--; save(); renderScores(); } };
-    box.appendChild(d);
-  }
-}
 function esc(s){ return String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
 function renderBoard(){
   const b = $("#board"); b.innerHTML="";
@@ -714,9 +690,12 @@ function renderBoard(){
     const dn = p.done[id];
     if(dn){
       c.classList.add("done");
-      const who = dn.team>=0 ? `<span class="who" style="background:${TEAM_COLORS[dn.team]}">${TEAM_NAMES[dn.team]} +${dn.pts}</span>` : "";
-      c.innerHTML = `<span class="no">${i+1}</span>${who}<img src="${esc(photoURL(it))}" alt=""><span class="nm">${esc(it.name)}</span>`;
-      c.setAttribute("aria-label", `${i+1}번 (끝남: ${it.name}) 다시 보기`);
+      c.innerHTML = `<span class="no">${i+1}</span><img src="${esc(photoURL(it))}" alt=""><span class="nm">${esc(it.name)}</span>`;
+      c.setAttribute("aria-label", `${i+1}번 (정답: ${it.name}) 다시 보기`);
+    }else if(p.seen[id]!==undefined){
+      c.classList.add("seen");
+      c.innerHTML = `<span>${i+1}</span><span class="tag">👀 ${p.seen[id]+1}단계까지 봤어요</span>`;
+      c.setAttribute("aria-label", `${i+1}번 사진 (${p.seen[id]+1}단계까지 봤어요) 이어서 보기`);
     }else{
       c.style.background = CARD_COLORS[i%CARD_COLORS.length];
       c.textContent = i+1; c.setAttribute("aria-label", `${i+1}번 사진 열기`);
@@ -725,31 +704,36 @@ function renderBoard(){
     b.appendChild(c);
   });
 }
-function renderAll(){ renderCats(); renderScores(); renderBoard(); }
+function renderAll(){ renderCats(); renderBoard(); }
 
 /* ===== 문제 열기 ===== */
 async function openQuiz(i){
   const p = prog(), it = itemAt(i);
   cur = {i, it, stage:0, src:null, win:null, anim:0, revealed:false, focus:null};
   $("#pTitle").textContent = `${i+1}번 사진`;
-  $("#hintbox").classList.remove("show"); $("#answer").classList.remove("show"); $("#award").classList.remove("show");
+  $("#hintbox").classList.remove("show"); $("#answer").classList.remove("show");
   $("#play").classList.add("show"); document.body.style.overflow="hidden";
   draw({cx:0,cy:0,s:1});
   updateUI();
   cur.src = await getSource(it);
   if(!cur.src){ toast("사진을 불러오지 못했어요. quiz-photos 폴더가 같은 곳에 있는지 확인해 주세요."); return; }
-  if(!p.focus[it.id]){ p.focus[it.id] = pickFocus(cur.src); save(); }
-  cur.focus = p.focus[it.id];
+  if(!p.focus2[it.id]) p.focus2[it.id] = pickFocus(cur.src);
+  cur.focus = p.focus2[it.id];
   if(p.done[it.id]){ cur.stage = STAGES.length-1; reveal(true); }
-  else { cur.win = windowFor(0); draw(cur.win); }
+  else {
+    cur.stage = p.seen[it.id] || 0;          // 전에 본 단계부터 이어서
+    p.seen[it.id] = cur.stage;
+    cur.win = windowFor(cur.stage); draw(cur.win);
+  }
+  save();
   updateUI();
   $("#bMore").focus();
 }
 function updateUI(){
   const st = $("#steps"); st.innerHTML="";
   for(let k=0;k<STAGES.length;k++){ const d=document.createElement("i"); if(k<=cur.stage) d.className="on"; st.appendChild(d); }
-  const done = prog().done[cur.it.id];
-  $("#worth").innerHTML = cur.revealed ? (done ? "끝난 문제예요" : `<em>${POINTS[cur.stage]}점</em> 문제였어요`) : `${cur.stage+1}단계 · 지금 맞히면 <em>⭐ ${POINTS[cur.stage]}점</em>`;
+  const label = ["아주아주 가까이","조금 멀리","사진 전체"][cur.stage] || "";
+  $("#worth").innerHTML = cur.revealed ? (cur.again ? "<em>정답</em>을 본 사진이에요" : "<em>정답!</em> 🎉") : `<em>${cur.stage+1}단계</em> · ${label}`;
   const last = cur.stage>=STAGES.length-1;
   $("#bMore").disabled = cur.revealed || last;
   $("#bMore").textContent = cur.stage>=STAGES.length-2 && !cur.revealed ? "🖼️ 사진 다 보기" : "🔎 조금 더 넓게 보기";
@@ -759,7 +743,9 @@ function updateUI(){
 }
 function more(){
   if(cur.revealed || !cur.src || cur.stage>=STAGES.length-1) return;
-  cur.stage++; animateTo(windowFor(cur.stage)); updateUI();
+  cur.stage++; animateTo(windowFor(cur.stage));
+  const p = prog(); p.seen[cur.it.id] = Math.max(p.seen[cur.it.id]||0, cur.stage); save();
+  updateUI();
 }
 function showHint(){
   $("#hintbox").textContent = "💡 " + (cur.it.clue || "힌트가 없어요. 선생님이 말로 알려 주세요!");
@@ -767,7 +753,7 @@ function showHint(){
 }
 function reveal(again){
   if(cur.revealed || !cur.src) return;
-  cur.revealed = true;
+  cur.revealed = true; cur.again = again;
   const it = cur.it, full = windowFor(STAGES.length-1);
   if(again){ cur.win = full; draw(full); } else animateTo(full, 900);
   $("#aName").textContent = it.name || "정답을 선생님 메뉴에 써 주세요";
@@ -776,23 +762,10 @@ function reveal(again){
   $("#answer").classList.add("show");
   $("#hintbox").classList.remove("show");
   if(!again){
-    const row = $("#awardRow"); row.innerHTML="";
-    for(let t=0;t<S.teams;t++){
-      const b=document.createElement("button"); b.style.setProperty("--tc",TEAM_COLORS[t]);
-      b.textContent = `${TEAM_NAMES[t]} +${POINTS[cur.stage]}`; b.onclick=()=>award(t);
-      row.appendChild(b);
-    }
-    $("#award").classList.add("show");
+    prog().done[it.id] = {stage:cur.stage}; save();
     confetti(); ding();
   }
   updateUI();
-}
-function award(t){
-  const pts = t>=0 ? POINTS[cur.stage] : 0;
-  if(t>=0) S.scores[t]+=pts;
-  prog().done[cur.it.id] = {team:t, pts};
-  save(); closeQuiz();
-  if(t>=0) toast(`${TEAM_NAMES[t]} ${pts}점! 잘했어요 👏`);
 }
 function closeQuiz(){
   cancelAnimationFrame(cur.anim);
@@ -802,15 +775,12 @@ function closeQuiz(){
   if(p.order.every(id=>p.done[id])) setTimeout(finale, 300);
 }
 function finale(){
-  const top = Math.max(...S.scores.slice(0,S.teams));
-  const win = TEAM_NAMES.slice(0,S.teams).filter((_,t)=>S.scores[t]===top);
-  toast(`🎉 이 분야를 모두 맞혔어요! 지금 ${win.join(", ")}이(가) 1등! 다른 분야도 해 볼까요?`); confetti();
+  toast("🎉 이 분야 사진을 모두 맞혔어요! 🎲 새판짜기로 새 사진에 도전해 볼까요?"); confetti();
 }
 $("#bMore").onclick = more;
 $("#bHint").onclick = showHint;
 $("#bAns").onclick = ()=>reveal(false);
 $("#bBack").onclick = closeQuiz;
-$("#bNone").onclick = ()=>award(-1);
 document.addEventListener("keydown", e=>{
   if(!$("#play").classList.contains("show") || $("#dlg").open || $("#ask").open) return;
   if(e.key===" " || e.key==="ArrowRight"){ e.preventDefault(); more(); }
@@ -852,7 +822,7 @@ $("#askYes").onclick=()=>{ $("#ask").close(); const f=askYes; askYes=null; if(f)
 /* ===== 위쪽 버튼 ===== */
 $("#btnShuffle").onclick = ()=>{
   const p = prog();
-  if(Object.keys(p.done).length) ask("새판을 짜면 이 분야 사진 12장이 모두 새 사진으로 바뀌고 처음부터 해요. (모둠 점수는 그대로예요) 할까요?", newBoard); else newBoard();
+  if(Object.keys(p.done).length || Object.keys(p.seen||{}).length) ask("새판을 짜면 이 분야 사진 12장이 모두 새 사진으로 바뀌고 처음부터 해요. 할까요?", newBoard); else newBoard();
 };
 function newBoard(){
   const before = prog().order;
@@ -913,12 +883,11 @@ $("#file").onchange = ()=>{
   };
   rd.readAsDataURL(f);
 };
-$("#btnTeacher").onclick = ()=>{ $("#teamCount").value=S.teams; renderSlots(); $("#dlg").showModal(); };
+$("#btnTeacher").onclick = ()=>{ renderSlots(); $("#dlg").showModal(); };
 $("#dClose").onclick = ()=>$("#dlg").close();
-$("#teamCount").onchange = ()=>{ S.teams=+$("#teamCount").value; save(); renderScores(); };
-$("#btnReset").onclick = ()=>ask("모든 분야의 점수와 푼 문제를 처음으로 돌릴까요? (선생님 사진은 그대로예요)", ()=>{
+$("#btnReset").onclick = ()=>ask("모든 분야를 처음으로 돌릴까요? 회색·연두색 표시가 모두 지워져요. (선생님 사진은 그대로예요)", ()=>{
   $("#dlg").close();
-  S.prog={}; S.scores=[0,0,0,0]; save(); renderAll(); toast("처음부터 다시 시작해요!");
+  S.prog={}; save(); renderAll(); toast("처음부터 다시 시작해요!");
 });
 $("#btnCredits").onclick = ()=>{
   const ol=$("#credList"); ol.innerHTML="";
