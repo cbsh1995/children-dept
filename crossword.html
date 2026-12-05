@@ -60,6 +60,27 @@ h1 .dot{color:var(--coral)}
 .tbtn.tnew{background:var(--coral); border-color:var(--coral); color:#fff; box-shadow:0 4px 0 #c94b3d}
 #toast{position:fixed; left:50%; bottom:24px; transform:translateX(-50%); background:#24384a; color:#fff; font-family:var(--font-title); font-size:22px; padding:12px 22px; border-radius:999px; box-shadow:0 6px 20px rgba(0,0,0,.25); z-index:70; display:none; max-width:calc(100vw - 32px); text-align:center}
 #toast.show{display:block}
+/* 선생님 보기 창 (끌어서 옮기기) */
+#teacher{position:fixed; z-index:65; width:min(420px, calc(100vw - 24px)); max-height:min(78vh, 760px); display:flex; flex-direction:column; background:var(--panel); color:var(--ink); border:3px solid var(--coral); border-radius:18px; box-shadow:0 14px 40px rgba(0,0,0,.28); overflow:hidden}
+#teacher[hidden]{display:none}
+.tc-head{display:flex; align-items:center; gap:8px; background:var(--coral); color:#fff; padding:6px 6px 6px 12px; cursor:move; touch-action:none; user-select:none; -webkit-user-select:none}
+.tc-head strong{flex:1; font-family:var(--font-title); font-weight:400; font-size:21px}
+.tc-grip{font-size:20px; opacity:.85}
+#tcClose{background:rgba(255,255,255,.2); color:#fff; font-size:22px; min-width:44px; min-height:44px}
+.tc-body{overflow:auto; padding:10px 14px 14px}
+.tc-tip{margin:0 0 8px; font-size:14px; color:var(--ink-soft)}
+#tcGrid{display:grid; gap:2px; margin:0 auto 12px; max-width:340px}
+#tcGrid span{aspect-ratio:1/1; display:flex; align-items:center; justify-content:center; font-family:var(--font-title); font-size:clamp(11px,2.6vw,17px); border-radius:4px; position:relative; color:#24384a}
+#tcGrid span.on{background:var(--cell); border:1px solid var(--cell-line)}
+#tcGrid span.ok{background:#dcf5e3; color:#1c7a39}
+#tcGrid span i{position:absolute; left:2px; top:0; font-style:normal; font-size:8px; color:var(--coral)}
+#tcList h4{font-family:var(--font-title); font-weight:400; font-size:19px; margin:8px 0 4px; color:var(--coral)}
+#tcList ol{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:4px}
+#tcList li{display:flex; gap:8px; align-items:baseline; font-size:18px; line-height:1.35}
+#tcList li b{font-family:var(--font-title); font-weight:400; min-width:2.2em; color:var(--ink-soft)}
+#tcList li .ans{font-family:var(--font-title); font-size:20px}
+#tcList li .src{margin-left:auto; font-size:13px; padding:0 8px; white-space:nowrap}
+#tcList li.done .ans{color:var(--green)}
 /* 퍼즐 준비 화면 */
 #setup{position:fixed; inset:0; display:none; background:var(--bg); z-index:75; overflow-y:auto; padding:16px}
 #setup.show{display:block}
@@ -208,7 +229,7 @@ main{display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:st
       <button class="tbtn tnew" id="btnNew">🎲 새로운 낱말로 시작</button>
       <button class="tbtn" id="btnTeams">🏆 모둠 점수판</button>
       <button class="tbtn" id="btnSound" aria-pressed="true">🔊 소리 켜짐</button>
-      <button class="tbtn" id="btnReveal">👀 정답 모두 보기(선생님용)</button>
+      <button class="tbtn" id="btnReveal">👩‍🏫 선생님 보기</button>
       <button class="tbtn" id="btnReset">🔄 처음부터 다시</button>
       <button class="tbtn" id="btnFull">⛶ 전체화면 (F11)</button>
     </div>
@@ -232,6 +253,14 @@ main{display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:st
 </div>
 
 <div id="toast" role="status"></div>
+<section id="teacher" role="dialog" aria-labelledby="tcTitle" hidden>
+  <div class="tc-head" id="tcHead"><span class="tc-grip" aria-hidden="true">⠿</span><strong id="tcTitle">👩‍🏫 선생님 보기 · 정답</strong><button id="tcClose" aria-label="선생님 창 닫기">✕</button></div>
+  <div class="tc-body">
+    <p class="tc-tip">윗부분을 잡고 끌어서 옮길 수 있어요.</p>
+    <div id="tcGrid" aria-label="정답 퍼즐판"></div>
+    <div id="tcList"></div>
+  </div>
+</section>
 <div id="imgView" role="dialog" aria-label="찬양 캡처 크게 보기"><img alt="찬양 캡처"></div>
 <div id="setup" role="dialog" aria-modal="true" aria-labelledby="suTitle"><div class="su-box">
   <h2 id="suTitle">📝 퍼즐 준비</h2>
@@ -469,6 +498,7 @@ let teams = { show:false, active:0, list:[{name:"1모둠",score:0},{name:"2모�
 function load(){
   state.solved = {}; state.hints = {}; state.revealed = false;
   try{ const s = JSON.parse(localStorage.getItem(KEY)||"null"); if(s) Object.assign(state, s); }catch(e){}
+  state.revealed = false;   // 정답은 퍼즐판에 보이지 않고, 선생님 창에만 보여요
   try{ const t = JSON.parse(localStorage.getItem(KEY_TEAMS)||"null"); if(t && Array.isArray(t.list)) teams = t; }catch(e){}
 }
 function save(){
@@ -552,7 +582,8 @@ function paint(){
   const done = E.filter(e=>state.solved[e.id]).length;
   $("#pDone").textContent = done; $("#pAll").textContent = E.length;
   $("#pBar").style.width = (done/E.length*100)+"%";
-  $("#btnReveal").textContent = state.revealed ? "🙈 정답 숨기기" : "👀 정답 모두 보기(선생님용)";
+  $("#btnReveal").textContent = $("#teacher").hidden ? "👩‍🏫 선생님 보기" : "👩‍🏫 선생님 창 닫기";
+  if(!$("#teacher").hidden) renderTeacher();
   $("#btnSound").textContent = state.sound ? "🔊 소리 켜짐" : "🔈 소리 꺼짐";
   $("#btnSound").setAttribute("aria-pressed", state.sound);
 }
@@ -680,10 +711,65 @@ function ask(msg, value){
   });
 }
 
+// ===== 선생님 보기 창: 정답을 따로 보여 주고, 끌어서 옮길 수 있어요 =====
+const KEY_TC = "yunyeonbu-crossword-teacherpos";
+function renderTeacher(){
+  const g = $("#tcGrid"); g.innerHTML = "";
+  g.style.gridTemplateColumns = `repeat(${C}, minmax(0,1fr))`;
+  for(let r=0;r<R;r++) for(let c=0;c<C;c++){
+    const cell = grid[r][c], sp = document.createElement("span");
+    if(cell){
+      const ok = Object.values(cell.words).some(w=>state.solved[w.id]);
+      sp.className = "on" + (ok?" ok":"");
+      if(cell.num){ const i = document.createElement("i"); i.textContent = cell.num; sp.appendChild(i); }
+      sp.appendChild(document.createTextNode(cell.ch));
+    }
+    g.appendChild(sp);
+  }
+  const part = d => {
+    const list = E.filter(e=>e.dir===d);
+    if(!list.length) return "";
+    return `<h4>${arrow(d)} ${dirName(d)}</h4><ol>` + list.map(e=>
+      `<li class="${state.solved[e.id]?"done":""}"><b>${e.num}번</b><span class="ans">${esc(e.answer)}${state.solved[e.id]?" ✅":""}</span>${e.src?`<span class="src">${esc(e.src)}</span>`:""}</li>`).join("") + `</ol>`;
+  };
+  $("#tcList").innerHTML = part("A") + part("D");
+}
+function placeTeacher(x, y){
+  const t = $("#teacher"), w = t.offsetWidth, h = t.offsetHeight;
+  x = Math.min(Math.max(8, x), Math.max(8, window.innerWidth - w - 8));
+  y = Math.min(Math.max(8, y), Math.max(8, window.innerHeight - h - 8));   // 창 전체가 화면 안에 들어오게
+  t.style.left = x + "px"; t.style.top = y + "px";
+  return [x, y];
+}
+function openTeacher(){
+  const t = $("#teacher"); t.hidden = false; renderTeacher();
+  let pos = null; try{ pos = JSON.parse(localStorage.getItem(KEY_TC)||"null"); }catch(e){}
+  if(pos) placeTeacher(pos[0], pos[1]); else placeTeacher(window.innerWidth - t.offsetWidth - 16, 90);
+  paint();
+}
+function closeTeacher(){ $("#teacher").hidden = true; paint(); }
+$("#tcClose").addEventListener("click", closeTeacher);
+(()=>{
+  const head = $("#tcHead"); let drag = null;
+  head.addEventListener("pointerdown", ev=>{
+    if(ev.target.closest("button")) return;
+    const t = $("#teacher"); drag = {dx: ev.clientX - t.offsetLeft, dy: ev.clientY - t.offsetTop, id: ev.pointerId};
+    head.setPointerCapture(ev.pointerId); ev.preventDefault();
+  });
+  head.addEventListener("pointermove", ev=>{ if(drag && ev.pointerId===drag.id) placeTeacher(ev.clientX - drag.dx, ev.clientY - drag.dy); });
+  const end = ev=>{
+    if(!drag || ev.pointerId!==drag.id) return; drag = null;
+    const t = $("#teacher"); try{ localStorage.setItem(KEY_TC, JSON.stringify([t.offsetLeft, t.offsetTop])); }catch(e){}
+  };
+  head.addEventListener("pointerup", end); head.addEventListener("pointercancel", end);
+  window.addEventListener("resize", ()=>{ const t = $("#teacher"); if(!t.hidden) placeTeacher(t.offsetLeft, t.offsetTop); });
+})();
+
 // ===== 위쪽 버튼 =====
 $("#btnReveal").addEventListener("click", async ()=>{
-  if(!state.revealed && !(await ask("선생님용이에요.\n정답을 모두 보여 줄까요?"))) return;
-  state.revealed = !state.revealed; save(); paint();
+  if(!$("#teacher").hidden){ closeTeacher(); return; }
+  if(!(await ask("선생님 보기예요.\n정답 창을 열까요?\n(아이들이 보지 않게 조심해 주세요)"))) return;
+  openTeacher();
 });
 $("#btnReset").addEventListener("click", async ()=>{
   if(!(await ask("맞힌 기록과 힌트를 모두 지우고\n처음부터 할까요?"))) return;
