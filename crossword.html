@@ -63,6 +63,15 @@ h1 .dot{color:var(--coral)}
 /* 선생님 보기 창 (끌어서 옮기기) */
 #teacher{position:fixed; z-index:65; width:min(420px, calc(100vw - 24px)); max-height:min(78vh, 760px); display:flex; flex-direction:column; background:var(--panel); color:var(--ink); border:3px solid var(--coral); border-radius:18px; box-shadow:0 14px 40px rgba(0,0,0,.28); overflow:hidden}
 #teacher[hidden]{display:none}
+body.teacher-mode .wrap, body.teacher-mode #setup{display:none !important}
+body.teacher-mode #teacher{position:static; width:auto; max-width:760px; max-height:none; margin:0 auto; box-shadow:var(--shadow)}
+body.teacher-mode .tc-head{cursor:default}
+body.teacher-mode .tc-grip, body.teacher-mode #tcClose{display:none}
+body.teacher-mode #tcGrid{max-width:560px}
+body.teacher-mode #tcGrid span{font-size:clamp(13px,3.4vw,24px)}
+body.teacher-mode #tcGrid span i{font-size:10px}
+body.teacher-mode #tcList li{font-size:20px}
+body.teacher-mode #tcList li .ans{font-size:23px}
 .tc-head{display:flex; align-items:center; gap:8px; background:var(--coral); color:#fff; padding:6px 6px 6px 12px; cursor:move; touch-action:none; user-select:none; -webkit-user-select:none}
 .tc-head strong{flex:1; font-family:var(--font-title); font-weight:400; font-size:21px}
 .tc-grip{font-size:20px; opacity:.85}
@@ -256,7 +265,7 @@ main{display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:st
 <section id="teacher" role="dialog" aria-labelledby="tcTitle" hidden>
   <div class="tc-head" id="tcHead"><span class="tc-grip" aria-hidden="true">⠿</span><strong id="tcTitle">👩‍🏫 선생님 보기 · 정답</strong><button id="tcClose" aria-label="선생님 창 닫기">✕</button></div>
   <div class="tc-body">
-    <p class="tc-tip">윗부분을 잡고 끌어서 옮길 수 있어요.</p>
+    <p class="tc-tip">이 창은 따로 된 인터넷 창이에요. 아이들 화면에서 맞히면 여기에도 ✅로 바로 표시돼요.</p>
     <div id="tcGrid" aria-label="정답 퍼즐판"></div>
     <div id="tcList"></div>
   </div>
@@ -582,7 +591,6 @@ function paint(){
   const done = E.filter(e=>state.solved[e.id]).length;
   $("#pDone").textContent = done; $("#pAll").textContent = E.length;
   $("#pBar").style.width = (done/E.length*100)+"%";
-  $("#btnReveal").textContent = $("#teacher").hidden ? "👩‍🏫 선생님 보기" : "👩‍🏫 선생님 창 닫기";
   if(!$("#teacher").hidden) renderTeacher();
   $("#btnSound").textContent = state.sound ? "🔊 소리 켜짐" : "🔈 소리 꺼짐";
   $("#btnSound").setAttribute("aria-pressed", state.sound);
@@ -766,10 +774,14 @@ $("#tcClose").addEventListener("click", closeTeacher);
 })();
 
 // ===== 위쪽 버튼 =====
-$("#btnReveal").addEventListener("click", async ()=>{
-  if(!$("#teacher").hidden){ closeTeacher(); return; }
-  if(!(await ask("선생님 보기예요.\n정답 창을 열까요?\n(아이들이 보지 않게 조심해 주세요)"))) return;
-  openTeacher();
+// [선생님 보기]: 정답을 따로 된 인터넷 창(새 창·새 탭)으로 열어요. 두 창은 같은 기록을 보니 맞히면 바로 표시돼요
+const ARTIFACT_URL = "https://claude.ai/artifact/3ej3pFR9Fh43wSZwS9dUon";
+$("#btnReveal").addEventListener("click", ()=>{
+  const url = (location.protocol === "file:" ? location.href.split("#")[0] : ARTIFACT_URL) + "#teacher";
+  let w = null;
+  try{ w = window.open(url, "yunyeonbu-teacher", "popup,width=520,height=820"); }catch(e){ w = null; }
+  if(!w){ const a = document.createElement("a"); a.href = url; a.target = "_blank"; a.rel = "noopener"; document.body.appendChild(a); a.click(); a.remove(); }
+  toast("👩‍🏫 선생님 보기가 새 창으로 열렸어요. 아이들 화면과 다른 곳(노트북 등)으로 옮겨 두세요.", 4000);
 });
 $("#btnReset").addEventListener("click", async ()=>{
   if(!(await ask("맞힌 기록과 힌트를 모두 지우고\n처음부터 할까요?"))) return;
@@ -1260,7 +1272,19 @@ let first = PUZZLE;
 let hasSaved = false;
 try{ const saved = JSON.parse(localStorage.getItem(KEY_CURRENT)||"null"); if(saved && saved.entries && verify(saved) && saved.entries.every(e=>e.src)){ first = saved; hasSaved = true; } }catch(e){}
 renderTeams(); start(first);
-if(!hasSaved) openSetup();
+const teacherMode = location.hash === "#teacher";
+if(teacherMode){
+  // 선생님 보기 창: 정답만 크게 보여 주고, 아이들 창에서 맞히거나 새 퍼즐을 만들면 저절로 바뀌어요
+  document.body.classList.add("teacher-mode"); document.title = "선생님 보기 · 유년부 낱말 퍼즐";
+  $("#teacher").hidden = false; renderTeacher();
+  const refresh = ()=>{
+    try{ const P = JSON.parse(localStorage.getItem(KEY_CURRENT)||"null"); if(P && P.entries && verify(P)){ usePuzzle(P); } }catch(e){}
+    load(); renderTeacher();
+  };
+  window.addEventListener("storage", refresh);
+  window.addEventListener("focus", refresh);
+  setInterval(refresh, 4000);   // storage 알림이 오지 않는 브라우저를 위해
+}else if(!hasSaved) openSetup();
 if(document.fonts && document.fonts.ready) document.fonts.ready.then(fitBoard);
 })();
 </script>
