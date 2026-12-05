@@ -55,11 +55,23 @@ h1 .dot{color:var(--coral)}
 .bar i{display:block; height:100%; width:0; background:linear-gradient(90deg,#5ed37f,var(--green)); border-radius:999px; transition:width .5s}
 .tools{display:flex; flex-wrap:wrap; gap:8px}
 .tbtn{background:var(--panel); border:3px solid var(--panel-line); padding:0 14px; box-shadow:var(--shadow)}
+a.tbtn{display:inline-flex; align-items:center; min-height:48px; text-decoration:none; color:var(--ink); font-family:var(--font-title); font-size:18px; border-radius:14px}
 .tbtn:active{transform:translateY(2px); box-shadow:none}
 .tbtn.tsetup{background:var(--yellow); border-color:var(--yellow-strong); color:#5b4300; box-shadow:0 4px 0 #d4a900}
 .tbtn.tnew{background:var(--coral); border-color:var(--coral); color:#fff; box-shadow:0 4px 0 #c94b3d}
 #toast{position:fixed; left:50%; bottom:24px; transform:translateX(-50%); background:#24384a; color:#fff; font-family:var(--font-title); font-size:22px; padding:12px 22px; border-radius:999px; box-shadow:0 6px 20px rgba(0,0,0,.25); z-index:70; display:none; max-width:calc(100vw - 32px); text-align:center}
 #toast.show{display:block}
+#tcOpen{position:fixed; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(15,34,50,.45); z-index:85; padding:16px}
+#tcOpen[hidden]{display:none}
+#tcOpen .pop-box{max-width:520px; width:100%; text-align:left; padding:22px; color:#24384a}
+.to-title{font-family:var(--font-title); font-size:26px; margin-bottom:12px}
+.to-link{display:flex; align-items:center; justify-content:center; min-height:56px; border-radius:14px; text-decoration:none; font-family:var(--font-title); font-size:22px}
+.to-help{margin:16px 0 4px; font-size:17px}
+.to-steps{margin:0 0 10px; padding-left:22px; font-size:17px; line-height:1.6}
+.to-row{display:flex; gap:8px}
+.to-row input{flex:1; min-width:0; height:48px; font-size:15px; border:2px solid #7fb7dc; border-radius:10px; padding:0 10px; color:#24384a; background:#f4f8fb}
+.to-row button{background:var(--yellow); color:#5b4300; padding:0 14px; white-space:nowrap}
+.to-close{margin-top:14px; width:100%; background:#e6eef5; color:#24384a}
 /* 선생님 보기 창 (끌어서 옮기기) */
 #teacher{position:fixed; z-index:65; width:min(420px, calc(100vw - 24px)); max-height:min(78vh, 760px); display:flex; flex-direction:column; background:var(--panel); color:var(--ink); border:3px solid var(--coral); border-radius:18px; box-shadow:0 14px 40px rgba(0,0,0,.28); overflow:hidden}
 #teacher[hidden]{display:none}
@@ -238,7 +250,7 @@ main{display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:st
       <button class="tbtn tnew" id="btnNew">🎲 새로운 낱말로 시작</button>
       <button class="tbtn" id="btnTeams">🏆 모둠 점수판</button>
       <button class="tbtn" id="btnSound" aria-pressed="true">🔊 소리 켜짐</button>
-      <button class="tbtn" id="btnReveal">👩‍🏫 선생님 보기</button>
+      <a class="tbtn" id="btnReveal" href="https://claude.ai/artifact/3ej3pFR9Fh43wSZwS9dUon#teacher" target="_blank" rel="noopener">👩‍🏫 선생님 보기</a>
       <button class="tbtn" id="btnReset">🔄 처음부터 다시</button>
       <button class="tbtn" id="btnFull">⛶ 전체화면 (F11)</button>
     </div>
@@ -262,6 +274,14 @@ main{display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:st
 </div>
 
 <div id="toast" role="status"></div>
+<div id="tcOpen" role="dialog" aria-modal="true" aria-labelledby="toTitle" hidden><div class="pop-box">
+  <div id="toTitle" class="to-title">👩‍🏫 선생님 보기 창 열기</div>
+  <a class="btn-ok to-link" id="toLink" href="https://claude.ai/artifact/3ej3pFR9Fh43wSZwS9dUon#teacher" target="_blank" rel="noopener">새 탭으로 열기</a>
+  <p class="to-help">“차단됨”이 뜨거나 열리지 않으면 이렇게 해 주세요:</p>
+  <ol class="to-steps"><li>아래 [주소 복사]를 눌러요</li><li><b>Ctrl+N</b>으로 새 인터넷 창을 열어요</li><li>주소창에 <b>Ctrl+V</b>로 붙여넣고 <b>Enter</b></li></ol>
+  <div class="to-row"><input id="toUrl" type="text" readonly aria-label="선생님 보기 주소"><button id="toCopy">📋 주소 복사</button></div>
+  <button id="toClose" class="to-close">닫기</button>
+</div></div>
 <section id="teacher" role="dialog" aria-labelledby="tcTitle" hidden>
   <div class="tc-head" id="tcHead"><span class="tc-grip" aria-hidden="true">⠿</span><strong id="tcTitle">👩‍🏫 선생님 보기 · 정답</strong><button id="tcClose" aria-label="선생님 창 닫기">✕</button></div>
   <div class="tc-body">
@@ -776,13 +796,31 @@ $("#tcClose").addEventListener("click", closeTeacher);
 // ===== 위쪽 버튼 =====
 // [선생님 보기]: 정답을 따로 된 인터넷 창(새 창·새 탭)으로 열어요. 두 창은 같은 기록을 보니 맞히면 바로 표시돼요
 const ARTIFACT_URL = "https://claude.ai/artifact/3ej3pFR9Fh43wSZwS9dUon";
-$("#btnReveal").addEventListener("click", ()=>{
-  const url = (location.protocol === "file:" ? location.href.split("#")[0] : ARTIFACT_URL) + "#teacher";
-  let w = null;
-  try{ w = window.open(url, "yunyeonbu-teacher", "popup,width=520,height=820"); }catch(e){ w = null; }
-  if(!w){ const a = document.createElement("a"); a.href = url; a.target = "_blank"; a.rel = "noopener"; document.body.appendChild(a); a.click(); a.remove(); }
-  toast("👩‍🏫 선생님 보기가 새 창으로 열렸어요. 아이들 화면과 다른 곳(노트북 등)으로 옮겨 두세요.", 4000);
+// claude.ai 주소에서는 진짜 링크(새 탭)로 열어요. 팝업 창은 claude.ai가 막아요.
+// 내려받은 파일로 열었을 때만 작은 새 창(팝업)으로 열어요.
+if(location.protocol === "file:") $("#btnReveal").href = location.href.split("#")[0] + "#teacher";
+$("#btnReveal").addEventListener("click", ev=>{
+  if(location.protocol === "file:"){
+    let w = null;
+    try{ w = window.open($("#btnReveal").href, "yunyeonbu-teacher", "popup,width=520,height=820"); }catch(e){ w = null; }
+    if(w){ ev.preventDefault(); toast("👩‍🏫 선생님 보기가 새 창으로 열렸어요.", 3000); }
+    return;
+  }
+  // claude.ai 주소: 여는 방법을 고르는 창을 보여 줘요 (링크가 막히면 주소를 복사해서 새 창에 붙여넣기)
+  ev.preventDefault();
+  $("#toUrl").value = ARTIFACT_URL + "#teacher";
+  $("#tcOpen").hidden = false; $("#toLink").focus();
 });
+$("#toLink").addEventListener("click", ()=>{ toast("새 탭이 열려요. 탭을 끌어내면 따로 된 창이 돼요.", 3500); });
+$("#toCopy").addEventListener("click", ()=>{
+  const inp = $("#toUrl");
+  const done = ()=>toast("주소를 복사했어요. Ctrl+N → Ctrl+V → Enter", 4000);
+  try{ navigator.clipboard.writeText(inp.value).then(done, ()=>{ inp.select(); toast("주소를 골라 두었어요. Ctrl+C로 복사해 주세요.", 4000); }); }
+  catch(e){ inp.select(); toast("주소를 골라 두었어요. Ctrl+C로 복사해 주세요.", 4000); }
+});
+$("#toUrl").addEventListener("focus", ()=>$("#toUrl").select());
+$("#toClose").addEventListener("click", ()=>{ $("#tcOpen").hidden = true; });
+$("#tcOpen").addEventListener("click", ev=>{ if(ev.target.id==="tcOpen") $("#tcOpen").hidden = true; });
 $("#btnReset").addEventListener("click", async ()=>{
   if(!(await ask("맞힌 기록과 힌트를 모두 지우고\n처음부터 할까요?"))) return;
   state.solved = {}; state.hints = {}; state.revealed = false; sel = null; choosing = null; focusCell = null;
