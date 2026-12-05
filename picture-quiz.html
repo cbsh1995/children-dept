@@ -97,7 +97,7 @@ h1 span{color:var(--coral)}
 @keyframes pop{0%{transform:scale(.6); opacity:0} 70%{transform:scale(1.06)} 100%{transform:scale(1); opacity:1}}
 .keys{color:var(--ink-soft); font-size:15px; text-align:center; margin-top:10px}
 
-/* 선생님 메뉴 */
+/* 선생님 보기 */
 dialog{border:0; border-radius:22px; padding:0; width:min(760px,calc(100vw - 24px)); max-height:calc(100vh - 32px); background:var(--panel); color:var(--ink)}
 dialog::backdrop{background:rgba(0,0,0,.45)}
 .dhead{position:sticky; top:0; background:var(--panel); padding:14px 18px; border-bottom:3px solid var(--panel-line); display:flex; align-items:center; gap:10px; z-index:1}
@@ -106,15 +106,24 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .dbody p{margin:6px 0 12px; color:var(--ink-soft); font-size:17px}
 .opt{display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:14px}
 .opt select{background:var(--bg); border:3px solid var(--panel-line); padding:0 10px}
-.slot{display:grid; grid-template-columns:40px 64px 1fr; gap:8px 10px; align-items:center; padding:10px 0; border-top:2px dashed var(--panel-line)}
+.slot{display:grid; grid-template-columns:40px 64px minmax(0,1fr); gap:8px 10px; align-items:center; padding:10px 0; border-top:2px dashed var(--panel-line)}
 .slot .n{font-family:var(--font-title); font-size:28px; text-align:center}
 .slot .th{width:64px; height:64px; border-radius:12px; background:var(--frame); display:flex; align-items:center; justify-content:center; font-size:44px; overflow:hidden}
 .slot .th img{width:100%; height:100%; object-fit:cover}
 .slot .f{display:flex; flex-wrap:wrap; gap:6px}
-.slot input[type=text]{flex:1 1 160px; min-height:44px; font:inherit; font-size:17px; border:2px solid var(--panel-line); border-radius:10px; padding:4px 10px; background:var(--bg); color:var(--ink)}
+.slot input[type=text]{flex:1 1 160px; min-width:0; min-height:44px; font:inherit; font-size:17px; border:2px solid var(--panel-line); border-radius:10px; padding:4px 10px; background:var(--bg); color:var(--ink)}
 .slot .f button{min-height:44px; font-size:16px; padding:0 12px; background:var(--bg); border:2px solid var(--panel-line)}
 .danger{background:#fde2e2!important; color:#b42318!important; border:2px solid #f4a5a5!important}
 
+#dlg{width:min(1000px,calc(100vw - 24px))}
+.dsub{font-family:var(--font-title); font-weight:400; font-size:24px; margin:10px 0 0}
+.keygrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:12px; margin-bottom:18px}
+.key{position:relative; background:var(--bg); border:3px solid var(--panel-line); border-radius:16px; overflow:hidden; display:flex; flex-direction:column}
+.key.done{border-color:var(--done-line)}
+.key img{width:100%; aspect-ratio:4/3; object-fit:cover; display:block; background:var(--frame)}
+.key .kno{position:absolute; top:6px; left:6px; min-width:38px; height:38px; border-radius:19px; background:var(--coral); color:#fff; font-family:var(--font-title); font-size:24px; display:flex; align-items:center; justify-content:center; padding:0 6px; box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.key .knm{font-size:21px; font-weight:700; text-align:center; padding:8px 6px 2px}
+.key .kst{font-size:14px; text-align:center; color:var(--ink-soft); padding:0 6px 8px}
 #ask{width:min(460px,calc(100vw - 32px))}
 #ask .dbody{text-align:center; font-size:22px; padding:22px 20px}
 #ask .row{display:flex; gap:10px; justify-content:center; margin-top:16px}
@@ -144,7 +153,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
     <h1>🔍 사진 <span>퀴즈</span></h1>
     <div class="tools">
       <button class="tbtn tnew" id="btnShuffle">🎲 새판짜기</button>
-      <button class="tbtn" id="btnTeacher">✏️ 선생님 메뉴</button>
+      <button class="tbtn" id="btnTeacher">👀 선생님 보기</button>
       <button class="tbtn" id="btnFull">⛶ 크게 보기</button>
       <button class="tbtn" id="btnTheme" aria-label="밝게/어둡게">🌓</button>
     </div>
@@ -175,10 +184,14 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
   </div>
 </div>
 
-<!-- 선생님 메뉴 -->
+<!-- 선생님 보기 -->
 <dialog id="dlg">
-  <div class="dhead"><h3>✏️ 선생님 메뉴</h3><button class="tbtn" id="dClose">닫기</button></div>
+  <div class="dhead"><h3>👀 선생님 보기</h3><button class="tbtn" id="dClose">닫기</button></div>
   <div class="dbody">
+    <h4 class="dsub" id="keyTitle">🔑 지금 번호판 정답</h4>
+    <p>아이들 몰래 보세요! 번호마다 사진과 정답이 한꺼번에 나와요.</p>
+    <div class="keygrid" id="keyGrid"></div>
+    <h4 class="dsub">✏️ 선생님 도구</h4>
     <div class="opt">
       <button class="tbtn danger" id="btnReset">모든 분야 처음부터</button>
       <button class="tbtn" id="btnCredits">📷 사진 출처</button>
@@ -756,7 +769,7 @@ function reveal(again){
   cur.revealed = true; cur.again = again;
   const it = cur.it, full = windowFor(STAGES.length-1);
   if(again){ cur.win = full; draw(full); } else animateTo(full, 900);
-  $("#aName").textContent = it.name || "정답을 선생님 메뉴에 써 주세요";
+  $("#aName").textContent = it.name || "정답을 선생님 보기에 써 주세요";
   $("#aStory").textContent = it.story || "";
   $("#aRef").textContent = it.ref ? "📖 " + it.ref : "";
   $("#answer").classList.add("show");
@@ -844,7 +857,7 @@ $("#btnFull").onclick = ()=>{
   };
 })();
 
-/* ===== 선생님 메뉴 ===== */
+/* ===== 선생님 보기 ===== */
 let pickFor = -1;
 function renderSlots(){
   const box=$("#slots"); box.innerHTML="";
@@ -883,7 +896,19 @@ $("#file").onchange = ()=>{
   };
   rd.readAsDataURL(f);
 };
-$("#btnTeacher").onclick = ()=>{ renderSlots(); $("#dlg").showModal(); };
+function renderKey(){
+  const p = prog(), g = $("#keyGrid"); g.innerHTML = "";
+  const cat = S.cat==="mine" ? "📷 선생님 사진" : (CATS.find(c=>c.id===S.cat)||{}).label || "";
+  $("#keyTitle").textContent = `🔑 지금 번호판 정답 · ${cat}`;
+  p.order.forEach((id,i)=>{
+    const it = itemAt(i); if(!it) return;
+    const st = p.done[id] ? "✅ 정답 봤어요" : p.seen[id]!==undefined ? `👀 ${p.seen[id]+1}단계까지 봤어요` : "아직 안 열었어요";
+    const d = document.createElement("div"); d.className = "key" + (p.done[id] ? " done" : "");
+    d.innerHTML = `<span class="kno">${i+1}</span><img src="${esc(photoURL(it))}" alt="" loading="lazy"><div class="knm">${esc(it.name||"(정답을 써 주세요)")}</div><div class="kst">${st}</div>`;
+    g.appendChild(d);
+  });
+}
+$("#btnTeacher").onclick = ()=>{ renderKey(); renderSlots(); $("#dlg").showModal(); $("#dlg").scrollTop = 0; };
 $("#dClose").onclick = ()=>$("#dlg").close();
 $("#btnReset").onclick = ()=>ask("모든 분야를 처음으로 돌릴까요? 회색·연두색 표시가 모두 지워져요. (선생님 사진은 그대로예요)", ()=>{
   $("#dlg").close();
