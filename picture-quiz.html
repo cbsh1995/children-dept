@@ -264,7 +264,7 @@ html.big .foot{display:none}
       </div>
       <button class="tbtn" id="btnTeacher">👀 선생님 보기</button>
       <button class="tbtn" id="btnFull">⛶ 크게 보기</button>
-      <button class="tbtn" id="btnBomb" aria-pressed="true">💥 꽝 켜짐</button>
+      <button class="tbtn" id="btnBomb">💥 꽝 1개</button>
       <button class="tbtn" id="btnSound" aria-pressed="true">🔊 소리 켜짐</button>
       <button class="tbtn" id="btnTheme" aria-label="밝게/어둡게">🌓</button>
     </div>
@@ -711,7 +711,7 @@ function freshProg(cid, avoid){
   const fresh = ids.filter(id=>!no.has(id)), old = ids.filter(id=>no.has(id));
   const order = shuffle(fresh.concat(old).slice(0, SLOTS));
   const pick = shuffle(order.slice());   // 꽝 1개 + 상 자리 3개를 서로 다른 번호로
-  return {order, focus2:{}, seen:{}, done:{}, bomb:pick[0], boomed:false, prizeId:pick[1], prized:{}};   // bomb: 꽝, prizeId: 상 자리(분야마다 1개)
+  return {order, focus2:{}, seen:{}, done:{}, bomb:pick[0], bomb2:pick[2], boomedIds:{}, prizeId:pick[1], prized:{}};   // bomb: 꽝, prizeId: 상 자리(분야마다 1개)
 }
 let S;
 try{ S = JSON.parse(localStorage.getItem(KEY)); }catch(e){ S = null; }
@@ -733,7 +733,9 @@ function assignPrizeMap(){
   if(!ok) assignPrizeMap();
 })();
 // 꽝 켜고 끄기: 꺼 두면 꽝 자리는 그냥 사진 퀴즈
-function isBomb(p, id){ return !S.noBomb && id===p.bomb; }
+// 꽝 개수: 분야마다 0·1·2개 (S.bombN). 예전 "꽝 꺼짐" 설정은 0개로
+function bombN(){ const n = S.bombN; return (n===0||n===1||n===2) ? n : (S.noBomb ? 0 : 1); }
+function isBomb(p, id){ const n = bombN(); return (n>=1 && id===p.bomb) || (n>=2 && id===p.bomb2); }
 function prizeSlot(p, id){ if(id!==p.prizeId) return -1; const k = p.kind; return (S.prizes[k]||"").trim() ? k : -1; }
 function prog(cid = S.cat){
   const ids = catItems(cid).map(it=>it.id);
@@ -742,8 +744,10 @@ function prog(cid = S.cat){
   if(!p || p.order.length!==Math.min(SLOTS, ids.length) || p.order.some(id=>!ids.includes(id))){ p = S.prog[cid] = freshProg(cid); }
   if(!p.seen) p.seen = {};
   if(!p.focus2) p.focus2 = {};   // 어려워진 확대 위치(예전 위치는 쓰지 않아요)
-  if(!p.bomb || !p.order.includes(p.bomb)){ p.bomb = p.order[Math.floor(Math.random()*p.order.length)]; p.boomed = false; }   // 예전 판에도 꽝 1개
+  if(!p.bomb || !p.order.includes(p.bomb)){ p.bomb = p.order[Math.floor(Math.random()*p.order.length)]; p.boomed = false; p.boomedIds = {}; }   // 예전 판에도 꽝 1개
   if(!p.prizeId || !p.order.includes(p.prizeId) || p.prizeId===p.bomb){ const ids = p.order.filter(id=>id!==p.bomb); p.prizeId = ids[Math.floor(Math.random()*ids.length)]; p.prized = {}; }
+  if(!p.bomb2 || !p.order.includes(p.bomb2) || p.bomb2===p.bomb || p.bomb2===p.prizeId){ const ids = p.order.filter(id=>id!==p.bomb && id!==p.prizeId); p.bomb2 = ids[Math.floor(Math.random()*ids.length)]; }   // 두 번째 꽝 자리
+  if(!p.boomedIds){ p.boomedIds = {}; if(p.boomed) p.boomedIds[p.bomb] = true; }   // 예전 판: 나온 꽝 기억 옮기기
   if(!p.prized) p.prized = {};
   p.kind = S.prizeMap[cid];   // 이 분야에 숨은 상이 몇 번 칸 상인지
   return p;
@@ -846,7 +850,7 @@ function renderCats(){
   const list = CATS.map(c=>({id:c.id, label:c.label}));
   for(const c of list){
     const b=document.createElement("button"); b.className="cat"; b.setAttribute("aria-pressed", !S.all && S.cat===c.id);
-    const p=prog(c.id), n=Object.keys(p.done).length, tot=Math.min(SLOTS, catItems(c.id).length) - (S.noBomb ? 0 : 1) - (prizeSlot(p, p.prizeId)>=0 ? 1 : 0);   // 꽝·상은 빼고
+    const p=prog(c.id), n=Object.keys(p.done).length, tot=Math.min(SLOTS, catItems(c.id).length) - bombN() - (prizeSlot(p, p.prizeId)>=0 ? 1 : 0);   // 꽝·상은 빼고
     b.innerHTML = `${c.label}${n?`<span class="cnt">${n}/${tot}</span>`:""}`;
     b.onclick=()=>{ S.cat=c.id; S.all=false; save(); renderAll(); };
     box.appendChild(b);
@@ -862,7 +866,7 @@ function makeCard(cid, i, small){
     c.classList.add("prize");
     c.innerHTML = `<span class="no">${i+1}</span><span class="bx">🎁</span><span class="bt">${esc(S.prizes[pk].trim())}</span>`;
     c.setAttribute("aria-label", `${i+1}번 상: ${S.prizes[pk].trim()}`);
-  }else if(isBomb(p, id) && p.boomed){
+  }else if(isBomb(p, id) && p.boomedIds[id]){
     c.classList.add("boom");
     c.innerHTML = `<span class="no">${i+1}</span><span class="bx">💥</span><span class="bt">꽝</span>`;
     c.setAttribute("aria-label", `${i+1}번 꽝`);
@@ -1021,12 +1025,17 @@ function renderSound(){
 $("#btnSound").onclick = ()=>{ S.mute = !S.mute; save(); renderSound(); toast(S.mute ? "🔇 소리를 껐어요" : "🔊 소리를 켰어요"); if(!S.mute) ding(); };
 renderSound();
 function renderBombBtn(){
-  const b = $("#btnBomb");
-  b.textContent = S.noBomb ? "🚫 꽝 꺼짐" : "💥 꽝 켜짐";
-  b.setAttribute("aria-pressed", !S.noBomb);
-  b.classList.toggle("muted", !!S.noBomb);
+  const b = $("#btnBomb"), n = bombN();
+  b.textContent = n ? `💥 꽝 ${n}개` : "🚫 꽝 없음";
+  b.title = "누를 때마다 꽝 1개 → 2개 → 없음으로 바뀌어요";
+  b.setAttribute("aria-label", (n ? `분야마다 꽝 ${n}개` : "꽝 없음") + ". 누르면 바뀌어요");
+  b.classList.toggle("muted", !n);
 }
-$("#btnBomb").onclick = ()=>{ S.noBomb = !S.noBomb; save(); renderBombBtn(); renderAll(); toast(S.noBomb ? "🚫 꽝을 뺐어요. 꽝 자리는 사진 퀴즈가 돼요" : "💥 꽝을 넣었어요! 분야마다 1개씩 숨어 있어요"); };
+$("#btnBomb").onclick = ()=>{
+  const n = (bombN() + 1) % 3;   // 1 → 2 → 0(없음) → 1
+  S.bombN = n; delete S.noBomb; save(); renderBombBtn(); renderAll();
+  toast(n ? `💥 분야마다 꽝이 ${n}개씩 숨어 있어요!` : "🚫 꽝을 뺐어요. 꽝 자리는 사진 퀴즈가 돼요");
+};
 renderBombBtn();
 /* ===== 꽝 ===== */
 function boomSound(){   // "빠밤빠밤~ 뿌우~" 아쉬운 소리
@@ -1045,7 +1054,7 @@ function boomSound(){   // "빠밤빠밤~ 뿌우~" 아쉬운 소리
 }
 function showBoom(cid, i){
   const p = prog(cid);
-  p.boomed = true; save();
+  p.boomedIds[p.order[i]] = true; save();
   $("#boomNo").textContent = `${catLabelOf(cid)} ${i+1}번`;
   $("#boomNo").style.background = catColor(cid);
   const box = $(".boomBox"); box.style.animation="none"; void box.offsetWidth; box.style.animation="";
@@ -1249,7 +1258,7 @@ function allTextHTML(){
   return CATS.map(cat=>{
     const p = prog(cat.id), now = cat.id===S.cat;
     const items = p.order.map((id,i)=>{ const it=itemAt(i, cat.id); if(!it) return "";
-      if(isBomb(p, id)) return `<span class="ti tb${p.boomed?" td":""}"><b>${i+1}</b> 💥꽝</span>`;
+      if(isBomb(p, id)) return `<span class="ti tb${p.boomedIds[id]?" td":""}"><b>${i+1}</b> 💥꽝</span>`;
       const pk = prizeSlot(p, id);
       if(pk>=0) return `<span class="ti tp${p.prized[pk]?" td":""}"><b>${i+1}</b> 🎁${esc(S.prizes[pk].trim())}</span>`;
       return `<span class="ti${p.done[id]?" td":""}"><b>${i+1}</b> ${esc(it.name)}</span>`; }).join("");
@@ -1265,7 +1274,7 @@ function renderKey(){
     const d = document.createElement("div"); d.className = "key" + (p.done[id] ? " done" : "") + (i===on ? " on" : "");
     const pk = prizeSlot(p, id);
     if(pk>=0){ d.className = "key kprize"; d.innerHTML = `<span class="kno" style="background:${catColor(S.cat)}">${i+1}</span><div class="kbx">🎁</div><div class="knm">${esc(S.prizes[pk].trim())}</div><div class="kst">${p.prized[pk]?"상 나왔어요":"아직 안 나왔어요"}</div>`; g.appendChild(d); return; }
-    if(isBomb(p, id)){ d.className = "key kboom"; d.innerHTML = `<span class="kno" style="background:${catColor(S.cat)}">${i+1}</span><div class="kbx">💥</div><div class="knm">꽝</div><div class="kst">${p.boomed?"꽝 나왔어요":"아직 안 나왔어요"}</div>`; g.appendChild(d); return; }
+    if(isBomb(p, id)){ d.className = "key kboom"; d.innerHTML = `<span class="kno" style="background:${catColor(S.cat)}">${i+1}</span><div class="kbx">💥</div><div class="knm">꽝</div><div class="kst">${p.boomedIds[id]?"꽝 나왔어요":"아직 안 나왔어요"}</div>`; g.appendChild(d); return; }
     d.innerHTML = `<span class="kno" style="background:${catColor(S.cat)}">${i+1}</span><img src="${esc(photoURL(it))}" alt="" loading="lazy"><div class="knm">${esc(it.name)}</div><div class="kst">${i===on ? "👉 지금 보는 중" : keyStatus(p,id)}</div>`;
     g.appendChild(d);
   });
@@ -1329,7 +1338,7 @@ function keyWinBody(){
     const it = itemAt(i, S.cat); if(!it) return "";
     const pk = prizeSlot(p, id);
     if(pk>=0) return `<div class="k kp"><span class="n" style="background:${catColor(S.cat)}">${i+1}</span><div class="bx">🎁</div><div class="m">${esc(S.prizes[pk].trim())}</div><div class="s">${p.prized[pk]?"상 나왔어요":"아직 안 나왔어요"}</div></div>`;
-    if(isBomb(p, id)) return `<div class="k kb"><span class="n" style="background:${catColor(S.cat)}">${i+1}</span><div class="bx">💥</div><div class="m">꽝</div><div class="s">${p.boomed?"꽝 나왔어요":"아직 안 나왔어요"}</div></div>`;
+    if(isBomb(p, id)) return `<div class="k kb"><span class="n" style="background:${catColor(S.cat)}">${i+1}</span><div class="bx">💥</div><div class="m">꽝</div><div class="s">${p.boomedIds[id]?"꽝 나왔어요":"아직 안 나왔어요"}</div></div>`;
     const t = thumbs[id], src = t && t.startsWith("data:") ? t : t==="url" ? new URL(photoURL(it), location.href).href : "";
     return `<div class="k${p.done[id]?" done":""}${i===on?" on":""}"><span class="n" style="background:${catColor(S.cat)}">${i+1}</span>${src ? `<img src="${esc(src)}" alt="">` : `<div style="aspect-ratio:4/3;background:#fffdf7"></div>`}<div class="m">${esc(it.name)}</div><div class="s">${i===on ? "👉 지금 보는 중" : keyStatus(p,id)}</div></div>`;
   }).join("");
