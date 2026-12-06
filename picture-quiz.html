@@ -152,6 +152,13 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 @media (max-width:600px){ #dlg .dhead .grip{display:none} }
 .dsub{font-family:var(--font-title); font-weight:400; font-size:24px; margin:10px 0 0}
 .keygrid .ksec{grid-column:1/-1; margin:6px 0 -4px}
+.key.on{border-color:var(--coral); box-shadow:0 0 0 4px rgba(255,111,94,.35)}
+.tl{display:flex; gap:10px; align-items:flex-start; padding:8px 10px; border-radius:12px; margin-bottom:6px; border:2px solid transparent}
+.tl.now{border-color:var(--cc); background:rgba(255,255,255,.6)}
+.tc{flex:0 0 136px; white-space:nowrap; font-family:var(--font-title); font-size:19px; color:var(--cc)}
+.tis{display:flex; flex-wrap:wrap; gap:4px 14px; font-size:18px}
+.ti b{color:var(--cc); margin-right:2px}
+.ti.td{opacity:.55; text-decoration:line-through}
 .keygrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:12px; margin-bottom:18px}
 .key{position:relative; background:var(--bg); border:3px solid var(--panel-line); border-radius:16px; overflow:hidden; display:flex; flex-direction:column}
 .key.done{border-color:var(--done-line)}
@@ -234,8 +241,10 @@ html.big .foot{display:none}
   <div class="dhead" id="dHead"><h3>👀 선생님 보기</h3><span class="grip">✋ 여기를 잡고 옮기세요</span><button class="tbtn" id="dMini">➖ 작게</button><button class="tbtn" id="dClose">닫기</button></div>
   <div class="dbody">
     <h4 class="dsub" id="keyTitle">🔑 지금 번호판 정답</h4>
-    <p>아이들 몰래 보세요! 번호마다 사진과 정답이 한꺼번에 나와요.</p>
+    <p>아이들 몰래 보세요! 번호를 누르면 그 분야 정답이 여기에 나와요.</p>
     <div class="keygrid" id="keyGrid"></div>
+    <h4 class="dsub">📝 모든 분야 정답</h4>
+    <div class="ktext" id="keyText"></div>
   </div>
 </dialog>
 <dialog id="credDlg">
@@ -792,6 +801,7 @@ async function openQuiz(i){
   $("#pTitle").innerHTML = `<span class="pcat" style="background:${catColor(S.cat)}">${esc(catLabel)}</span> ${i+1}번`;
   $("#hintbox").classList.remove("show"); $("#answer").classList.remove("show");
   $("#play").classList.add("show"); document.body.style.overflow="hidden"; boardY = scrollY; root.classList.add("playing");
+  updateKeyWin(); if($("#dlg").open) renderKey();   // 선생님 보기를 이 분야로
   draw({cx:0,cy:0,s:1});
   updateUI();
   cur.src = await getSource(it);
@@ -988,21 +998,29 @@ try{ document.fonts.ready.then(fitScreen); }catch(e){}
 })();
 
 /* ===== 선생님 보기 ===== */
-function shownCats(){ return S.all ? CATS.map(c=>c.id) : [S.cat]; }
+// 선생님 보기: 위에는 지금 분야(마지막으로 누른 번호의 분야) 사진 정답, 아래에는 모든 분야 정답 글자 목록
+function shownCats(){ return [S.cat]; }
+function catLabelOf(cid){ return (CATS.find(c=>c.id===cid)||{}).label || ""; }
+function openNo(){ return ($("#play").classList.contains("show") && cur.it) ? cur.i : -1; }   // 지금 열려 있는 번호
 function keyStatus(p, id){ return p.done[id] ? "✅ 정답 봤어요" : p.seen[id]!==undefined ? `👀 ${p.seen[id]+1}단계까지 봤어요` : "아직 안 열었어요"; }
+function allTextHTML(){
+  return CATS.map(cat=>{
+    const p = prog(cat.id), now = cat.id===S.cat;
+    const items = p.order.map((id,i)=>{ const it=itemAt(i, cat.id); return it ? `<span class="ti${p.done[id]?" td":""}"><b>${i+1}</b> ${esc(it.name)}</span>` : ""; }).join("");
+    return `<div class="tl${now?" now":""}" style="--cc:${catColor(cat.id)}"><div class="tc">${esc(cat.label)}</div><div class="tis">${items}</div></div>`;
+  }).join("");
+}
 function renderKey(){
   const g = $("#keyGrid"); g.innerHTML = "";
-  $("#keyTitle").textContent = S.all ? "🔑 모든 분야 정답" : `🔑 지금 번호판 정답 · ${(CATS.find(c=>c.id===S.cat)||{}).label||""}`;
-  for(const cid of shownCats()){
-    if(S.all){ const h=document.createElement("h4"); h.className="dsub ksec"; h.textContent=(CATS.find(c=>c.id===cid)||{}).label||""; g.appendChild(h); }
-    const p = prog(cid);
-    p.order.forEach((id,i)=>{
-      const it = itemAt(i, cid); if(!it) return;
-      const d = document.createElement("div"); d.className = "key" + (p.done[id] ? " done" : "");
-      d.innerHTML = `<span class="kno">${i+1}</span><img src="${esc(photoURL(it))}" alt="" loading="lazy"><div class="knm">${esc(it.name)}</div><div class="kst">${keyStatus(p,id)}</div>`;
-      g.appendChild(d);
-    });
-  }
+  $("#keyTitle").textContent = `🔑 ${catLabelOf(S.cat)} 정답`;
+  const p = prog(S.cat), on = openNo();
+  p.order.forEach((id,i)=>{
+    const it = itemAt(i, S.cat); if(!it) return;
+    const d = document.createElement("div"); d.className = "key" + (p.done[id] ? " done" : "") + (i===on ? " on" : "");
+    d.innerHTML = `<span class="kno" style="background:${catColor(S.cat)}">${i+1}</span><img src="${esc(photoURL(it))}" alt="" loading="lazy"><div class="knm">${esc(it.name)}</div><div class="kst">${i===on ? "👉 지금 보는 중" : keyStatus(p,id)}</div>`;
+    g.appendChild(d);
+  });
+  $("#keyText").innerHTML = allTextHTML();
 }
 // 창 띄우기(뒤 화면도 그대로 쓸 수 있어요). 제목줄을 잡고 끌면 움직여요.
 const dlg = $("#dlg");
@@ -1022,6 +1040,13 @@ h2{font-family:'Jua',sans-serif; font-weight:400; font-size:24px; margin:18px 0 
 .g{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:12px}
 .k{position:relative; background:#fff; border:3px solid #ffd27a; border-radius:16px; overflow:hidden}
 .k.done{border-color:#7cc98a; background:#e3f6e4}
+.k.on{border-color:#ff6f5e; box-shadow:0 0 0 4px rgba(255,111,94,.35)}
+.tl{display:flex; gap:10px; align-items:flex-start; padding:8px 10px; border-radius:12px; margin-bottom:6px; border:2px solid transparent}
+.tl.now{border-color:var(--cc); background:rgba(255,255,255,.6)}
+.tc{flex:0 0 136px; white-space:nowrap; font-family:'Jua',sans-serif; font-size:19px; color:var(--cc)}
+.tis{display:flex; flex-wrap:wrap; gap:4px 14px; font-size:18px}
+.ti b{color:var(--cc); margin-right:2px}
+.ti.td{opacity:.55; text-decoration:line-through}
 .k img{width:100%; aspect-ratio:4/3; object-fit:cover; display:block; background:#fffdf7}
 .n{position:absolute; top:6px; left:6px; min-width:38px; height:38px; border-radius:19px; background:#ff6f5e; color:#fff; font-family:'Jua',sans-serif; font-size:24px; display:flex; align-items:center; justify-content:center; padding:0 6px; box-shadow:0 2px 6px rgba(0,0,0,.25)}
 .m{font-size:22px; font-weight:700; text-align:center; padding:8px 6px 0}
@@ -1045,17 +1070,13 @@ function makeThumbs(){
   });
 }
 function keyWinBody(){
-  const secs = shownCats().map(cid=>{
-    const p = prog(cid), label = (CATS.find(c=>c.id===cid)||{}).label || "";
-    const cards = p.order.map((id,i)=>{
-      const it = itemAt(i, cid); if(!it) return "";
-      const t = thumbs[id], src = t && t.startsWith("data:") ? t : t==="url" ? new URL(photoURL(it), location.href).href : "";
-      return `<div class="k${p.done[id]?" done":""}"><span class="n">${i+1}</span>${src ? `<img src="${esc(src)}" alt="">` : `<div style="aspect-ratio:4/3;background:#fffdf7"></div>`}<div class="m">${esc(it.name)}</div><div class="s">${keyStatus(p,id)}</div></div>`;
-    }).join("");
-    return (S.all ? `<h2>${esc(label)}</h2>` : "") + `<div class="g">${cards}</div>`;
+  const p = prog(S.cat), on = openNo();
+  const cards = p.order.map((id,i)=>{
+    const it = itemAt(i, S.cat); if(!it) return "";
+    const t = thumbs[id], src = t && t.startsWith("data:") ? t : t==="url" ? new URL(photoURL(it), location.href).href : "";
+    return `<div class="k${p.done[id]?" done":""}${i===on?" on":""}"><span class="n" style="background:${catColor(S.cat)}">${i+1}</span>${src ? `<img src="${esc(src)}" alt="">` : `<div style="aspect-ratio:4/3;background:#fffdf7"></div>`}<div class="m">${esc(it.name)}</div><div class="s">${i===on ? "👉 지금 보는 중" : keyStatus(p,id)}</div></div>`;
   }).join("");
-  const title = S.all ? "🔑 모든 분야 정답" : `🔑 정답 · ${esc((CATS.find(c=>c.id===S.cat)||{}).label||"")}`;
-  return `<h1>${title}</h1><p>이 창은 잡고 끌어서 어디로든 옮길 수 있어요. 퀴즈에서 분야를 바꾸거나 새판을 짜면 이 창도 같이 바뀌어요.</p>${secs}`;
+  return `<h1>🔑 ${esc(catLabelOf(S.cat))} 정답</h1><p>번호를 누르면 그 분야 정답이 여기에 나와요. 이 창은 잡고 끌어서 어디로든 옮길 수 있어요.</p><div class="g">${cards}</div><h2>📝 모든 분야 정답</h2>${allTextHTML()}`;
 }
 function updateKeyWin(){
   if(!keyWin) return;
