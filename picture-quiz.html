@@ -44,6 +44,7 @@ h1{font-family:var(--font-title); font-weight:400; font-size:clamp(30px,4.6vw,48
 h1 span{color:var(--coral)}
 .tools{display:flex; flex-wrap:wrap; gap:8px; margin-left:auto}
 .tbtn{background:var(--panel); border:3px solid var(--panel-line); padding:0 14px; box-shadow:var(--shadow)}
+.tbtn.muted{background:var(--bg); color:var(--ink-soft); border-style:dashed}
 .tbtn.tnew{background:var(--coral); border-color:var(--coral); color:#fff; box-shadow:0 5px 0 #c94b3d}
 .tbtn:active,.big:active,.card:active{transform:translateY(3px); box-shadow:none}
 .guide{margin:0 0 12px; color:var(--ink-soft); font-size:20px}
@@ -206,6 +207,7 @@ html.big .foot{display:none}
       <button class="tbtn tnew" id="btnShuffle">🎲 새판짜기</button>
       <button class="tbtn" id="btnTeacher">👀 선생님 보기</button>
       <button class="tbtn" id="btnFull">⛶ 크게 보기</button>
+      <button class="tbtn" id="btnSound" aria-pressed="true">🔊 소리 켜짐</button>
       <button class="tbtn" id="btnTheme" aria-label="밝게/어둡게">🌓</button>
     </div>
   </header>
@@ -890,6 +892,7 @@ function confetti(){
 }
 let actx;
 function ding(){
+  if(S.mute) return;   // 소리 꺼짐
   try{
     actx = actx || new (window.AudioContext||window.webkitAudioContext)();
     [523.25,659.25,783.99,1046.5].forEach((f,k)=>{
@@ -899,6 +902,15 @@ function ding(){
     });
   }catch(e){}
 }
+// 소리 켜고 끄기 (이 기기에 기억해요)
+function renderSound(){
+  const b = $("#btnSound");
+  b.textContent = S.mute ? "🔇 소리 꺼짐" : "🔊 소리 켜짐";
+  b.setAttribute("aria-pressed", !S.mute);
+  b.classList.toggle("muted", !!S.mute);
+}
+$("#btnSound").onclick = ()=>{ S.mute = !S.mute; save(); renderSound(); toast(S.mute ? "🔇 소리를 껐어요" : "🔊 소리를 켰어요"); if(!S.mute) ding(); };
+renderSound();
 let toastTimer;
 function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove("show"), 3200); }
 
