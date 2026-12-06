@@ -79,6 +79,28 @@ html.big .side > *{flex-shrink:0}
 html.big .big{min-height:min(72px, calc(var(--fit-frame) / 5)); padding-top:2px; padding-bottom:2px}
 html.big .keys{display:none}
 
+[hidden]{display:none!important}
+/* 🌈 한눈에 보기: 분야마다 한 줄 */
+.cat.call{background:linear-gradient(90deg,#ffe3e0,#fff3c4,#dcf5e3,#dbeafe,#ede4ff); border-color:#f3c6ff}
+.cat.call[aria-pressed="true"]{background:linear-gradient(90deg,#ff8a7a,#ffcf3a,#4cc77a,#5b9bff,#a07bff); border-color:transparent; color:#fff; text-shadow:0 1px 2px rgba(0,0,0,.25)}
+.wrap:has(.board.all){max-width:1800px}
+.board.all{display:flex; flex-direction:column; gap:var(--agap,14px); --asz:84px}
+.arow{display:flex; align-items:center; gap:14px}
+.alabel{flex:0 0 132px; min-height:var(--asz); background:var(--panel); border:3px solid var(--panel-line); border-radius:18px; font-family:var(--font-title); font-size:21px; line-height:1.2; padding:4px 8px; box-shadow:var(--shadow); word-break:keep-all}
+.agrid{flex:1; display:grid; grid-template-columns:repeat(12, var(--asz)); row-gap:var(--agap,14px); column-gap:var(--agapx,14px); justify-content:start}
+.board.all .card{width:var(--asz); border-radius:16px; font-size:calc(var(--asz)*.5); box-shadow:0 5px 0 rgba(0,0,0,.18)}
+.board.all .card.seen .tag{font-size:calc(var(--asz)*.17); padding:0 8px; margin-top:0}
+.board.all .card.done{padding:0}
+.board.all .card.done img{position:absolute; inset:0; width:100%; height:100%; border-radius:0; opacity:.9}
+.board.all .card.done .nm{position:absolute; left:0; right:0; bottom:0; background:rgba(255,255,255,.88); color:#3a2f24; font-size:calc(var(--asz)*.17); padding:1px 2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.board.all .card.done .no{top:2px; left:5px; font-size:calc(var(--asz)*.2); color:#fff; text-shadow:0 1px 3px rgba(0,0,0,.6); z-index:1}
+@media (max-width:899px){
+  .arow{flex-direction:column; align-items:stretch; gap:8px}
+  .alabel{flex:none; min-height:48px; text-align:left; padding:4px 14px}
+  .agrid{grid-template-columns:repeat(6, 1fr)}
+  .board.all .card{width:auto; font-size:clamp(24px,7vw,40px)}
+}
+
 /* 문제 화면 */
 #play{position:fixed; inset:0; background:var(--bg); z-index:50; display:none; overflow:auto; padding-top:calc(12px + env(safe-area-inset-top, 0px)); padding-bottom:calc(24px + env(safe-area-inset-bottom, 0px)); padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px))}
 #play.show{display:block}
@@ -126,6 +148,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 #dlg.mini .dbody{display:none}
 @media (max-width:600px){ #dlg .dhead .grip{display:none} }
 .dsub{font-family:var(--font-title); font-weight:400; font-size:24px; margin:10px 0 0}
+.keygrid .ksec{grid-column:1/-1; margin:6px 0 -4px}
 .keygrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:12px; margin-bottom:18px}
 .key{position:relative; background:var(--bg); border:3px solid var(--panel-line); border-radius:16px; overflow:hidden; display:flex; flex-direction:column}
 .key.done{border-color:var(--done-line)}
@@ -601,11 +624,12 @@ try{ S = JSON.parse(localStorage.getItem(KEY)); }catch(e){ S = null; }
 if(!S || !S.prog) S = {cat:CATS[0].id, prog:{}};
 delete S.custom;   // 예전 '선생님 사진' 기능은 없어졌어요
 if(!CATS.some(c=>c.id===S.cat)) S.cat = CATS[0].id;
-function prog(){
-  const ids = catItems(S.cat).map(it=>it.id);
-  let p = S.prog[S.cat];
+if(S.all===undefined) S.all = true;   // 처음엔 모든 분야를 한눈에
+function prog(cid = S.cat){
+  const ids = catItems(cid).map(it=>it.id);
+  let p = S.prog[cid];
   // 사진 목록이 바뀌었으면 순서를 다시 맞추기
-  if(!p || p.order.length!==Math.min(SLOTS, ids.length) || p.order.some(id=>!ids.includes(id))){ p = S.prog[S.cat] = freshProg(S.cat); }
+  if(!p || p.order.length!==Math.min(SLOTS, ids.length) || p.order.some(id=>!ids.includes(id))){ p = S.prog[cid] = freshProg(cid); }
   if(!p.seen) p.seen = {};
   if(!p.focus2) p.focus2 = {};   // 어려워진 확대 위치(예전 위치는 쓰지 않아요)
   return p;
@@ -615,7 +639,7 @@ function save(){
   try{ localStorage.setItem(KEY, JSON.stringify(S)); return true; }
   catch(e){ toast("저장 공간이 꽉 찼어요."); return false; }
 }
-function itemAt(i){ const id=prog().order[i]; return catItems(S.cat).find(it=>it.id===id); }
+function itemAt(i, cid = S.cat){ const id=prog(cid).order[i]; return catItems(cid).find(it=>it.id===id); }
 function photoURL(it){ return PHOTO_DIR + it.id + ".jpg"; }
 
 /* ===== 사진 불러오기 ===== */
@@ -702,39 +726,57 @@ function animateTo(target, ms=700){
 /* ===== 분야 · 번호판 ===== */
 function renderCats(){
   const box=$("#cats"); box.innerHTML="";
+  const allBtn=document.createElement("button"); allBtn.className="cat call"; allBtn.setAttribute("aria-pressed", !!S.all);
+  allBtn.textContent="🌈 한눈에 보기"; allBtn.onclick=()=>{ S.all=true; save(); renderAll(); };
+  box.appendChild(allBtn);
   const list = CATS.map(c=>({id:c.id, label:c.label}));
   for(const c of list){
-    const b=document.createElement("button"); b.className="cat"; b.setAttribute("aria-pressed", S.cat===c.id);
+    const b=document.createElement("button"); b.className="cat"; b.setAttribute("aria-pressed", !S.all && S.cat===c.id);
     const p=S.prog[c.id], n=p?Object.keys(p.done).length:0, tot=Math.min(SLOTS, catItems(c.id).length);
     b.innerHTML = `${c.label}${n?`<span class="cnt">${n}/${tot}</span>`:""}`;
-    b.onclick=()=>{ S.cat=c.id; save(); renderAll(); };
+    b.onclick=()=>{ S.cat=c.id; S.all=false; save(); renderAll(); };
     box.appendChild(b);
   }
 }
 function esc(s){ return String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+// 번호 카드 하나 만들기 (cid 분야의 i번)
+function makeCard(cid, i, small){
+  const p = prog(cid), id = p.order[i], it = itemAt(i, cid), c = document.createElement("button"); c.className="card";
+  const dn = p.done[id];
+  if(dn){
+    c.classList.add("done");
+    c.innerHTML = `<span class="no">${i+1}</span><img src="${esc(photoURL(it))}" alt=""><span class="nm">${esc(it.name)}</span>`;
+    c.setAttribute("aria-label", `${i+1}번 (정답: ${it.name}) 다시 보기`);
+  }else if(p.seen[id]!==undefined){
+    c.classList.add("seen");
+    c.innerHTML = `<span>${i+1}</span><span class="tag">👀 ${p.seen[id]+1}${small?"":"단계까지 봤어요"}</span>`;
+    c.setAttribute("aria-label", `${i+1}번 사진 (${p.seen[id]+1}단계까지 봤어요) 이어서 보기`);
+  }else{
+    c.style.background = CARD_COLORS[i%CARD_COLORS.length];
+    c.textContent = i+1; c.setAttribute("aria-label", `${i+1}번 사진 열기`);
+  }
+  c.onclick = ()=>{ if(S.cat!==cid){ S.cat=cid; save(); } openQuiz(i); };
+  return c;
+}
 function renderBoard(){
   const b = $("#board"); b.innerHTML="";
-  const p = prog();
-  p.order.forEach((id,i)=>{
-    const it = itemAt(i), c = document.createElement("button"); c.className="card";
-    const dn = p.done[id];
-    if(dn){
-      c.classList.add("done");
-      c.innerHTML = `<span class="no">${i+1}</span><img src="${esc(photoURL(it))}" alt=""><span class="nm">${esc(it.name)}</span>`;
-      c.setAttribute("aria-label", `${i+1}번 (정답: ${it.name}) 다시 보기`);
-    }else if(p.seen[id]!==undefined){
-      c.classList.add("seen");
-      c.innerHTML = `<span>${i+1}</span><span class="tag">👀 ${p.seen[id]+1}단계까지 봤어요</span>`;
-      c.setAttribute("aria-label", `${i+1}번 사진 (${p.seen[id]+1}단계까지 봤어요) 이어서 보기`);
-    }else{
-      c.style.background = CARD_COLORS[i%CARD_COLORS.length];
-      c.textContent = i+1; c.setAttribute("aria-label", `${i+1}번 사진 열기`);
+  b.classList.toggle("all", !!S.all);
+  if(S.all){
+    // 모든 분야를 한 화면에: 분야마다 한 줄
+    for(const cat of CATS){
+      const row = document.createElement("div"); row.className="arow";
+      const lb = document.createElement("button"); lb.className="alabel"; lb.textContent = cat.label;
+      lb.setAttribute("aria-label", `${cat.label} 분야만 크게 보기`);
+      lb.onclick = ()=>{ S.cat=cat.id; S.all=false; save(); renderAll(); };
+      const g = document.createElement("div"); g.className="agrid";
+      prog(cat.id).order.forEach((id,i)=>g.appendChild(makeCard(cat.id, i, true)));
+      row.append(lb, g); b.appendChild(row);
     }
-    c.onclick = ()=>openQuiz(i);
-    b.appendChild(c);
-  });
+    return;
+  }
+  prog().order.forEach((id,i)=>b.appendChild(makeCard(S.cat, i, false)));
 }
-function renderAll(){ renderCats(); renderBoard(); if($("#dlg").open) renderKey(); updateKeyWin(); if(isBig()) fitScreen(); }
+function renderAll(){ renderCats(); renderBoard(); if($("#dlg").open) renderKey(); updateKeyWin(); fitScreen(); }
 
 /* ===== 문제 열기 ===== */
 async function openQuiz(i){
@@ -853,6 +895,7 @@ $("#askYes").onclick=()=>{ $("#ask").close(); const f=askYes; askYes=null; if(f)
 $("#btnShuffle").onclick = ()=>{
   const cat = CATS.find(c=>c.id===S.cat) || CATS[0];
   $("#shufOne").textContent = `${cat.label} 분야만`;
+  $("#shufOne").hidden = !!S.all;   // 한눈에 보기에서는 모든 분야만 골라요
   $("#shuf").showModal(); $("#shufNo").focus();
 };
 $("#shufNo").onclick = ()=>$("#shuf").close();
@@ -876,8 +919,21 @@ function setBig(on){
   $("#btnFull").textContent = on ? "↙ 작게 보기" : "⛶ 크게 보기";
   fitScreen();
 }
+// 한눈에 보기: 7줄 × 12칸이 화면 높이·너비에 꼭 맞게 번호 크기를 정해요
+function fitAll(){
+  const b = $("#board");
+  if(!S.all || innerWidth < 900 || root.classList.contains("playing")){ ["--asz","--agap","--agapx"].forEach(k=>b.style.removeProperty(k)); return; }
+  const top = b.getBoundingClientRect().top + scrollY;
+  const availW = b.clientWidth - 132 - 14, availH = innerHeight - top - 20;
+  const g = 12, size = Math.max(56, Math.min((availW - 11*g)/12, (availH - 6*g)/7 - 5, 150));
+  const gx = Math.min(40, Math.max(g, (availW - 12*size)/11));   // 남는 너비는 칸 사이를 넓게
+  b.style.setProperty("--asz", Math.floor(size) + "px");
+  b.style.setProperty("--agap", g + "px");
+  b.style.setProperty("--agapx", Math.floor(gx) + "px");
+}
 function fitScreen(){
   const b = $("#board");
+  fitAll();
   if(!isBig()){ b.style.gridTemplateColumns = ""; root.style.removeProperty("--fit-frame"); return; }
   // 번호판: 12개가 스크롤 없이 한 화면에 들어가게 (가장 크게 되는 줄 수를 골라요)
   const n = b.children.length || 12, gap = 14;
@@ -889,7 +945,7 @@ function fitScreen(){
     if(size > best.size) best = {size, cols};
   }
   // 화면이 아주 작으면(휴대폰) 번호가 너무 작아지니 원래처럼 크게 두고 내려 보게 해요
-  b.style.gridTemplateColumns = best.size < 120 ? "" : `repeat(${best.cols}, ${Math.floor(best.size)}px)`;
+  b.style.gridTemplateColumns = (S.all || best.size < 120) ? "" : `repeat(${best.cols}, ${Math.floor(best.size)}px)`;
   // 문제 화면: 사진 틀을 화면 높이에 맞추기
   const pt = $(".ptop").offsetHeight || 60, wide = innerWidth > innerHeight;
   const byH = innerHeight - pt - 50, byW = wide ? innerWidth - 300 - 60 : innerWidth - 40;
@@ -909,6 +965,8 @@ $("#btnFull").onclick = ()=>{
 };
 document.addEventListener("fullscreenchange", ()=>{ if(!document.fullscreenElement && isBig()) setBig(false); else fitScreen(); });
 addEventListener("resize", fitScreen);
+addEventListener("load", fitScreen);   // 글꼴·그림이 다 온 뒤 한 번 더 맞추기
+try{ document.fonts.ready.then(fitScreen); }catch(e){}
 (function(){
   let th=null; try{ th=localStorage.getItem("picquiz.theme"); }catch(e){}
   if(th) document.documentElement.dataset.theme=th;
@@ -920,17 +978,21 @@ addEventListener("resize", fitScreen);
 })();
 
 /* ===== 선생님 보기 ===== */
+function shownCats(){ return S.all ? CATS.map(c=>c.id) : [S.cat]; }
+function keyStatus(p, id){ return p.done[id] ? "✅ 정답 봤어요" : p.seen[id]!==undefined ? `👀 ${p.seen[id]+1}단계까지 봤어요` : "아직 안 열었어요"; }
 function renderKey(){
-  const p = prog(), g = $("#keyGrid"); g.innerHTML = "";
-  const cat = (CATS.find(c=>c.id===S.cat)||{}).label || "";
-  $("#keyTitle").textContent = `🔑 지금 번호판 정답 · ${cat}`;
-  p.order.forEach((id,i)=>{
-    const it = itemAt(i); if(!it) return;
-    const st = p.done[id] ? "✅ 정답 봤어요" : p.seen[id]!==undefined ? `👀 ${p.seen[id]+1}단계까지 봤어요` : "아직 안 열었어요";
-    const d = document.createElement("div"); d.className = "key" + (p.done[id] ? " done" : "");
-    d.innerHTML = `<span class="kno">${i+1}</span><img src="${esc(photoURL(it))}" alt="" loading="lazy"><div class="knm">${esc(it.name||"(정답을 써 주세요)")}</div><div class="kst">${st}</div>`;
-    g.appendChild(d);
-  });
+  const g = $("#keyGrid"); g.innerHTML = "";
+  $("#keyTitle").textContent = S.all ? "🔑 모든 분야 정답" : `🔑 지금 번호판 정답 · ${(CATS.find(c=>c.id===S.cat)||{}).label||""}`;
+  for(const cid of shownCats()){
+    if(S.all){ const h=document.createElement("h4"); h.className="dsub ksec"; h.textContent=(CATS.find(c=>c.id===cid)||{}).label||""; g.appendChild(h); }
+    const p = prog(cid);
+    p.order.forEach((id,i)=>{
+      const it = itemAt(i, cid); if(!it) return;
+      const d = document.createElement("div"); d.className = "key" + (p.done[id] ? " done" : "");
+      d.innerHTML = `<span class="kno">${i+1}</span><img src="${esc(photoURL(it))}" alt="" loading="lazy"><div class="knm">${esc(it.name)}</div><div class="kst">${keyStatus(p,id)}</div>`;
+      g.appendChild(d);
+    });
+  }
 }
 // 창 띄우기(뒤 화면도 그대로 쓸 수 있어요). 제목줄을 잡고 끌면 움직여요.
 const dlg = $("#dlg");
@@ -946,6 +1008,7 @@ const KEY_CSS = `
 body{margin:0; padding:16px; background:#fff4d6; color:#3a2f24; font-family:'Gowun Dodum','Apple SD Gothic Neo','Malgun Gothic',sans-serif}
 h1{font-family:'Jua','Apple SD Gothic Neo','Malgun Gothic',sans-serif; font-weight:400; font-size:30px; margin:0 0 4px}
 p{margin:0 0 14px; color:#7a6a58; font-size:16px}
+h2{font-family:'Jua',sans-serif; font-weight:400; font-size:24px; margin:18px 0 8px}
 .g{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:12px}
 .k{position:relative; background:#fff; border:3px solid #ffd27a; border-radius:16px; overflow:hidden}
 .k.done{border-color:#7cc98a; background:#e3f6e4}
@@ -956,30 +1019,33 @@ p{margin:0 0 14px; color:#7a6a58; font-size:16px}
 // 새 창이 사진을 직접 못 불러올 때를 대비해, 이 페이지가 작은 사진을 만들어 넘겨줘요.
 const thumbs = {};
 function makeThumbs(){
-  prog().order.forEach((id,i)=>{
-    const it = itemAt(i); if(!it || thumbs[id]) return;
+  for(const cid of shownCats()) prog(cid).order.forEach((id,i)=>{
+    const it = itemAt(i, cid); if(!it || thumbs[id]) return;
     thumbs[id] = "loading";
     getSource(it).then(src=>{
       if(!src){ delete thumbs[id]; return; }
       try{
-        const k = 320/Math.max(src.w, src.h), c = document.createElement("canvas");
+        const k = 260/Math.max(src.w, src.h), c = document.createElement("canvas");
         c.width = Math.round(src.w*k); c.height = Math.round(src.h*k);
         c.getContext("2d").drawImage(src.cv, 0, 0, c.width, c.height);
-        thumbs[id] = c.toDataURL("image/jpeg", 0.8);
+        thumbs[id] = c.toDataURL("image/jpeg", 0.78);
       }catch(e){ thumbs[id] = "url"; }   // 만들 수 없으면 사진 주소를 그대로 써요
-      updateKeyWin();
+      clearTimeout(makeThumbs.t); makeThumbs.t = setTimeout(updateKeyWin, 150);   // 여러 장이 한꺼번에 오면 한 번만 다시 그려요
     });
   });
 }
 function keyWinBody(){
-  const p = prog(), cat = (CATS.find(c=>c.id===S.cat)||{}).label || "";
-  const cards = p.order.map((id,i)=>{
-    const it = itemAt(i); if(!it) return "";
-    const st = p.done[id] ? "✅ 정답 봤어요" : p.seen[id]!==undefined ? `👀 ${p.seen[id]+1}단계까지 봤어요` : "아직 안 열었어요";
-    const t = thumbs[id], src = t && t.startsWith("data:") ? t : t==="url" ? new URL(photoURL(it), location.href).href : "";
-    return `<div class="k${p.done[id]?" done":""}"><span class="n">${i+1}</span>${src ? `<img src="${esc(src)}" alt="">` : `<div style="aspect-ratio:4/3;background:#fffdf7"></div>`}<div class="m">${esc(it.name)}</div><div class="s">${st}</div></div>`;
+  const secs = shownCats().map(cid=>{
+    const p = prog(cid), label = (CATS.find(c=>c.id===cid)||{}).label || "";
+    const cards = p.order.map((id,i)=>{
+      const it = itemAt(i, cid); if(!it) return "";
+      const t = thumbs[id], src = t && t.startsWith("data:") ? t : t==="url" ? new URL(photoURL(it), location.href).href : "";
+      return `<div class="k${p.done[id]?" done":""}"><span class="n">${i+1}</span>${src ? `<img src="${esc(src)}" alt="">` : `<div style="aspect-ratio:4/3;background:#fffdf7"></div>`}<div class="m">${esc(it.name)}</div><div class="s">${keyStatus(p,id)}</div></div>`;
+    }).join("");
+    return (S.all ? `<h2>${esc(label)}</h2>` : "") + `<div class="g">${cards}</div>`;
   }).join("");
-  return `<h1>🔑 정답 · ${esc(cat)}</h1><p>이 창은 잡고 끌어서 어디로든 옮길 수 있어요. 퀴즈에서 분야를 바꾸거나 새판을 짜면 이 창도 같이 바뀌어요.</p><div class="g">${cards}</div>`;
+  const title = S.all ? "🔑 모든 분야 정답" : `🔑 정답 · ${esc((CATS.find(c=>c.id===S.cat)||{}).label||"")}`;
+  return `<h1>${title}</h1><p>이 창은 잡고 끌어서 어디로든 옮길 수 있어요. 퀴즈에서 분야를 바꾸거나 새판을 짜면 이 창도 같이 바뀌어요.</p>${secs}`;
 }
 function updateKeyWin(){
   if(!keyWin) return;
