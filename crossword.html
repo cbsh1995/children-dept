@@ -1021,7 +1021,7 @@ $("#addTeam").addEventListener("click", ()=>{ if(teams.list.length>=8) return; t
 $("#zeroTeam").addEventListener("click", async ()=>{ if(!(await ask("모든 모둠 점수를 0으로 할까요?"))) return; teams.list.forEach(t=>t.score=0); save(); renderTeams(); });
 
 // ===== 새 퍼즐 만들기 (낱말 창고에서 골라 자동 배치 + 검사) =====
-const SIZE = 15, TARGET = 18, ATTEMPTS = 600;
+const SIZE = 17, TARGET = 28, ATTEMPTS = 350;   // 판 크기(최대 17×17), 낱말 수(최대 28개)
 const rnd = n => Math.floor(Math.random()*n);
 function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=rnd(i+1); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 const sylOf = w => Array.from(w.replace(/\s/g,""));
@@ -1046,7 +1046,7 @@ function tryBuild(bank, avoid){
       if(g){ if(g!==s[i] || D[rr][cc].includes(d)) return false; inter++; }
       else for(const [pr,pc] of [[rr+dc,cc+dr],[rr-dc,cc-dr]]) if(inG(pr,pc) && G[pr][pc]) return false;
     }
-    return inter>0 && inter<n;
+    return inter>0 && inter<n ? inter : 0;   // 겹치는 칸 수
   };
   const placed = [];
   const put = (x,r,c,d) => { const dr=d==="A"?0:1, dc=d==="A"?1:0, prev=[];
@@ -1059,13 +1059,15 @@ function tryBuild(bank, avoid){
       p.x.s.forEach((pch,j)=> x.s.forEach((ch,k)=>{
         if(ch!==pch) return;
         const rr=p.r+pdr*j-ndr*k, cc=p.c+pdc*j-ndc*k;
-        if(fits(x.s,rr,cc,nd)) out.push([rr,cc,nd]);
+        const k2 = fits(x.s,rr,cc,nd); if(k2) out.push([rr,cc,nd,k2]);
       }));
     }
     return out; };
   const clash = a => placed.some(p => p.x.s.join("").includes(a.s.join("")) || a.s.join("").includes(p.x.s.join("")));
+  // 두 낱말 이상과 겹치는 자리가 있으면 그 자리를 더 자주 골라요 (더 촘촘한 퍼즐)
   const tryPlace = x => { if(clash(x)) return false; const cs = cands(x); if(!cs.length) return false;
-    const [rr,cc,nd] = cs[rnd(cs.length)]; put(x,rr,cc,nd); return true; };
+    const most = Math.max(...cs.map(c=>c[3])); const pick = most>1 && Math.random()<.85 ? cs.filter(c=>c[3]===most) : cs;
+    const [rr,cc,nd] = pick[rnd(pick.length)]; put(x,rr,cc,nd); return true; };
 
   const firsts = pool.map((x,i)=>i).filter(i => pool[i].s.length>=4 && (pool[i].b>0 || Math.random()<.3));
   let fi = firsts.length ? firsts[rnd(Math.min(firsts.length,4))] : pool.findIndex(x => x.s.length>=4); if(fi<0) fi = 0;
@@ -1115,7 +1117,9 @@ function makeNewPuzzle(bank){
     const placed = tryBuild(bank, avoid);
     const P = toPuzzle(placed);
     const mainN = placed.filter(p=>p.x.w.main).length, fresh = placed.filter(p=>!avoid.has(p.x.w.answer)).length;
-    const score = placed.length*100 + mainN*400 + fresh*15 - P.rows*P.cols*0.6 - Math.abs(P.rows-P.cols)*8;
+    // 낱말이 많고, 서로 많이 겹칠수록(더 촘촘할수록) 좋은 판이에요
+    const cells = new Set(), inter = (()=>{ let n=0; P.entries.forEach(e=>Array.from(e.answer).forEach((_,i)=>{ const k=(e.row+(e.dir==="D"?i:0))+","+(e.col+(e.dir==="A"?i:0)); if(cells.has(k)) n++; else cells.add(k); })); return n; })();
+    const score = placed.length*100 + mainN*400 + inter*25 + fresh*15 - P.rows*P.cols*0.4 - Math.abs(P.rows-P.cols)*8;
     if(score>bestScore && verify(P)){ best=P; bestScore=score; }
   }
   return best;
