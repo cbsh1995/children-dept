@@ -93,6 +93,7 @@ html.big .keys{display:none}
 /* 분야마다 세로 한 칸(번호 2줄씩), 분야 7개가 옆으로 */
 .board.all{display:flex; flex-direction:row; justify-content:center; align-items:flex-start; column-gap:var(--agroup,24px); --asz:72px}
 .arow{display:flex; flex-direction:column; align-items:stretch; gap:var(--agap,12px)}
+.alabel[aria-pressed="true"]{background:var(--bg2); border-width:4px}
 .alabel{min-height:52px; background:var(--panel); border:3px solid var(--panel-line); border-radius:18px; font-family:var(--font-title); font-size:clamp(16px, calc(var(--asz) * .27), 22px); line-height:1.2; padding:4px 8px; box-shadow:var(--shadow); word-break:keep-all}
 .agrid{display:grid; grid-template-columns:repeat(2, var(--asz)); gap:var(--agap,12px)}
 .board.all .card{width:var(--asz); border-radius:16px; font-size:calc(var(--asz)*.5); box-shadow:0 5px 0 rgba(0,0,0,.18)}
@@ -882,8 +883,10 @@ function renderBoard(){
       const row = document.createElement("div"); row.className="arow";
       const lb = document.createElement("button"); lb.className="alabel"; lb.textContent = cat.label;
       lb.style.borderColor = catColor(cat.id); lb.style.color = catColor(cat.id);
-      lb.setAttribute("aria-label", `${cat.label} 분야만 크게 보기`);
-      lb.onclick = ()=>{ S.cat=cat.id; S.all=false; save(); renderAll(); };
+      lb.setAttribute("aria-label", `선생님 보기를 ${cat.label} 정답으로 바꾸기`);
+      lb.setAttribute("aria-pressed", S.cat===cat.id);
+      // 누르면 번호판은 그대로, 선생님 보기만 이 분야 정답으로 바뀌어요
+      lb.onclick = ()=>{ S.cat=cat.id; save(); renderAll(); };
       const g = document.createElement("div"); g.className="agrid";
       prog(cat.id).order.forEach((id,i)=>g.appendChild(makeCard(cat.id, i, true)));
       row.append(lb, g); b.appendChild(row);
