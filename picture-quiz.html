@@ -1113,7 +1113,7 @@ function showPrize(cid, i, k){
   $("#prizeT").textContent = S.prizes[k].trim();
   const big = k===0;   // 1번 칸 = 큰 상
   $("#prize").classList.toggle("bigp", big);
-  $(".prizeH").textContent = big ? "🎉 대박! 큰 상이에요!" : "축하해요!";
+  $(".prizeH").textContent = "축하해요!";
   const box = $(".prizeBox"); box.style.animation="none"; void box.offsetWidth; box.style.animation="";
   $("#prize").classList.add("show"); $("#prizeOk").focus();
   if(big){ bigPrizeSound(); confetti(); setTimeout(confetti, 500); setTimeout(confetti, 1100); setTimeout(confetti, 1800); }
