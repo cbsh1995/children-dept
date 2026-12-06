@@ -606,7 +606,9 @@ const CREDITS = {
 const PHOTO_DIR = "quiz-photos/";
 const SLOTS = 12;
 const STAGES = [0.13, 0.32, 0.6, 1];   // 보이는 넓이(사진 짧은 쪽 대비): 1단계(아주아주 가까이) → 2단계 → 3단계 → 4단계(전체). 작을수록 어려워요
-const CARD_COLORS = ["#ff8a5b","#4fb0ff","#3cc47c","#b07cff","#ffb02e","#ff6fa8","#2ec4b6","#7a8cff"];
+// 분야마다 한 가지 색 (번호 카드와 분야 이름 테두리)
+const CAT_COLORS = {animal:"#f2884b", food:"#e85d75", fruit:"#3aaa5c", vehicle:"#3d8ee6", thing:"#9a6ae0", nature:"#1fa79a", bible:"#d39a1c"};
+const catColor = cid => CAT_COLORS[cid] || "#f2884b";
 const KEY = "photoquiz.v1";
 const $ = s => document.querySelector(s);
 
@@ -754,7 +756,7 @@ function makeCard(cid, i, small){
     c.innerHTML = `<span>${i+1}</span><span class="tag">👀 ${p.seen[id]+1}${small?"":"단계까지 봤어요"}</span>`;
     c.setAttribute("aria-label", `${i+1}번 사진 (${p.seen[id]+1}단계까지 봤어요) 이어서 보기`);
   }else{
-    c.style.background = CARD_COLORS[i%CARD_COLORS.length];
+    c.style.background = catColor(cid);
     c.textContent = i+1; c.setAttribute("aria-label", `${i+1}번 사진 열기`);
   }
   c.onclick = ()=>{ if(S.cat!==cid){ S.cat=cid; save(); } openQuiz(i); };
@@ -768,6 +770,7 @@ function renderBoard(){
     for(const cat of CATS){
       const row = document.createElement("div"); row.className="arow";
       const lb = document.createElement("button"); lb.className="alabel"; lb.textContent = cat.label;
+      lb.style.borderColor = catColor(cat.id); lb.style.color = catColor(cat.id);
       lb.setAttribute("aria-label", `${cat.label} 분야만 크게 보기`);
       lb.onclick = ()=>{ S.cat=cat.id; S.all=false; save(); renderAll(); };
       const g = document.createElement("div"); g.className="agrid";
