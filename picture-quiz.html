@@ -153,6 +153,9 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 @media (max-width:600px){ #dlg .dhead .grip{display:none} }
 .dsub{font-family:var(--font-title); font-weight:400; font-size:24px; margin:10px 0 0}
 .keygrid .ksec{grid-column:1/-1; margin:6px 0 -4px}
+.key.kboom{background:#eceef2; border-color:#9aa0ab}
+.kbx{aspect-ratio:4/3; display:flex; align-items:center; justify-content:center; font-size:64px}
+.ti.tb b, .ti.tb{color:#ff5a4e}
 .key.on{border-color:var(--coral); box-shadow:0 0 0 4px rgba(255,111,94,.35)}
 .tl{display:flex; gap:10px; align-items:flex-start; padding:8px 10px; border-radius:12px; margin-bottom:6px; border:2px solid transparent}
 .tl.now{border-color:var(--cc); background:rgba(255,255,255,.6)}
@@ -193,6 +196,23 @@ html.big .foot{display:none}
 .credits{font-size:15px; color:var(--ink-soft); line-height:1.6}
 .credits li{margin-bottom:6px; word-break:break-word}
 .credits a{color:inherit}
+/* 꽝 */
+.card.boom{background:#5b5f6b!important; color:#fff; box-shadow:0 7px 0 #3d4049; flex-direction:column; gap:0; text-shadow:none}
+.card.boom .no{position:absolute; top:6px; left:12px; font-size:22px; opacity:.8}
+.card.boom .bx{font-size:.62em; line-height:1}
+.card.boom .bt{font-size:.42em; line-height:1.1}
+.board.all .card.boom .no{font-size:calc(var(--asz)*.2); top:2px; left:6px}
+#boom{position:fixed; inset:0; z-index:85; display:none; align-items:center; justify-content:center; background:rgba(30,20,40,.6); padding:16px}
+#boom.show{display:flex}
+.boomBox{background:var(--panel); border:6px solid #ff5a4e; border-radius:32px; padding:24px 36px 28px; text-align:center; max-width:520px; width:100%; animation:boomIn .5s cubic-bezier(.2,1.6,.4,1), shake .5s .45s}
+.boomNo{display:inline-block; color:#fff; font-family:var(--font-title); font-size:24px; border-radius:999px; padding:2px 18px}
+.boomEm{font-size:clamp(90px,22vw,150px); line-height:1.1; margin-top:6px}
+.boomT{font-family:var(--font-title); font-size:clamp(64px,16vw,110px); color:#ff5a4e; line-height:1; text-shadow:0 5px 0 rgba(0,0,0,.12)}
+.boomS{font-size:22px; margin:10px 0 18px; color:var(--ink)}
+#boomOk{background:#ff5a4e; width:100%}
+@keyframes boomIn{0%{transform:scale(.2) rotate(-12deg); opacity:0} 100%{transform:scale(1) rotate(0); opacity:1}}
+@keyframes shake{0%,100%{transform:translateX(0)} 20%{transform:translateX(-14px) rotate(-3deg)} 40%{transform:translateX(12px) rotate(3deg)} 60%{transform:translateX(-8px)} 80%{transform:translateX(6px)}}
+@media (prefers-reduced-motion: reduce){ .boomBox{animation:none} }
 #toast{position:fixed; left:50%; bottom:24px; transform:translateX(-50%); background:#3a2f24; color:#fff; font-family:var(--font-title); font-size:22px; padding:12px 22px; border-radius:999px; box-shadow:0 6px 20px rgba(0,0,0,.25); z-index:90; display:none; max-width:calc(100vw - 32px); text-align:center}
 #toast.show{display:block}
 .confetti{position:fixed; top:-60px; font-size:34px; z-index:80; pointer-events:none; animation:fall linear forwards}
@@ -261,6 +281,15 @@ html.big .foot{display:none}
   <button class="big b-back" id="shufNo">그만두기</button>
 </div></dialog>
 <dialog id="ask"><div class="dbody"><div id="askMsg"></div><div class="row"><button id="askNo">아니요</button><button id="askYes">네, 할게요</button></div></div></dialog>
+<div id="boom" role="alertdialog" aria-labelledby="boomT" aria-modal="true">
+  <div class="boomBox">
+    <div class="boomNo" id="boomNo">동물 3번</div>
+    <div class="boomEm">💥</div>
+    <div class="boomT" id="boomT">꽝!</div>
+    <div class="boomS">아쉬워요~ 다음 번호를 골라 보세요!</div>
+    <button class="big" id="boomOk">확인</button>
+  </div>
+</div>
 <div id="toast" role="status"></div>
 
 <script>
@@ -633,7 +662,8 @@ function catItems(cid){
 function freshProg(cid, avoid){
   const ids = shuffle(catItems(cid).map(it=>it.id)), no = new Set(avoid||[]);
   const fresh = ids.filter(id=>!no.has(id)), old = ids.filter(id=>no.has(id));
-  return {order:shuffle(fresh.concat(old).slice(0, SLOTS)), focus2:{}, seen:{}, done:{}};
+  const order = shuffle(fresh.concat(old).slice(0, SLOTS));
+  return {order, focus2:{}, seen:{}, done:{}, bomb:order[Math.floor(Math.random()*order.length)], boomed:false};   // bomb: 꽝 번호(분야마다 1개)
 }
 let S;
 try{ S = JSON.parse(localStorage.getItem(KEY)); }catch(e){ S = null; }
@@ -648,6 +678,7 @@ function prog(cid = S.cat){
   if(!p || p.order.length!==Math.min(SLOTS, ids.length) || p.order.some(id=>!ids.includes(id))){ p = S.prog[cid] = freshProg(cid); }
   if(!p.seen) p.seen = {};
   if(!p.focus2) p.focus2 = {};   // 어려워진 확대 위치(예전 위치는 쓰지 않아요)
+  if(!p.bomb || !p.order.includes(p.bomb)){ p.bomb = p.order[Math.floor(Math.random()*p.order.length)]; p.boomed = false; }   // 예전 판에도 꽝 1개
   return p;
 }
 function save(){
@@ -748,7 +779,7 @@ function renderCats(){
   const list = CATS.map(c=>({id:c.id, label:c.label}));
   for(const c of list){
     const b=document.createElement("button"); b.className="cat"; b.setAttribute("aria-pressed", !S.all && S.cat===c.id);
-    const p=S.prog[c.id], n=p?Object.keys(p.done).length:0, tot=Math.min(SLOTS, catItems(c.id).length);
+    const p=S.prog[c.id], n=p?Object.keys(p.done).length:0, tot=Math.min(SLOTS, catItems(c.id).length) - 1;   // 꽝 1개는 빼고
     b.innerHTML = `${c.label}${n?`<span class="cnt">${n}/${tot}</span>`:""}`;
     b.onclick=()=>{ S.cat=c.id; S.all=false; save(); renderAll(); };
     box.appendChild(b);
@@ -759,7 +790,11 @@ function esc(s){ return String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&l
 function makeCard(cid, i, small){
   const p = prog(cid), id = p.order[i], it = itemAt(i, cid), c = document.createElement("button"); c.className="card";
   const dn = p.done[id];
-  if(dn){
+  if(id===p.bomb && p.boomed){
+    c.classList.add("boom");
+    c.innerHTML = `<span class="no">${i+1}</span><span class="bx">💥</span><span class="bt">꽝</span>`;
+    c.setAttribute("aria-label", `${i+1}번 꽝`);
+  }else if(dn){
     c.classList.add("done");
     c.innerHTML = `<span class="no">${i+1}</span><img src="${esc(photoURL(it))}" alt=""><span class="nm">${esc(it.name)}</span>`;
     c.setAttribute("aria-label", `${i+1}번 (정답: ${it.name}) 다시 보기`);
@@ -771,7 +806,7 @@ function makeCard(cid, i, small){
     c.style.background = catColor(cid);
     c.textContent = i+1; c.setAttribute("aria-label", `${i+1}번 사진 열기`);
   }
-  c.onclick = ()=>{ if(S.cat!==cid){ S.cat=cid; save(); } openQuiz(i); };
+  c.onclick = ()=>{ if(S.cat!==cid){ S.cat=cid; save(); } if(id===p.bomb) showBoom(cid, i); else openQuiz(i); };
   return c;
 }
 function renderBoard(){
@@ -911,6 +946,34 @@ function renderSound(){
 }
 $("#btnSound").onclick = ()=>{ S.mute = !S.mute; save(); renderSound(); toast(S.mute ? "🔇 소리를 껐어요" : "🔊 소리를 켰어요"); if(!S.mute) ding(); };
 renderSound();
+/* ===== 꽝 ===== */
+function boomSound(){   // "빠밤빠밤~ 뿌우~" 아쉬운 소리
+  if(S.mute) return;
+  try{
+    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    [[392,0,.28],[370,.3,.28],[349,.6,.28],[330,.9,.9]].forEach(([f,d,len],k)=>{
+      const o=actx.createOscillator(), g=actx.createGain(), t=actx.currentTime+d;
+      o.type="sawtooth"; o.frequency.setValueAtTime(f,t);
+      if(k===3){ const l=actx.createOscillator(), lg=actx.createGain(); l.frequency.value=6; lg.gain.value=8; l.connect(lg).connect(o.frequency); l.start(t); l.stop(t+len); o.frequency.linearRampToValueAtTime(f*0.9, t+len); }
+      g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.16,t+0.03); g.gain.setValueAtTime(0.16,t+len*0.7); g.gain.exponentialRampToValueAtTime(0.0001,t+len);
+      const lp=actx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=1400;
+      o.connect(lp).connect(g).connect(actx.destination); o.start(t); o.stop(t+len+0.05);
+    });
+  }catch(e){}
+}
+function showBoom(cid, i){
+  const p = prog(cid);
+  p.boomed = true; save();
+  $("#boomNo").textContent = `${catLabelOf(cid)} ${i+1}번`;
+  $("#boomNo").style.background = catColor(cid);
+  const box = $(".boomBox"); box.style.animation="none"; void box.offsetWidth; box.style.animation="";
+  $("#boom").classList.add("show"); $("#boomOk").focus();
+  boomSound(); renderAll();
+}
+function closeBoom(){ $("#boom").classList.remove("show"); }
+$("#boomOk").onclick = closeBoom;
+$("#boom").addEventListener("click", e=>{ if(e.target.id==="boom") closeBoom(); });
+document.addEventListener("keydown", e=>{ if($("#boom").classList.contains("show") && (e.key==="Escape"||e.key==="Enter")){ e.preventDefault(); closeBoom(); } });
 let toastTimer;
 function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove("show"), 3200); }
 
@@ -1018,7 +1081,9 @@ function keyStatus(p, id){ return p.done[id] ? "✅ 정답 봤어요" : p.seen[i
 function allTextHTML(){
   return CATS.map(cat=>{
     const p = prog(cat.id), now = cat.id===S.cat;
-    const items = p.order.map((id,i)=>{ const it=itemAt(i, cat.id); return it ? `<span class="ti${p.done[id]?" td":""}"><b>${i+1}</b> ${esc(it.name)}</span>` : ""; }).join("");
+    const items = p.order.map((id,i)=>{ const it=itemAt(i, cat.id); if(!it) return "";
+      if(id===p.bomb) return `<span class="ti tb${p.boomed?" td":""}"><b>${i+1}</b> 💥꽝</span>`;
+      return `<span class="ti${p.done[id]?" td":""}"><b>${i+1}</b> ${esc(it.name)}</span>`; }).join("");
     return `<div class="tl${now?" now":""}" style="--cc:${catColor(cat.id)}"><div class="tc">${esc(cat.label)}</div><div class="tis">${items}</div></div>`;
   }).join("");
 }
@@ -1029,6 +1094,7 @@ function renderKey(){
   p.order.forEach((id,i)=>{
     const it = itemAt(i, S.cat); if(!it) return;
     const d = document.createElement("div"); d.className = "key" + (p.done[id] ? " done" : "") + (i===on ? " on" : "");
+    if(id===p.bomb){ d.className = "key kboom"; d.innerHTML = `<span class="kno" style="background:${catColor(S.cat)}">${i+1}</span><div class="kbx">💥</div><div class="knm">꽝</div><div class="kst">${p.boomed?"꽝 나왔어요":"아직 안 나왔어요"}</div>`; g.appendChild(d); return; }
     d.innerHTML = `<span class="kno" style="background:${catColor(S.cat)}">${i+1}</span><img src="${esc(photoURL(it))}" alt="" loading="lazy"><div class="knm">${esc(it.name)}</div><div class="kst">${i===on ? "👉 지금 보는 중" : keyStatus(p,id)}</div>`;
     g.appendChild(d);
   });
@@ -1052,6 +1118,9 @@ h2{font-family:'Jua',sans-serif; font-weight:400; font-size:24px; margin:18px 0 
 .g{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:12px}
 .k{position:relative; background:#fff; border:3px solid #ffd27a; border-radius:16px; overflow:hidden}
 .k.done{border-color:#7cc98a; background:#e3f6e4}
+.k.kb{background:#eceef2; border-color:#9aa0ab}
+.k .bx{aspect-ratio:4/3; display:flex; align-items:center; justify-content:center; font-size:64px}
+.ti.tb, .ti.tb b{color:#ff5a4e}
 .k.on{border-color:#ff6f5e; box-shadow:0 0 0 4px rgba(255,111,94,.35)}
 .tl{display:flex; gap:10px; align-items:flex-start; padding:8px 10px; border-radius:12px; margin-bottom:6px; border:2px solid transparent}
 .tl.now{border-color:var(--cc); background:rgba(255,255,255,.6)}
@@ -1085,6 +1154,7 @@ function keyWinBody(){
   const p = prog(S.cat), on = openNo();
   const cards = p.order.map((id,i)=>{
     const it = itemAt(i, S.cat); if(!it) return "";
+    if(id===p.bomb) return `<div class="k kb"><span class="n" style="background:${catColor(S.cat)}">${i+1}</span><div class="bx">💥</div><div class="m">꽝</div><div class="s">${p.boomed?"꽝 나왔어요":"아직 안 나왔어요"}</div></div>`;
     const t = thumbs[id], src = t && t.startsWith("data:") ? t : t==="url" ? new URL(photoURL(it), location.href).href : "";
     return `<div class="k${p.done[id]?" done":""}${i===on?" on":""}"><span class="n" style="background:${catColor(S.cat)}">${i+1}</span>${src ? `<img src="${esc(src)}" alt="">` : `<div style="aspect-ratio:4/3;background:#fffdf7"></div>`}<div class="m">${esc(it.name)}</div><div class="s">${i===on ? "👉 지금 보는 중" : keyStatus(p,id)}</div></div>`;
   }).join("");
