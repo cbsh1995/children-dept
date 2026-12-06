@@ -238,6 +238,10 @@ html.big .foot{display:none}
 .prizeH{font-family:var(--font-title); font-size:clamp(30px,7vw,44px); color:#e08a00}
 .prizeT{font-family:var(--font-title); font-size:clamp(48px,13vw,96px); color:#ff6f5e; line-height:1.1; margin:4px 0 18px; word-break:keep-all; text-shadow:0 5px 0 rgba(0,0,0,.1)}
 #prizeOk{background:#ffb020; color:#3a2f24; width:100%}
+#prize.bigp .prizeBox{border-color:#ff6f5e; background:linear-gradient(180deg,#fffdf2,#ffe9b0); box-shadow:0 0 0 10px rgba(255,111,94,.35), 0 0 60px 20px rgba(255,201,40,.6); animation:prizeIn .6s cubic-bezier(.2,1.6,.4,1), glow 1.2s .6s infinite alternate}
+#prize.bigp .prizeH{color:#ff3d6e}
+#prize.bigp .prizeEm::after{content:"✨"; font-size:.5em; vertical-align:top}
+@keyframes glow{from{box-shadow:0 0 0 10px rgba(255,111,94,.35), 0 0 40px 10px rgba(255,201,40,.5)} to{box-shadow:0 0 0 16px rgba(255,111,94,.2), 0 0 90px 30px rgba(255,201,40,.8)}}
 @keyframes prizeIn{0%{transform:scale(.2) rotate(10deg); opacity:0} 100%{transform:scale(1) rotate(0); opacity:1}}
 @keyframes bounce{0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)}}
 @media (prefers-reduced-motion: reduce){ .prizeBox,.prizeEm{animation:none} }
@@ -1061,15 +1065,52 @@ function prizeSound(){   // 빰빠바밤~ 팡파레
       o.connect(g).connect(actx.destination); o.start(t); o.stop(t+0.55); });
   }catch(e){}
 }
+// 1번 칸(큰 상) 전용: 두구두구 북소리 → 신나는 빠른 팡파레 → 화음 → 반짝반짝
+function bigPrizeSound(){
+  if(S.mute) return;
+  try{
+    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    const now = actx.currentTime;
+    const tone = (f, t, len, type, vol)=>{
+      const o=actx.createOscillator(), g=actx.createGain(); o.type=type; o.frequency.value=f;
+      g.gain.setValueAtTime(0.0001,now+t); g.gain.exponentialRampToValueAtTime(vol,now+t+0.015);
+      g.gain.setValueAtTime(vol,now+t+len*0.6); g.gain.exponentialRampToValueAtTime(0.0001,now+t+len);
+      o.connect(g).connect(actx.destination); o.start(now+t); o.stop(now+t+len+0.05);
+    };
+    // 두구두구 (작은북)
+    const buf = actx.createBuffer(1, actx.sampleRate*0.06, actx.sampleRate), d = buf.getChannelData(0);
+    for(let n=0;n<d.length;n++) d[n] = (Math.random()*2-1) * (1 - n/d.length);
+    for(let k=0;k<14;k++){
+      const src=actx.createBufferSource(), g=actx.createGain(), t=now+k*0.05;
+      src.buffer=buf; g.gain.value=0.05+0.25*(k/14); src.connect(g).connect(actx.destination); src.start(t);
+    }
+    // 신나는 팡파레 (도미솔도 미솔도~ 빠르게 올라가요)
+    const T = 0.75;
+    [[523.25,0,.12],[659.25,.12,.12],[783.99,.24,.12],[1046.5,.36,.22],
+     [783.99,.6,.1],[1046.5,.7,.1],[1318.5,.8,.3],
+     [1174.7,1.15,.1],[1318.5,1.25,.1],[1568,1.35,.7]].forEach(([f,t,len])=>{
+      tone(f, T+t, len, "square", .06); tone(f/2, T+t, len, "triangle", .08);
+    });
+    // 마지막 큰 화음 (도·미·솔·도)
+    [523.25,659.25,783.99,1046.5].forEach(f=>tone(f, T+1.35, 1.2, "sawtooth", .035));
+    // 반짝반짝 내려오는 소리
+    [2637,2349,2093,1760,1568,2093,2637,3136].forEach((f,k)=>tone(f, T+1.5+k*0.07, .35, "sine", .05));
+  }catch(e){}
+}
 function showPrize(cid, i, k){
   const p = prog(cid);
   p.prized[k] = true; save();
   $("#prizeNo").textContent = `${catLabelOf(cid)} ${i+1}번`;
   $("#prizeNo").style.background = catColor(cid);
   $("#prizeT").textContent = S.prizes[k].trim();
+  const big = k===0;   // 1번 칸 = 큰 상
+  $("#prize").classList.toggle("bigp", big);
+  $(".prizeH").textContent = big ? "🎉 대박! 큰 상이에요!" : "축하해요!";
   const box = $(".prizeBox"); box.style.animation="none"; void box.offsetWidth; box.style.animation="";
   $("#prize").classList.add("show"); $("#prizeOk").focus();
-  prizeSound(); confetti(); setTimeout(confetti, 700); renderAll();
+  if(big){ bigPrizeSound(); confetti(); setTimeout(confetti, 500); setTimeout(confetti, 1100); setTimeout(confetti, 1800); }
+  else { prizeSound(); confetti(); setTimeout(confetti, 700); }
+  renderAll();
 }
 function closePrize(){ $("#prize").classList.remove("show"); }
 $("#prizeOk").onclick = closePrize;
