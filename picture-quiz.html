@@ -107,6 +107,7 @@ html.big .keys{display:none}
 #play{position:fixed; inset:0; background:var(--bg); z-index:50; display:none; overflow:auto; padding-top:calc(12px + env(safe-area-inset-top, 0px)); padding-bottom:calc(24px + env(safe-area-inset-bottom, 0px)); padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px))}
 #play.show{display:block}
 .ptop{display:flex; flex-wrap:wrap; align-items:center; gap:10px 16px; max-width:1100px; margin:0 auto 10px}
+.pcat{display:inline-block; color:#fff; border-radius:999px; padding:0 18px; margin-right:4px; box-shadow:0 4px 0 rgba(0,0,0,.15)}
 .ptop h2{font-family:var(--font-title); font-weight:400; font-size:clamp(28px,4vw,42px); margin:0}
 .steps{display:flex; gap:8px; align-items:center}
 .steps i{width:22px; height:22px; border-radius:50%; background:var(--panel); border:3px solid var(--panel-line)}
@@ -787,7 +788,8 @@ function renderAll(){ renderCats(); renderBoard(); if($("#dlg").open) renderKey(
 async function openQuiz(i){
   const p = prog(), it = itemAt(i);
   cur = {i, it, stage:0, src:null, win:null, anim:0, revealed:false, focus:null};
-  $("#pTitle").textContent = `${i+1}번 사진`;
+  const catLabel = (CATS.find(c=>c.id===S.cat)||{}).label || "";
+  $("#pTitle").innerHTML = `<span class="pcat" style="background:${catColor(S.cat)}">${esc(catLabel)}</span> ${i+1}번`;
   $("#hintbox").classList.remove("show"); $("#answer").classList.remove("show");
   $("#play").classList.add("show"); document.body.style.overflow="hidden"; boardY = scrollY; root.classList.add("playing");
   draw({cx:0,cy:0,s:1});
