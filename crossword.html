@@ -107,6 +107,12 @@ body.teacher-mode #tcList li .ans{font-size:23px}
 #setup.show{display:block}
 .su-box{max-width:1100px; margin:0 auto; display:flex; flex-direction:column; gap:14px}
 .su-box h2{font-family:var(--font-title); font-weight:400; font-size:clamp(30px,4vw,42px); margin:4px 0 0}
+.su-level{display:flex; flex-wrap:wrap; align-items:center; gap:10px; background:var(--panel); border:3px solid var(--panel-line); border-radius:18px; padding:12px 16px}
+.su-level b{font-family:var(--font-title); font-weight:400; font-size:22px; margin-right:6px}
+.su-level button{display:flex; flex-direction:column; align-items:center; justify-content:center; min-width:120px; min-height:60px; padding:4px 16px; background:var(--bg2); border:3px solid var(--panel-line); font-size:22px; line-height:1.2}
+.su-level button small{font-family:var(--font-body); font-size:14px; color:var(--ink-soft)}
+.su-level button.on{background:var(--yellow); border-color:var(--yellow-strong); color:#5b4300}
+.su-level button.on small{color:#5b4300}
 .su-base{background:var(--panel); border:3px dashed var(--panel-line); border-radius:18px; padding:12px 16px; font-size:17px; line-height:1.6}
 .su-base ul{margin:6px 0; padding-left:20px}
 .su-base span{color:var(--ink-soft); font-size:15px}
@@ -297,6 +303,12 @@ main{display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:st
 <div id="setup" role="dialog" aria-modal="true" aria-labelledby="suTitle"><div class="su-box">
   <h2 id="suTitle">📝 퍼즐 준비</h2>
   <p class="su-lead">말씀과 찬양을 넣고 [퍼즐 만들기]를 누르면, 아래 <b>기본 낱말</b>과 섞어서 퍼즐을 만들어요. 말씀·찬양 낱말이 먼저 들어가고, 남는 자리는 기본 낱말로 채워요. 퍼즐이 시작되면 이 화면은 사라져요.</p>
+  <div class="su-level" role="radiogroup" aria-label="난이도">
+    <b>🎯 난이도</b>
+    <button role="radio" data-level="easy">쉬움 <small>12문항 · 짧은 낱말</small></button>
+    <button role="radio" data-level="normal">보통 <small>20문항</small></button>
+    <button role="radio" data-level="hard">어려움 <small>28문항</small></button>
+  </div>
   <div class="su-base">
     <b>📚 언제나 함께 들어가는 기본 낱말</b>
     <ul>
@@ -1021,7 +1033,9 @@ $("#addTeam").addEventListener("click", ()=>{ if(teams.list.length>=8) return; t
 $("#zeroTeam").addEventListener("click", async ()=>{ if(!(await ask("모든 모둠 점수를 0으로 할까요?"))) return; teams.list.forEach(t=>t.score=0); save(); renderTeams(); });
 
 // ===== 새 퍼즐 만들기 (낱말 창고에서 골라 자동 배치 + 검사) =====
-const SIZE = 17, TARGET = 28, ATTEMPTS = 350;   // 판 크기(최대 17×17), 낱말 수(최대 28개)
+// 난이도: 쉬움 12개(13×13, 짧은 낱말) / 보통 20개(15×15) / 어려움 28개(17×17)
+const LEVELS = { easy:{size:13, target:12, maxLen:4, name:"쉬움"}, normal:{size:15, target:20, maxLen:7, name:"보통"}, hard:{size:17, target:28, maxLen:7, name:"어려움"} };
+let SIZE = 17, TARGET = 28; const ATTEMPTS = 350;
 const rnd = n => Math.floor(Math.random()*n);
 function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=rnd(i+1); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 const sylOf = w => Array.from(w.replace(/\s/g,""));
@@ -1111,6 +1125,7 @@ function verify(P){
   return seen.size===cells.length;
 }
 function makeNewPuzzle(bank){
+  const L = LEVELS[setupData.level] || LEVELS.normal; SIZE = L.size; TARGET = L.target;
   const avoid = new Set(E ? E.map(e=>e.answer) : []);
   let best = null, bestScore = -1e9;
   for(let t=0;t<ATTEMPTS;t++){
@@ -1158,7 +1173,7 @@ document.addEventListener("webkitfullscreenchange", ()=>{ fullLabel(); setTimeou
 // ===== 퍼즐 준비 화면 (말씀·찬양 입력 → 낱말 뽑기 → 퍼즐 만들기) =====
 const KEY_SETUP = "yunyeonbu-crossword-setup";
 const KEY_SONGIMG = "yunyeonbu-crossword-songimg";
-let setupData = Object.assign({}, SAMPLE, {removed:[], added:[]});
+let setupData = Object.assign({}, SAMPLE, {removed:[], added:[], level:"normal"});
 try{ const d = JSON.parse(localStorage.getItem(KEY_SETUP)||"null"); if(d) setupData = Object.assign(setupData, d); }catch(e){}
 let songImg = ""; try{ songImg = localStorage.getItem(KEY_SONGIMG) || ""; }catch(e){}
 
@@ -1207,8 +1222,11 @@ function buildBank(){
   const book = ((setupData.ref||"").match(/^[\uAC00-\uD7A3]{2,6}/)||[])[0];
   if(book) add({src:"말씀", main:true, answer:book, clue:`말씀이 나오는 성경 책 이름이에요. ${(setupData.ref||"").replace(book, "○".repeat(Array.from(book).length))}`});
   verseWords().forEach(w=>add({src:"말씀", main:true, answer:w, clue:verseClue(w)}));
-  WORD_BANK.forEach(w=>add(Object.assign({main:false}, w)));
-  BASE_BANK.forEach(w=>add(Object.assign({main:false}, w)));
+  // 쉬움에서는 기본 낱말 중 짧은(4글자 이하) 낱말만 써요
+  const maxLen = (LEVELS[setupData.level] || LEVELS.normal).maxLen;
+  const short = w => Array.from(w.answer).length <= maxLen;
+  WORD_BANK.filter(short).forEach(w=>add(Object.assign({main:false}, w)));
+  BASE_BANK.filter(short).forEach(w=>add(Object.assign({main:false}, w)));
   return bank;
 }
 function saveSetup(){ try{ localStorage.setItem(KEY_SETUP, JSON.stringify(setupData)); }catch(e){} }
@@ -1223,7 +1241,15 @@ function renderSongImg(){
   if(typeof sampler!=="undefined") $("#suTitleFind").hidden = !sampler;
 }
 let lastLeft = [];
+function renderLevel(){
+  document.querySelectorAll(".su-level [data-level]").forEach(b=>{ const on = b.dataset.level === (setupData.level||"normal"); b.classList.toggle("on", on); b.setAttribute("aria-checked", on); });
+}
+document.querySelector(".su-level").addEventListener("click", ev=>{
+  const b = ev.target.closest("[data-level]"); if(!b) return;
+  setupData.level = b.dataset.level; saveSetup(); renderLevel();
+});
 function openSetup(){
+  renderLevel();
   $("#suLeft").textContent = lastLeft.length ? `지난번 퍼즐에 못 넣은 낱말: ${lastLeft.join(", ")} (세 글자 이상 낱말을 더하면 잘 들어가요)` : "";
   $("#suRef").value = setupData.ref||""; $("#suText").value = setupData.text||"";
   $("#suSong").value = setupData.song||""; $("#suSongWords").value = setupData.songWords||"";
@@ -1470,7 +1496,7 @@ function makeAndStart(){
   const left = bank.filter(w=>w.main && !used.has(w.answer)).map(w=>w.answer);
   // 아이들이 보는 화면에는 낱말을 보여 주지 않아요. 못 넣은 낱말은 준비 화면에서만 알려 줘요
   lastLeft = left;
-  toast(`🧩 퍼즐 시작! 낱말 ${P.entries.length}개`);
+  toast(`🧩 퍼즐 시작! ${(LEVELS[setupData.level]||LEVELS.normal).name} · 낱말 ${P.entries.length}개`);
 }
 
 // ===== 시작 =====
