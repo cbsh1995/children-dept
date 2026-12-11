@@ -195,6 +195,7 @@ h1{font-size:clamp(20px,3.6vw,28px)}
 .pmode{display:grid;grid-template-columns:1fr 1.6fr;gap:3px;background:var(--panel);border-radius:10px;padding:3px;margin-bottom:10px}
 .pmode button{font:inherit;font-size:13.5px;font-weight:700;border:0;background:none;color:var(--mute);border-radius:8px;min-height:34px;cursor:pointer}
 .pmode button.on{background:var(--bg);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.preset{display:flex;flex-wrap:wrap;gap:6px;margin:-2px 0 8px}.preset button{font:inherit;font-size:13px;font-weight:500;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:5px 11px;min-height:32px;cursor:pointer}
 .mpHint{font-size:13px;color:var(--greenInk);font-weight:700;margin:-4px 0 8px}
 .dgrid7 button.inr{background:light-dark(#e3f6ed,#0d3322);border-color:transparent}
 .pop{position:fixed;z-index:20;background:var(--bg);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 32px -8px rgba(0,0,0,.28);padding:12px;width:min(300px,calc(100vw - 24px))}
@@ -300,7 +301,8 @@ h1{font-size:clamp(20px,3.6vw,28px)}
 <div class="prow"><div class="pwrap">
     <div class="pseg" id="pSeg"><button type="button" data-p="prev" aria-label="내역 있는 이전 날" class="arw">‹</button><button type="button" data-p="month" class="on" id="pMon" aria-haspopup="true">이번 달 ▾</button><button type="button" data-p="next" aria-label="내역 있는 다음 날" class="arw">›</button><button type="button" data-p="all">전체</button></div>
     <div class="mpick" id="mPick" hidden>
-      <div class="pmode" id="pMode"><button type="button" data-k="day" class="on">하루</button><button type="button" data-k="range">기간 (며칠 묶기)</button></div>
+      <div class="pmode" id="pMode"><button type="button" data-k="day" class="on">하루</button><button type="button" data-k="range">기간 정하기</button></div>
+      <div class="preset" id="mpPre" hidden><button type="button" data-pr="3">최근 3일</button><button type="button" data-pr="7">최근 7일</button><button type="button" data-pr="month">이번 달</button><button type="button" data-pr="last">지난달</button></div>
       <p class="mpHint" id="mpHint" hidden></p>
       <div class="mpHead"><button type="button" class="nav" data-y="-1" aria-label="이전 달">‹</button><b id="mpYear"></b><button type="button" class="nav" data-y="1" aria-label="다음 달">›</button></div>
       <div class="mpGrid dgrid7" id="mpGrid"></div>
@@ -310,7 +312,7 @@ h1{font-size:clamp(20px,3.6vw,28px)}
   </section>
 
   <div class="foot" style="margin-top:24px">
-    <span>내역을 누르면 그 자리에서 바로 고치거나 지울 수 있어요. <span style="opacity:.7">(앱 버전 12.11-19)</span></span>
+    <span>내역을 누르면 그 자리에서 바로 고치거나 지울 수 있어요. <span style="opacity:.7">(앱 버전 12.11-20)</span></span>
     <span><button class="link" id="addGroup2">모임 추가</button> · <button class="link danger" id="delGroup">이 모임 삭제</button></span>
   </div>
 </div>
@@ -441,7 +443,7 @@ function drawPick(){const t=today(),g=curGroup();
   let h=WD.map((w,i)=>`<span class="wd${i===0?' sun':''}">${w}</span>`).join('')+'<span></span>'.repeat(first);
   const rf=pickMode==='range'?(rStart||(listPer==='range'?rFrom:'')):'',rt=pickMode==='range'?(rStart?rStart:(listPer==='range'?rTo:'')):'';
   [...$('pMode').children].forEach(b=>b.classList.toggle('on',b.dataset.k===pickMode));
-  $('mpHint').hidden=pickMode!=='range';$('mpHint').textContent=rStart?'끝 날짜를 누르세요.':'시작 날짜를 누르세요.';
+  $('mpHint').hidden=$('mpPre').hidden=pickMode!=='range';$('mpHint').textContent=rStart?'끝 날짜를 누르세요.':'시작 날짜를 누르세요.';
   for(let i=1;i<=dim;i++){const d=pickM+'-'+pad(i),sel=pickMode==='day'?(listPer==='month'&&d===listDay):(d===rf||d===rt),inr=pickMode==='range'&&rf&&d>rf&&d<rt;
     h+=`<button type="button" data-d="${d}" class="${has.has(d)?'has ':''}${d===t?'cur ':''}${sel?'sel ':''}${inr?'inr':''}"${d>t?' disabled':''}>${i}</button>`}
   $('mpGrid').innerHTML=h}
@@ -449,6 +451,10 @@ function openPick(){pickMode=listPer==='range'?'range':'day';rStart='';pickM=(li
 function closePick(){$('mPick').hidden=true;$('pMon').setAttribute('aria-expanded','false')}
 $('mPick').onclick=e=>{e.stopPropagation();const y=e.target.closest('[data-y]');if(y&&!y.disabled){const [yy,mm]=pickM.split('-').map(Number),d=new Date(yy,mm-1+(+y.dataset.y),1);pickM=d.getFullYear()+'-'+pad(d.getMonth()+1);drawPick();return}
   const k=e.target.closest('[data-k]');if(k){pickMode=k.dataset.k;rStart='';drawPick();return}
+  const pr=e.target.closest('[data-pr]');if(pr){const t=today(),D=s=>new Date(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8)),F=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),v=pr.dataset.pr;
+    if(v==='month'){rFrom=t.slice(0,7)+'-01';rTo=t}else if(v==='last'){const a=D(t);rFrom=F(new Date(a.getFullYear(),a.getMonth()-1,1));rTo=F(new Date(a.getFullYear(),a.getMonth(),0))}
+    else{const a=D(t);a.setDate(a.getDate()-(+v-1));rFrom=F(a);rTo=t}
+    rStart='';listPer='range';closePick();render();return}
   const b=e.target.closest('[data-d]');if(!b||b.disabled)return;const d=b.dataset.d;
   if(pickMode==='range'){if(!rStart){rStart=d;drawPick();return}
     rFrom=d<rStart?d:rStart;rTo=d<rStart?rStart:d;rStart='';listPer='range';closePick();render();return}
