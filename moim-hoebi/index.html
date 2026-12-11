@@ -178,6 +178,19 @@ h1{font-size:clamp(20px,3.6vw,28px)}
 .pseg button.on{background:var(--bg);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
 .brand{display:flex;align-items:center;gap:10px;letter-spacing:-.03em}
 .brand .logo{width:1.45em;height:1.45em;flex:none;border-radius:.36em;box-shadow:0 2px 6px rgba(0,120,80,.28)}
+.pwrap{position:relative;display:inline-block}
+.mpick{position:absolute;left:0;top:calc(100% + 6px);z-index:5;width:min(300px,calc(100vw - 32px));background:var(--bg);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 32px -8px rgba(0,0,0,.28);padding:12px}
+.mpHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.mpHead b{font-size:18px;font-weight:900}
+.mpHead .nav{width:40px;height:40px;font-size:20px}
+.mpGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.mpGrid button{font:inherit;font-size:15px;font-weight:500;min-height:46px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);cursor:pointer;position:relative}
+.mpGrid button.has::after{content:"";position:absolute;left:50%;bottom:6px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--green)}
+.mpGrid button.cur{border-color:var(--ink);font-weight:700}
+.mpGrid button.sel{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+.mpGrid button.sel::after{background:var(--bg)}
+.mpGrid button:disabled{opacity:.3;cursor:default}
+.mpNote{font-size:12.5px;color:var(--mute);margin:10px 0 0}
 .install{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:10px;padding:10px 14px;border-radius:14px;background:light-dark(#e6f7ef,#0a2117);border:1px solid light-dark(#bfe8d6,#1d3328);font-size:14px}
 .install b{color:var(--greenInk)}
 .install .btn{min-height:38px;padding:6px 14px;font-size:14px;background:var(--green);border-color:var(--green);color:#fff}
@@ -256,12 +269,18 @@ h1{font-size:clamp(20px,3.6vw,28px)}
       <h3 class="sub" style="margin:0"><span id="listTitle">입금 내역</span> <span id="cnt" style="font-weight:400;color:var(--mute);font-size:14px"></span></h3>
       <button type="button" class="link" id="listAll">입금·지출 모두 보기</button>
     </div>
-    <div class="pseg" id="pSeg"><button type="button" data-p="prev" aria-label="이전 달" class="arw">‹</button><button type="button" data-p="month" class="on" id="pMon">이번 달</button><button type="button" data-p="next" aria-label="다음 달" class="arw">›</button><button type="button" data-p="all">전체</button></div>
+<div class="pwrap">
+    <div class="pseg" id="pSeg"><button type="button" data-p="prev" aria-label="이전 달" class="arw">‹</button><button type="button" data-p="month" class="on" id="pMon" aria-haspopup="true">이번 달 ▾</button><button type="button" data-p="next" aria-label="다음 달" class="arw">›</button><button type="button" data-p="all">전체</button></div>
+    <div class="mpick" id="mPick" hidden>
+      <div class="mpHead"><button type="button" class="nav" data-y="-1" aria-label="이전 해">‹</button><b id="mpYear"></b><button type="button" class="nav" data-y="1" aria-label="다음 해">›</button></div>
+      <div class="mpGrid" id="mpGrid"></div>
+      <p class="mpNote">점이 있는 달에 내역이 있어요.</p>
+    </div></div>
     <ul class="list" id="list"></ul>
   </section>
 
   <div class="foot" style="margin-top:24px">
-    <span>내역을 누르면 그 자리에서 바로 고치거나 지울 수 있어요. <span style="opacity:.7">(앱 버전 12.11-10)</span></span>
+    <span>내역을 누르면 그 자리에서 바로 고치거나 지울 수 있어요. <span style="opacity:.7">(앱 버전 12.11-11)</span></span>
     <span><button class="link" id="addGroup2">모임 추가</button> · <button class="link danger" id="delGroup">이 모임 삭제</button></span>
   </div>
 </div>
@@ -341,7 +360,8 @@ function render(){
   const lr=(listAll?r:tr).filter(e=>listPer==='all'||e.date.startsWith(listMon));
   [...$('pSeg').children].forEach(x=>x.classList.toggle('on',x.dataset.p===listPer));
   const [ly,lm]=listMon.split('-').map(Number);
-  $('pMon').textContent=listMon===ym?lm+'월 (이번 달)':(ly!==+ym.slice(0,4)?ly+'년 ':'')+lm+'월';
+  $('pMon').textContent=(listMon===ym?lm+'월 (이번 달)':(ly!==+ym.slice(0,4)?ly+'년 ':'')+lm+'월')+' ▾';
+  if(!$('mPick').hidden)drawPick();
   $('pSeg').querySelector('[data-p=next]').disabled=listPer==='all'||listMon>=ym;$('pSeg').querySelector('[data-p=prev]').disabled=listPer==='all';
   $('listTitle').textContent=listAll?'전체 내역':tl+' 내역';$('listAll').textContent=listAll?tl+'만 보기':'입금·지출 모두 보기';
   $('cnt').textContent=lr.length?lr.length+'건 · '+(listAll?'입금 '+won(sumT(lr,'in'))+' · 지출 '+won(sumT(lr,'out')):'합계 '+won(lr.reduce((a,e)=>a+e.amount,0))):'';
@@ -361,7 +381,22 @@ function render(){
 
 function setType(t){type=t;$('entryForm').dataset.t=t;$('tIn').classList.toggle('on',t==='in');$('tOut').classList.toggle('on',t==='out');$('nameLbl').textContent=t==='in'?'회원 이름':'지출 항목';$('fName').placeholder=t==='in'?'예: 김철수':'예: 식대, 그린피';render()}
 function resetForm(){editId=null;delArm=false;rateManual=false;$('entryForm').reset();$('fDate').value=today();$('formTitle').textContent='내역 입력';$('cancelEdit').hidden=true;$('delEntry').hidden=true;$('delEntry').textContent='이 내역 삭제'}
+/* 월을 눌러 원하는 달로 바로 이동 */
+let pickY=+today().slice(0,4);
+function drawPick(){const ym=today().slice(0,7),cy=+ym.slice(0,4),g=curGroup();
+  const has=new Set(g?entries.filter(e=>e.g===g.id&&(listAll||e.type===type)).map(e=>e.date.slice(0,7)):[]);
+  $('mpYear').textContent=pickY+'년';$('mPick').querySelector('[data-y="1"]').disabled=pickY>=cy;
+  $('mpGrid').innerHTML=Array.from({length:12},(_,i)=>{const m=pickY+'-'+pad(i+1);
+    return `<button type="button" data-m="${m}" class="${has.has(m)?'has ':''}${m===ym?'cur ':''}${listPer==='month'&&m===listMon?'sel':''}"${m>ym?' disabled':''}>${i+1}월</button>`}).join('')}
+function openPick(){pickY=+listMon.slice(0,4);$('mPick').hidden=false;$('pMon').setAttribute('aria-expanded','true');drawPick()}
+function closePick(){$('mPick').hidden=true;$('pMon').setAttribute('aria-expanded','false')}
+$('mPick').onclick=e=>{e.stopPropagation();const y=e.target.closest('[data-y]');if(y&&!y.disabled){pickY+=+y.dataset.y;drawPick();return}
+  const m=e.target.closest('[data-m]');if(m&&!m.disabled){listMon=m.dataset.m;listPer='month';LS('hoebi.per',listPer);closePick();render()}};
+document.addEventListener('click',e=>{if(!$('mPick').hidden&&!e.target.closest('.pwrap'))closePick()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('mPick').hidden)closePick()});
 $('pSeg').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const p=b.dataset.p;
+  if(p==='month'){if($('mPick').hidden)openPick();else closePick();return}
+  closePick();
   if(p==='prev'||p==='next'){const [y,m]=listMon.split('-').map(Number),d=new Date(y,m-1+(p==='next'?1:-1),1);listMon=d.getFullYear()+'-'+pad(d.getMonth()+1);listPer='month'}
   else listPer=p;LS('hoebi.per',listPer);render()};
 $('listAll').onclick=()=>{listAll=!listAll;render()};
