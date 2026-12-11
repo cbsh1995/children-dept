@@ -166,6 +166,8 @@ h1{font-size:clamp(20px,3.6vw,28px)}
 #tabs button{min-height:32px;padding:4px 12px;font-size:14px;width:100%}
 #mainView{padding-top:10px!important}
 #formTitle{display:none}
+.rateBox{display:none;font-size:12.5px;color:var(--mute);line-height:1.6}.rateBox b{color:var(--ink)}
+#rateRow:not([hidden])~.rateBox{display:block}
 .install{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:10px;padding:10px 14px;border-radius:14px;background:light-dark(#e6f7ef,#0a2117);border:1px solid light-dark(#bfe8d6,#1d3328);font-size:14px}
 .install b{color:var(--greenInk)}
 .install .btn{min-height:38px;padding:6px 14px;font-size:14px;background:var(--green);border-color:var(--green);color:#fff}
@@ -229,6 +231,7 @@ h1{font-size:clamp(20px,3.6vw,28px)}
         <div class="amtRow"><label style="flex:none">통화<select id="fCur"><option value="KRW">원 ₩</option><option value="USD">달러 $</option><option value="THB">바트 ฿</option><option value="VND">동 ₫</option><option value="PHP">페소 ₱</option><option value="JPY">엔 ¥</option><option value="CNY">위안 元</option><option value="EUR">유로 €</option></select></label><label style="flex:1">금액<input id="fAmt" class="amt" inputmode="decimal" required placeholder="0"></label></div>
         <label id="rateRow" hidden><span id="rateLbl">환율</span><input id="fRate" inputmode="decimal" placeholder="예: 40"></label>
         <p class="msg" id="conv" style="color:var(--mute);text-align:right"></p>
+        <div id="rateBox" class="rateBox"></div>
         <div class="quick" id="quick" hidden></div>
         <label>메모<input id="fMemo" maxlength="80" placeholder="예: 12월 정기 라운드"></label>
         <div class="row"><button class="btn solid" id="saveBtn" style="flex:1">저장</button><button type="button" class="btn" id="cancelEdit" hidden>취소</button></div>
@@ -351,9 +354,30 @@ const fmtR=n=>(+n||0).toLocaleString('ko-KR',{maximumFractionDigits:4});
 let rates={};try{rates=JSON.parse(LS('hoebi.rates')||'{}')||{}}catch(e){}
 const fxs=e=>e.cur&&e.cur!=='KRW'?` (${CUR[e.cur]||e.cur}${fmtF(e.famt)})`:'';
 const note=e=>{const fx=e.cur&&e.cur!=='KRW'?`${CUR[e.cur]||e.cur}${fmtF(e.famt)} × ${fmtR(e.rate)}원`:'';const t=[fx,e.memo].filter(Boolean).join(' · ');return t?`<span class="memo">${esc(t)}</span>`:''};
-function updConv(){const c=$('fCur').value,f=c!=='KRW';$('rateRow').hidden=!f;$('rateLbl').textContent=`환율: 1${CUR[c]}은 몇 원? (마지막에 쓴 환율이 자동으로 들어가요)`;const a=parseAmt($('fAmt').value),r=parseAmt($('fRate').value);
-  $('conv').textContent=f&&a&&r?'원화로 약 '+won(a*r):''}
-function fillRate(){const c=$('fCur').value;$('fRate').value=c!=='KRW'?(rates[c]||''):'';updConv()}
+/* 자동 환율: 앱을 열 때마다 새로 받아 옴 (인터넷이 없으면 마지막에 받은 환율 사용) */
+let autoRates=null;try{autoRates=JSON.parse(LS('hoebi.auto')||'null')}catch(e){}
+const rnd=x=>x>=100?Math.round(x*10)/10:x>=1?Math.round(x*100)/100:+x.toPrecision(4);
+const asofTxt=()=>autoRates?.asof?`${+autoRates.asof.slice(5,7)}/${+autoRates.asof.slice(8,10)}`:'';
+const RATE_SRC=[
+  ['https://open.er-api.com/v6/latest/KRW',j=>{if(j.result!=='success')throw 0;const d=new Date(j.time_last_update_unix*1000);return{asof:d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),inv:j.rates}}],
+  ['https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/krw.json',j=>{const r={};for(const k in j.krw)r[k.toUpperCase()]=j.krw[k];return{asof:j.date,inv:r}}],
+  ['https://latest.currency-api.pages.dev/v1/currencies/krw.json',j=>{const r={};for(const k in j.krw)r[k.toUpperCase()]=j.krw[k];return{asof:j.date,inv:r}}]];
+let rateBusy=false,rateAt=0;
+async function refreshRates(){if(rateBusy||navigator.onLine===false)return;rateBusy=true;
+  for(const [u,parse] of RATE_SRC){try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),8000);
+      const res=await fetch(u,{cache:'no-store',signal:ac.signal});clearTimeout(t);if(!res.ok)throw 0;
+      const {asof,inv}=parse(await res.json()),out={};
+      for(const c of Object.keys(CUR)){if(c!=='KRW'&&inv[c]>0)out[c]=rnd(1/inv[c])}
+      if(!out.USD)throw 0;
+      autoRates={asof:String(asof||today()).slice(0,10),got:new Date().toISOString(),rates:out};LS('hoebi.auto',JSON.stringify(autoRates));rateAt=Date.now();
+      if(!editId&&$('fCur').value!=='KRW')fillRate();else updConv();break}catch(e){}}
+  rateBusy=false;renderRateBox()}
+function renderRateBox(){const b=$('rateBox');if(!b)return;const r=autoRates?.rates;
+  b.innerHTML=r?`<b>오늘의 환율</b> <span>(${esc(asofTxt())} 기준${rateAt?'':' · 마지막으로 받은 값'})</span><br>`+['USD','THB','VND','PHP','JPY','CNY','EUR'].filter(c=>r[c]).map(c=>`1${CUR[c]} = ${fmtR(r[c])}원`).join(' · '):(navigator.onLine===false?'인터넷이 연결되면 환율을 받아 옵니다.':'환율을 받아 오는 중…')}
+function updConv(){const c=$('fCur').value,f=c!=='KRW';$('rateRow').hidden=!f;$('rateLbl').textContent=`환율: 1${CUR[c]}은 몇 원?`;const a=parseAmt($('fAmt').value),r=parseAmt($('fRate').value);
+  const ar=autoRates?.rates?.[c],isAuto=ar&&Math.abs(r-ar)<1e-9;
+  $('conv').textContent=f?[a&&r?'원화로 약 '+won(a*r):'',r?(isAuto?`${asofTxt()} 기준 자동 환율`:'직접 넣은 환율'):''].filter(Boolean).join(' · '):''}
+function fillRate(){const c=$('fCur').value;$('fRate').value=c!=='KRW'?(autoRates?.rates?.[c]||rates[c]||''):'';updConv()}
 $('fCur').addEventListener('change',()=>{if($('fCur').value==='KRW')$('fAmt').value=$('fAmt').value.split('.')[0];fillRate()});
 $('fRate').addEventListener('input',updConv);
 $('fAmt').addEventListener('input',e=>{let v=e.target.value.replace(/[^0-9.]/g,'');const k=v.indexOf('.');if(k>=0)v=v.slice(0,k+1)+v.slice(k+1).replace(/\./g,'').slice(0,2);if($('fCur').value==='KRW')v=v.split('.')[0];const [a,b]=v.split('.');e.target.value=(a?(+a).toLocaleString('ko-KR'):'')+(b!==undefined?'.'+b:'');updConv()});
@@ -400,7 +424,7 @@ function listClick(e){const ed=e.target.closest('li.edit');
     return}
   const li=e.target.closest('li[data-id]');if(li)startInline(li.dataset.id)}
 function listInput(e){const f=e.target.dataset&&e.target.dataset.f;if(!f||!draft)return;draft[f]=e.target.value;
-  if(f==='cur'&&e.type==='change'){draft.rate=draft.cur==='KRW'?'':String(rates[draft.cur]||'');e.target.blur();render()}}
+  if(f==='cur'&&e.type==='change'){draft.rate=draft.cur==='KRW'?'':String(autoRates?.rates?.[draft.cur]||rates[draft.cur]||'');e.target.blur();render()}}
 ['list','dList'].forEach(k=>{const el=$(k);el.addEventListener('click',listClick);el.addEventListener('input',listInput);el.addEventListener('change',listInput)});
 $('delEntry').onclick=()=>{if(!delArm){delArm=true;$('delEntry').textContent='한 번 더 누르면 삭제';return}
   dropEntry(editId);$('formMsg').textContent='삭제했어요.';resetForm();render()};
@@ -534,6 +558,9 @@ $('instBtn').onclick=async()=>{if(!instEvt)return;instEvt.prompt();const r=await
 $('instX').onclick=()=>{$('install').hidden=true;LS('hoebi.instX','1')};
 
 resetForm();setType('out');
+renderRateBox();refreshRates();
+window.addEventListener('online',refreshRates);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-rateAt>3600e3)refreshRates()});
 groups=[...store.groups];entries=[...store.entries];
 status('');render();
 window.addEventListener('load',()=>render());
