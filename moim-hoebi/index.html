@@ -167,7 +167,7 @@ h1{font-size:clamp(20px,3.6vw,28px)}
 #mainView{padding-top:10px!important}
 #formTitle{display:none}
 .rateBox{display:none;font-size:12.5px;color:var(--mute);line-height:1.6;text-align:right}.rateBox:empty{display:none!important}.rateBox b{color:var(--ink)}
-#rateRow:not([hidden])~.rateBox{display:block}
+#entryForm[data-fx] .rateBox{display:block}
 .install{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:10px;padding:10px 14px;border-radius:14px;background:light-dark(#e6f7ef,#0a2117);border:1px solid light-dark(#bfe8d6,#1d3328);font-size:14px}
 .install b{color:var(--greenInk)}
 .install .btn{min-height:38px;padding:6px 14px;font-size:14px;background:var(--green);border-color:var(--green);color:#fff}
@@ -252,7 +252,7 @@ h1{font-size:clamp(20px,3.6vw,28px)}
   </div>
 
   <div class="foot" style="margin-top:24px">
-    <span>내역을 누르면 그 자리에서 바로 고치거나 지울 수 있어요. <span style="opacity:.7">(앱 버전 12.11-4)</span></span>
+    <span>내역을 누르면 그 자리에서 바로 고치거나 지울 수 있어요. <span style="opacity:.7">(앱 버전 12.11-5)</span></span>
     <span><button class="link" id="addGroup2">모임 추가</button> · <button class="link danger" id="delGroup">이 모임 삭제</button></span>
   </div>
 </div>
@@ -345,7 +345,7 @@ function render(){
 }
 
 function setType(t){type=t;$('entryForm').dataset.t=t;$('tIn').classList.toggle('on',t==='in');$('tOut').classList.toggle('on',t==='out');$('nameLbl').textContent=t==='in'?'회원 이름':'지출 항목';$('fName').placeholder=t==='in'?'예: 김철수':'예: 식대, 그린피';render()}
-function resetForm(){editId=null;delArm=false;$('entryForm').reset();$('fDate').value=today();$('formTitle').textContent='내역 입력';$('cancelEdit').hidden=true;$('delEntry').hidden=true;$('delEntry').textContent='이 내역 삭제'}
+function resetForm(){editId=null;delArm=false;rateManual=false;$('entryForm').reset();$('fDate').value=today();$('formTitle').textContent='내역 입력';$('cancelEdit').hidden=true;$('delEntry').hidden=true;$('delEntry').textContent='이 내역 삭제'}
 $('tIn').onclick=()=>setType('in');$('tOut').onclick=()=>setType('out');
 const CUR={KRW:'₩',USD:'$',THB:'฿',VND:'₫',PHP:'₱',JPY:'¥',CNY:'元',EUR:'€'};
 const fmtF=n=>(+n||0).toLocaleString('ko-KR',{maximumFractionDigits:2});
@@ -381,9 +381,15 @@ function renderRateBox(){const r=autoRates?.rates;
   const b=$('rateBox');if(!b)return;
   b.innerHTML=rateBusy&&!r?'환율을 받아 오는 중…':(!rateBusy&&!rateAt&&rateErr)?`<span style="color:var(--pinkInk)">${r?`새 환율을 받지 못해 ${esc(asofTxt())} 환율을 쓰고 있어요`:'환율을 받지 못했어요'}(${esc(rateErr)}).</span> <button type="button" class="link" data-rr style="padding:0 0 0 4px;font-size:12.5px">다시 받기</button>`:''}
 document.addEventListener('click',e=>{if(e.target.closest('[data-rr]'))refreshRates()});
-function updConv(){const c=$('fCur').value,f=c!=='KRW';$('rateRow').hidden=!f;$('rateLbl').textContent=`환율: 1${CUR[c]}은 몇 원?`;const a=parseAmt($('fAmt').value),r=parseAmt($('fRate').value);
+let rateManual=false;
+function updConv(){const c=$('fCur').value,f=c!=='KRW';$('rateLbl').textContent=`환율: 1${CUR[c]}은 몇 원?`;const a=parseAmt($('fAmt').value),r=parseAmt($('fRate').value);
   const ar=autoRates?.rates?.[c],isAuto=ar&&Math.abs(r-ar)<1e-9;
-  $('conv').textContent=f?[a&&r?'원화로 약 '+won(a*r):'',r?(isAuto?`${asofTxt()} 기준 자동 환율`:'직접 넣은 환율'):''].filter(Boolean).join(' · '):''}
+  /* 자동 환율을 그대로 쓸 때는 환율 칸을 숨김 (통화 칸에 이미 표시됨) */
+  const showIn=f&&(rateManual||!ar||!isAuto);
+  $('rateRow').hidden=!showIn;
+  if(f)$('entryForm').dataset.fx='1';else delete $('entryForm').dataset.fx;
+  $('conv').innerHTML=f?[a&&r?'원화로 약 '+esc(won(a*r)):'',showIn?'':'<button type="button" class="link" id="rateEdit" style="padding:0;font-size:13px">환율 직접 고치기</button>'].filter(Boolean).join(' · '):''}
+$('conv').addEventListener('click',e=>{if(e.target.id==='rateEdit'){rateManual=true;updConv();$('fRate').focus();$('fRate').select()}});
 function fillRate(){const c=$('fCur').value;$('fRate').value=c!=='KRW'?(autoRates?.rates?.[c]||rates[c]||''):'';updConv()}
 $('fCur').addEventListener('change',()=>{if($('fCur').value==='KRW')$('fAmt').value=$('fAmt').value.split('.')[0];fillRate()});
 $('fRate').addEventListener('input',updConv);
