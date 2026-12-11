@@ -168,6 +168,10 @@ h1{font-size:clamp(20px,3.6vw,28px)}
 #formTitle{display:none}
 .rateBox{display:none;font-size:12.5px;color:var(--mute);line-height:1.6;text-align:right}.rateBox:empty{display:none!important}.rateBox b{color:var(--ink)}
 #entryForm[data-fx] .rateBox{display:block}
+.sub{font-size:16px;font-weight:700;margin:18px 0 10px}
+.tsec .kpis{margin-bottom:6px}
+.tsec[data-t=in] .kpi.main{background:light-dark(#e3f6ed,#0d3322)}.tsec[data-t=in] .kpi.main b{color:var(--greenInk)}
+.tsec[data-t=in] #secTitle{color:var(--greenInk)}.tsec[data-t=out] #secTitle{color:var(--pinkInk)}
 .install{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:10px;padding:10px 14px;border-radius:14px;background:light-dark(#e6f7ef,#0a2117);border:1px solid light-dark(#bfe8d6,#1d3328);font-size:14px}
 .install b{color:var(--greenInk)}
 .install .btn{min-height:38px;padding:6px 14px;font-size:14px;background:var(--green);border-color:var(--green);color:#fff}
@@ -241,18 +245,20 @@ h1{font-size:clamp(20px,3.6vw,28px)}
     </div>
   </div>
 
-  <div style="margin-top:28px">
-    <h2>회원별 입금 현황</h2>
-    <div class="members" id="members"></div>
-  </div>
-
-  <div style="margin-top:28px">
-    <h2>전체 내역 <span id="cnt" style="font-weight:400;color:var(--mute);font-size:15px"></span></h2>
+  <section class="tsec" id="tsec" style="margin-top:24px">
+    <h2 id="secTitle">입금 현황</h2>
+    <div class="kpis" id="secKpis"></div>
+    <h3 class="sub" id="breakTitle">회원별 입금</h3>
+    <div id="secBreak"></div>
+    <div class="row" style="justify-content:space-between;align-items:baseline;margin-top:24px">
+      <h3 class="sub" style="margin:0"><span id="listTitle">입금 내역</span> <span id="cnt" style="font-weight:400;color:var(--mute);font-size:14px"></span></h3>
+      <button type="button" class="link" id="listAll">입금·지출 모두 보기</button>
+    </div>
     <ul class="list" id="list"></ul>
-  </div>
+  </section>
 
   <div class="foot" style="margin-top:24px">
-    <span>내역을 누르면 그 자리에서 바로 고치거나 지울 수 있어요. <span style="opacity:.7">(앱 버전 12.11-5)</span></span>
+    <span>내역을 누르면 그 자리에서 바로 고치거나 지울 수 있어요. <span style="opacity:.7">(앱 버전 12.11-6)</span></span>
     <span><button class="link" id="addGroup2">모임 추가</button> · <button class="link danger" id="delGroup">이 모임 삭제</button></span>
   </div>
 </div>
@@ -291,7 +297,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const won=n=>(Math.round(n)||0).toLocaleString('ko-KR')+'원';
 const pad=n=>String(n).padStart(2,'0');
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
-let groups=[],entries=[],cur=null,type='out',editId=null,delArm=false,grpArm=false,view='main',vm=today().slice(0,7),selDay=today(),dfilter='out';
+let listAll=false,groups=[],entries=[],cur=null,type='out',editId=null,delArm=false,grpArm=false,view='main',vm=today().slice(0,7),selDay=today(),dfilter='out';
 const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
 cur=LS('hoebi.cur');
 
@@ -326,11 +332,21 @@ function render(){
   $('months').innerHTML=agg.map(a=>`<div class="mrow"><span>${+a.m.slice(5)}월</span><div class="mbars">
     <div style="display:flex;gap:8px;align-items:center"><div class="bar in" style="width:${a.i/mx*75}%"></div><span class="mval">${a.i?won(a.i):''}</span></div>
     <div style="display:flex;gap:8px;align-items:center"><div class="bar out" style="width:${a.o/mx*75}%"></div><span class="mval">${a.o?won(a.o):''}</span></div></div></div>`).join('');
-  const mem={};r.filter(e=>e.type==='in').forEach(e=>{(mem[e.name]??={n:0,s:0,last:''});mem[e.name].n++;mem[e.name].s+=e.amount;if(e.date>mem[e.name].last)mem[e.name].last=e.date});
-  const ml=Object.entries(mem).sort((a,b)=>b[1].s-a[1].s);
-  $('members').innerHTML=ml.length?ml.map(([n,v])=>`<div class="mem"><span>${esc(n)}</span><b>${won(v.s)}</b><span>${v.n}회 · 최근 ${esc(v.last.slice(5).replace('-','/'))}</span></div>`).join(''):'<p class="empty">아직 입금 내역이 없어요.</p>';
-  $('cnt').textContent=r.length?r.length+'건':'';
-  if(!holdList())$('list').innerHTML=r.length?r.map(e=>e.id===inl?edRow():`<li data-id="${esc(e.id)}"><span class="dt">${esc(e.date.slice(2).replaceAll('-','.'))}${e.at&&!isNaN(new Date(e.at))?'<br>'+hm(e.at):''}</span><span><span class="nm">${esc(e.name)}</span>${note(e)}</span><span class="money ${e.type}">${e.type==='in'?'+':'−'}${won(e.amount)}</span></li>`).join(''):'<li class="empty" style="cursor:default">첫 내역을 위에서 입력해 보세요.</li>';
+  /* 입금/지출 버튼에 따라 아래 현황이 바뀜 */
+  const isIn=type==='in',tr=r.filter(e=>e.type===type),tl=isIn?'입금':'지출';
+  $('tsec').dataset.t=type;$('secTitle').textContent=tl+' 현황';
+  const tSum=tr.reduce((a,e)=>a+e.amount,0),tMon=tr.filter(e=>e.date.startsWith(ym)).reduce((a,e)=>a+e.amount,0);
+  const grp={};tr.forEach(e=>{const x=grp[e.name]??={n:0,s:0,last:''};x.n++;x.s+=e.amount;if(e.date>x.last)x.last=e.date});
+  const gl=Object.entries(grp).sort((a,b)=>b[1].s-a[1].s);
+  const kp=[['main','총 '+tl,won(tSum)],['','이번 달 '+tl,won(tMon)],['',tl+' 건수',tr.length+'건'],isIn?['','입금한 회원',gl.length+'명']:['','가장 큰 항목',gl.length?gl[0][0]:'없음']];
+  $('secKpis').innerHTML=kp.map(([c,l,v])=>`<div class="kpi ${c}"><span>${l}</span><b>${esc(v)}</b></div>`).join('');
+  $('breakTitle').textContent=isIn?'회원별 입금':'항목별 지출';
+  if(isIn)$('secBreak').innerHTML=gl.length?'<div class="members">'+gl.map(([n,v])=>`<div class="mem"><span>${esc(n)}</span><b>${won(v.s)}</b><span>${v.n}회 · 최근 ${esc(v.last.slice(5).replace('-','/'))}</span></div>`).join('')+'</div>':'<p class="empty">아직 입금 내역이 없어요.</p>';
+  else{const gm=Math.max(1,...gl.map(x=>x[1].s));$('secBreak').innerHTML=gl.length?gl.slice(0,10).map(([n,v])=>`<div class="cat"><span>${esc(n)}</span><div><div class="t" style="width:${Math.max(2,v.s/gm*100)}%"></div></div><b>${won(v.s)}</b></div>`).join(''):'<p class="empty">아직 지출 내역이 없어요.</p>'}
+  const lr=listAll?r:tr;
+  $('listTitle').textContent=listAll?'전체 내역':tl+' 내역';$('listAll').textContent=listAll?tl+'만 보기':'입금·지출 모두 보기';
+  $('cnt').textContent=lr.length?lr.length+'건':'';
+  if(!holdList())$('list').innerHTML=lr.length?lr.map(e=>e.id===inl?edRow():`<li data-id="${esc(e.id)}"><span class="dt">${esc(e.date.slice(2).replaceAll('-','.'))}${e.at&&!isNaN(new Date(e.at))?'<br>'+hm(e.at):''}</span><span><span class="nm">${esc(e.name)}</span>${note(e)}</span><span class="money ${e.type}">${e.type==='in'?'+':'−'}${won(e.amount)}</span></li>`).join(''):`<li class="empty" style="cursor:default">${listAll?'첫 내역을 위에서 입력해 보세요.':'아직 '+tl+' 내역이 없어요.'}</li>`;
   const names=[...new Set(r.filter(e=>e.type===type).map(e=>e.name))];
   $('names').innerHTML=names.map(n=>`<option value="${esc(n)}">`).join('');
   const freq={};r.filter(e=>e.type===type).forEach(e=>{freq[e.name]=(freq[e.name]||0)+1});
@@ -346,6 +362,7 @@ function render(){
 
 function setType(t){type=t;$('entryForm').dataset.t=t;$('tIn').classList.toggle('on',t==='in');$('tOut').classList.toggle('on',t==='out');$('nameLbl').textContent=t==='in'?'회원 이름':'지출 항목';$('fName').placeholder=t==='in'?'예: 김철수':'예: 식대, 그린피';render()}
 function resetForm(){editId=null;delArm=false;rateManual=false;$('entryForm').reset();$('fDate').value=today();$('formTitle').textContent='내역 입력';$('cancelEdit').hidden=true;$('delEntry').hidden=true;$('delEntry').textContent='이 내역 삭제'}
+$('listAll').onclick=()=>{listAll=!listAll;render()};
 $('tIn').onclick=()=>setType('in');$('tOut').onclick=()=>setType('out');
 const CUR={KRW:'₩',USD:'$',THB:'฿',VND:'₫',PHP:'₱',JPY:'¥',CNY:'元',EUR:'€'};
 const fmtF=n=>(+n||0).toLocaleString('ko-KR',{maximumFractionDigits:2});
