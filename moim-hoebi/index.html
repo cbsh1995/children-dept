@@ -189,6 +189,7 @@ h1{font-size:clamp(20px,3.6vw,28px)}
   <div class="menuPanel" id="menuPanel" hidden>
     <div class="row"><button class="btn solid" id="xlsBtn" disabled>이 모임 엑셀</button><button class="btn" id="xlsAll" disabled>전체 모임 엑셀</button><button class="btn" id="shareBtn" disabled style="background:#fee500;color:#191919;border-color:#fee500">카톡 공유</button></div>
     <div class="row"><button class="btn" id="bakBtn">백업 파일 받기</button><button class="btn" id="resBtn">백업 불러오기</button><input type="file" id="resFile" accept=".json,application/json" hidden></div>
+    <div class="rateBox" id="rateBox2" style="display:block;font-size:13px"></div>
     <div class="grid">
       <div class="bal">
         <div class="lbl" id="balLbl">현재 잔액</div>
@@ -252,7 +253,7 @@ h1{font-size:clamp(20px,3.6vw,28px)}
   </div>
 
   <div class="foot" style="margin-top:24px">
-    <span>내역을 누르면 그 자리에서 바로 고치거나 지울 수 있어요.</span>
+    <span>내역을 누르면 그 자리에서 바로 고치거나 지울 수 있어요. <span style="opacity:.7">(앱 버전 12.11-3)</span></span>
     <span><button class="link" id="addGroup2">모임 추가</button> · <button class="link danger" id="delGroup">이 모임 삭제</button></span>
   </div>
 </div>
@@ -361,19 +362,26 @@ const asofTxt=()=>autoRates?.asof?`${+autoRates.asof.slice(5,7)}/${+autoRates.as
 const RATE_SRC=[
   ['https://open.er-api.com/v6/latest/KRW',j=>{if(j.result!=='success')throw 0;const d=new Date(j.time_last_update_unix*1000);return{asof:d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),inv:j.rates}}],
   ['https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/krw.json',j=>{const r={};for(const k in j.krw)r[k.toUpperCase()]=j.krw[k];return{asof:j.date,inv:r}}],
-  ['https://latest.currency-api.pages.dev/v1/currencies/krw.json',j=>{const r={};for(const k in j.krw)r[k.toUpperCase()]=j.krw[k];return{asof:j.date,inv:r}}]];
+  ['https://latest.currency-api.pages.dev/v1/currencies/krw.json',j=>{const r={};for(const k in j.krw)r[k.toUpperCase()]=j.krw[k];return{asof:j.date,inv:r}}],
+  ['https://api.frankfurter.app/latest?from=KRW',j=>({asof:j.date,inv:j.rates})]];
 let rateBusy=false,rateAt=0;
-async function refreshRates(){if(rateBusy||navigator.onLine===false)return;rateBusy=true;
+let rateErr='';
+async function refreshRates(){if(rateBusy)return;rateBusy=true;rateErr='';renderRateBox();
   for(const [u,parse] of RATE_SRC){try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),8000);
-      const res=await fetch(u,{cache:'no-store',signal:ac.signal});clearTimeout(t);if(!res.ok)throw 0;
+      const res=await fetch(u,{cache:'no-store',signal:ac.signal});clearTimeout(t);if(!res.ok)throw new Error('HTTP '+res.status);
       const {asof,inv}=parse(await res.json()),out={};
       for(const c of Object.keys(CUR)){if(c!=='KRW'&&inv[c]>0)out[c]=rnd(1/inv[c])}
-      if(!out.USD)throw 0;
-      autoRates={asof:String(asof||today()).slice(0,10),got:new Date().toISOString(),rates:out};LS('hoebi.auto',JSON.stringify(autoRates));rateAt=Date.now();
-      if(!editId&&$('fCur').value!=='KRW')fillRate();else updConv();break}catch(e){}}
+      if(!out.USD)throw new Error('값 없음');
+      autoRates={asof:String(asof||today()).slice(0,10),got:new Date().toISOString(),rates:out};LS('hoebi.auto',JSON.stringify(autoRates));rateAt=Date.now();rateErr='';
+      if(!editId&&$('fCur').value!=='KRW')fillRate();else updConv();break}catch(e){rateErr=(e&&e.name==='AbortError')?'응답이 늦어요':(e&&e.name==='TypeError')?'연결 실패':(e&&e.message)||'연결 실패'}}
   rateBusy=false;renderRateBox()}
-function renderRateBox(){const b=$('rateBox');if(!b)return;const r=autoRates?.rates;
-  b.innerHTML=r?`<b>오늘의 환율</b> <span>(${esc(asofTxt())} 기준${rateAt?'':' · 마지막으로 받은 값'})</span><br>`+['USD','THB','VND','PHP','JPY','CNY','EUR'].filter(c=>r[c]).map(c=>`1${CUR[c]} = ${fmtR(r[c])}원`).join(' · '):(navigator.onLine===false?'인터넷이 연결되면 환율을 받아 옵니다.':'환율을 받아 오는 중…')}
+function renderRateBox(){const r=autoRates?.rates;
+  const head=rateBusy?'환율을 받아 오는 중…':r?`<b>오늘의 환율</b> <span>(${esc(asofTxt())} 기준${rateAt?'':' · 마지막으로 받은 값'})</span>`:'<b>환율을 아직 받지 못했어요</b>';
+  const err=!rateBusy&&!rateAt&&rateErr?`<br><span style="color:var(--pinkInk)">새 환율을 받지 못했어요(${esc(rateErr)}). 인터넷 연결을 확인하고 다시 받아 보세요.</span>`:'';
+  const list=r?'<br>'+['USD','THB','VND','PHP','JPY','CNY','EUR'].filter(c=>r[c]).map(c=>`1${CUR[c]} = ${fmtR(r[c])}원`).join(' · '):'';
+  const html=head+list+err+` <button type="button" class="link" data-rr style="padding:0 0 0 4px;font-size:12.5px">${rateBusy?'':'환율 다시 받기'}</button>`;
+  ['rateBox','rateBox2'].forEach(id=>{const b=$(id);if(b)b.innerHTML=html})}
+document.addEventListener('click',e=>{if(e.target.closest('[data-rr]'))refreshRates()});
 function updConv(){const c=$('fCur').value,f=c!=='KRW';$('rateRow').hidden=!f;$('rateLbl').textContent=`환율: 1${CUR[c]}은 몇 원?`;const a=parseAmt($('fAmt').value),r=parseAmt($('fRate').value);
   const ar=autoRates?.rates?.[c],isAuto=ar&&Math.abs(r-ar)<1e-9;
   $('conv').textContent=f?[a&&r?'원화로 약 '+won(a*r):'',r?(isAuto?`${asofTxt()} 기준 자동 환율`:'직접 넣은 환율'):''].filter(Boolean).join(' · '):''}
