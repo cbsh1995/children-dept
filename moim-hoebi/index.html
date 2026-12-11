@@ -171,7 +171,7 @@ h1{font-size:clamp(20px,3.6vw,28px)}
 .sub{font-size:16px;font-weight:700;margin:18px 0 10px}
 .tsec .kpis{margin-bottom:6px}
 .tsec[data-t=in] .kpi.main{background:light-dark(#e3f6ed,#0d3322)}.tsec[data-t=in] .kpi.main b{color:var(--greenInk)}
-.tsec[data-t=in] #secTitle{color:var(--greenInk)}.tsec[data-t=out] #secTitle{color:var(--pinkInk)}
+.tsec[data-t=in] #listTitle{color:var(--greenInk)}.tsec[data-t=out] #listTitle{color:var(--pinkInk)}
 .install{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:10px;padding:10px 14px;border-radius:14px;background:light-dark(#e6f7ef,#0a2117);border:1px solid light-dark(#bfe8d6,#1d3328);font-size:14px}
 .install b{color:var(--greenInk)}
 .install .btn{min-height:38px;padding:6px 14px;font-size:14px;background:var(--green);border-color:var(--green);color:#fff}
@@ -246,11 +246,7 @@ h1{font-size:clamp(20px,3.6vw,28px)}
   </div>
 
   <section class="tsec" id="tsec" style="margin-top:24px">
-    <h2 id="secTitle">입금 현황</h2>
-    <div class="kpis" id="secKpis"></div>
-    <h3 class="sub" id="breakTitle">회원별 입금</h3>
-    <div id="secBreak"></div>
-    <div class="row" style="justify-content:space-between;align-items:baseline;margin-top:24px">
+    <div class="row" style="justify-content:space-between;align-items:baseline">
       <h3 class="sub" style="margin:0"><span id="listTitle">입금 내역</span> <span id="cnt" style="font-weight:400;color:var(--mute);font-size:14px"></span></h3>
       <button type="button" class="link" id="listAll">입금·지출 모두 보기</button>
     </div>
@@ -258,7 +254,7 @@ h1{font-size:clamp(20px,3.6vw,28px)}
   </section>
 
   <div class="foot" style="margin-top:24px">
-    <span>내역을 누르면 그 자리에서 바로 고치거나 지울 수 있어요. <span style="opacity:.7">(앱 버전 12.11-6)</span></span>
+    <span>내역을 누르면 그 자리에서 바로 고치거나 지울 수 있어요. <span style="opacity:.7">(앱 버전 12.11-7)</span></span>
     <span><button class="link" id="addGroup2">모임 추가</button> · <button class="link danger" id="delGroup">이 모임 삭제</button></span>
   </div>
 </div>
@@ -334,15 +330,7 @@ function render(){
     <div style="display:flex;gap:8px;align-items:center"><div class="bar out" style="width:${a.o/mx*75}%"></div><span class="mval">${a.o?won(a.o):''}</span></div></div></div>`).join('');
   /* 입금/지출 버튼에 따라 아래 현황이 바뀜 */
   const isIn=type==='in',tr=r.filter(e=>e.type===type),tl=isIn?'입금':'지출';
-  $('tsec').dataset.t=type;$('secTitle').textContent=tl+' 현황';
-  const tSum=tr.reduce((a,e)=>a+e.amount,0),tMon=tr.filter(e=>e.date.startsWith(ym)).reduce((a,e)=>a+e.amount,0);
-  const grp={};tr.forEach(e=>{const x=grp[e.name]??={n:0,s:0,last:''};x.n++;x.s+=e.amount;if(e.date>x.last)x.last=e.date});
-  const gl=Object.entries(grp).sort((a,b)=>b[1].s-a[1].s);
-  const kp=[['main','총 '+tl,won(tSum)],['','이번 달 '+tl,won(tMon)],['',tl+' 건수',tr.length+'건'],isIn?['','입금한 회원',gl.length+'명']:['','가장 큰 항목',gl.length?gl[0][0]:'없음']];
-  $('secKpis').innerHTML=kp.map(([c,l,v])=>`<div class="kpi ${c}"><span>${l}</span><b>${esc(v)}</b></div>`).join('');
-  $('breakTitle').textContent=isIn?'회원별 입금':'항목별 지출';
-  if(isIn)$('secBreak').innerHTML=gl.length?'<div class="members">'+gl.map(([n,v])=>`<div class="mem"><span>${esc(n)}</span><b>${won(v.s)}</b><span>${v.n}회 · 최근 ${esc(v.last.slice(5).replace('-','/'))}</span></div>`).join('')+'</div>':'<p class="empty">아직 입금 내역이 없어요.</p>';
-  else{const gm=Math.max(1,...gl.map(x=>x[1].s));$('secBreak').innerHTML=gl.length?gl.slice(0,10).map(([n,v])=>`<div class="cat"><span>${esc(n)}</span><div><div class="t" style="width:${Math.max(2,v.s/gm*100)}%"></div></div><b>${won(v.s)}</b></div>`).join(''):'<p class="empty">아직 지출 내역이 없어요.</p>'}
+  $('tsec').dataset.t=type;
   const lr=listAll?r:tr;
   $('listTitle').textContent=listAll?'전체 내역':tl+' 내역';$('listAll').textContent=listAll?tl+'만 보기':'입금·지출 모두 보기';
   $('cnt').textContent=lr.length?lr.length+'건':'';
