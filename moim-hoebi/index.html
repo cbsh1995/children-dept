@@ -172,8 +172,9 @@ h1{font-size:clamp(20px,3.6vw,28px)}
 .tsec .kpis{margin-bottom:6px}
 .tsec[data-t=in] .kpi.main{background:light-dark(#e3f6ed,#0d3322)}.tsec[data-t=in] .kpi.main b{color:var(--greenInk)}
 .tsec[data-t=in] #listTitle{color:var(--greenInk)}.tsec[data-t=out] #listTitle{color:var(--pinkInk)}
-.pseg{display:inline-grid;grid-template-columns:1fr 1fr;gap:3px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:3px;margin:8px 0 2px}
+.pseg{display:inline-grid;grid-template-columns:auto minmax(7.5em,auto) auto auto;gap:3px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:3px;margin:8px 0 2px}
 .pseg button{font:inherit;font-size:14px;font-weight:700;border:0;background:none;color:var(--mute);border-radius:9px;padding:6px 18px;min-height:36px;cursor:pointer}
+.pseg .arw{font-size:20px;padding:2px 12px;line-height:1}.pseg .arw:disabled{opacity:.3;cursor:default}
 .pseg button.on{background:var(--bg);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
 .install{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:10px;padding:10px 14px;border-radius:14px;background:light-dark(#e6f7ef,#0a2117);border:1px solid light-dark(#bfe8d6,#1d3328);font-size:14px}
 .install b{color:var(--greenInk)}
@@ -253,12 +254,12 @@ h1{font-size:clamp(20px,3.6vw,28px)}
       <h3 class="sub" style="margin:0"><span id="listTitle">입금 내역</span> <span id="cnt" style="font-weight:400;color:var(--mute);font-size:14px"></span></h3>
       <button type="button" class="link" id="listAll">입금·지출 모두 보기</button>
     </div>
-    <div class="pseg" id="pSeg"><button type="button" data-p="month" class="on">이번 달</button><button type="button" data-p="all">전체</button></div>
+    <div class="pseg" id="pSeg"><button type="button" data-p="prev" aria-label="이전 달" class="arw">‹</button><button type="button" data-p="month" class="on" id="pMon">이번 달</button><button type="button" data-p="next" aria-label="다음 달" class="arw">›</button><button type="button" data-p="all">전체</button></div>
     <ul class="list" id="list"></ul>
   </section>
 
   <div class="foot" style="margin-top:24px">
-    <span>내역을 누르면 그 자리에서 바로 고치거나 지울 수 있어요. <span style="opacity:.7">(앱 버전 12.11-8)</span></span>
+    <span>내역을 누르면 그 자리에서 바로 고치거나 지울 수 있어요. <span style="opacity:.7">(앱 버전 12.11-9)</span></span>
     <span><button class="link" id="addGroup2">모임 추가</button> · <button class="link danger" id="delGroup">이 모임 삭제</button></span>
   </div>
 </div>
@@ -297,7 +298,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const won=n=>(Math.round(n)||0).toLocaleString('ko-KR')+'원';
 const pad=n=>String(n).padStart(2,'0');
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
-let listPer='month',listAll=false,groups=[],entries=[],cur=null,type='out',editId=null,delArm=false,grpArm=false,view='main',vm=today().slice(0,7),selDay=today(),dfilter='out';
+let listPer='month',listMon=today().slice(0,7),listAll=false,groups=[],entries=[],cur=null,type='out',editId=null,delArm=false,grpArm=false,view='main',vm=today().slice(0,7),selDay=today(),dfilter='out';
 const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
 cur=LS('hoebi.cur');if(LS('hoebi.per')==='all')listPer='all';
 
@@ -335,11 +336,14 @@ function render(){
   /* 입금/지출 버튼에 따라 아래 현황이 바뀜 */
   const isIn=type==='in',tr=r.filter(e=>e.type===type),tl=isIn?'입금':'지출';
   $('tsec').dataset.t=type;
-  const lr=(listAll?r:tr).filter(e=>listPer==='all'||e.date.startsWith(ym));
-  [...$('pSeg').children].forEach(x=>x.classList.toggle('on',x.dataset.p===listPer));$('pSeg').children[0].textContent=(+ym.slice(5))+'월 (이번 달)';
+  const lr=(listAll?r:tr).filter(e=>listPer==='all'||e.date.startsWith(listMon));
+  [...$('pSeg').children].forEach(x=>x.classList.toggle('on',x.dataset.p===listPer));
+  const [ly,lm]=listMon.split('-').map(Number);
+  $('pMon').textContent=listMon===ym?lm+'월 (이번 달)':(ly!==+ym.slice(0,4)?ly+'년 ':'')+lm+'월';
+  $('pSeg').querySelector('[data-p=next]').disabled=listPer==='all'||listMon>=ym;$('pSeg').querySelector('[data-p=prev]').disabled=listPer==='all';
   $('listTitle').textContent=listAll?'전체 내역':tl+' 내역';$('listAll').textContent=listAll?tl+'만 보기':'입금·지출 모두 보기';
   $('cnt').textContent=lr.length?lr.length+'건 · '+(listAll?'입금 '+won(sumT(lr,'in'))+' · 지출 '+won(sumT(lr,'out')):'합계 '+won(lr.reduce((a,e)=>a+e.amount,0))):'';
-  if(!holdList())$('list').innerHTML=lr.length?lr.map(e=>e.id===inl?edRow():`<li data-id="${esc(e.id)}"><span class="dt">${esc(e.date.slice(2).replaceAll('-','.'))}${e.at&&!isNaN(new Date(e.at))?'<br>'+hm(e.at):''}</span><span><span class="nm">${esc(e.name)}</span>${note(e)}</span><span class="money ${e.type}">${e.type==='in'?'+':'−'}${won(e.amount)}</span></li>`).join(''):`<li class="empty" style="cursor:default">${listPer==='month'?'이번 달':'아직'} ${listAll?'':tl+' '}내역이 없어요.</li>`;
+  if(!holdList())$('list').innerHTML=lr.length?lr.map(e=>e.id===inl?edRow():`<li data-id="${esc(e.id)}"><span class="dt">${esc(e.date.slice(2).replaceAll('-','.'))}${e.at&&!isNaN(new Date(e.at))?'<br>'+hm(e.at):''}</span><span><span class="nm">${esc(e.name)}</span>${note(e)}</span><span class="money ${e.type}">${e.type==='in'?'+':'−'}${won(e.amount)}</span></li>`).join(''):`<li class="empty" style="cursor:default">${listPer==='month'?(listMon===today().slice(0,7)?'이번 달':(+listMon.slice(5))+'월'):'아직'} ${listAll?'':tl+' '}내역이 없어요.</li>`;
   const names=[...new Set(r.filter(e=>e.type===type).map(e=>e.name))];
   $('names').innerHTML=names.map(n=>`<option value="${esc(n)}">`).join('');
   const freq={};r.filter(e=>e.type===type).forEach(e=>{freq[e.name]=(freq[e.name]||0)+1});
@@ -355,7 +359,9 @@ function render(){
 
 function setType(t){type=t;$('entryForm').dataset.t=t;$('tIn').classList.toggle('on',t==='in');$('tOut').classList.toggle('on',t==='out');$('nameLbl').textContent=t==='in'?'회원 이름':'지출 항목';$('fName').placeholder=t==='in'?'예: 김철수':'예: 식대, 그린피';render()}
 function resetForm(){editId=null;delArm=false;rateManual=false;$('entryForm').reset();$('fDate').value=today();$('formTitle').textContent='내역 입력';$('cancelEdit').hidden=true;$('delEntry').hidden=true;$('delEntry').textContent='이 내역 삭제'}
-$('pSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;listPer=b.dataset.p;LS('hoebi.per',listPer);render()};
+$('pSeg').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const p=b.dataset.p;
+  if(p==='prev'||p==='next'){const [y,m]=listMon.split('-').map(Number),d=new Date(y,m-1+(p==='next'?1:-1),1);listMon=d.getFullYear()+'-'+pad(d.getMonth()+1);listPer='month'}
+  else listPer=p;LS('hoebi.per',listPer);render()};
 $('listAll').onclick=()=>{listAll=!listAll;render()};
 $('tIn').onclick=()=>setType('in');$('tOut').onclick=()=>setType('out');
 const CUR={KRW:'₩',USD:'$',THB:'฿',VND:'₫',PHP:'₱',JPY:'¥',CNY:'元',EUR:'€'};
