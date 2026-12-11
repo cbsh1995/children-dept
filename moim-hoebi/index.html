@@ -192,6 +192,12 @@ h1{font-size:clamp(20px,3.6vw,28px)}
 .mpGrid button:disabled{opacity:.3;cursor:default}
 .mpNote{font-size:12.5px;color:var(--mute);margin:10px 0 0}
 .prow{display:flex;align-items:center;gap:6px;flex-wrap:nowrap}.prow .pseg{grid-template-columns:auto minmax(5.2em,auto) auto auto}.prow .pseg button{padding:6px 12px}.prow .pseg .arw{padding:2px 9px}.prow .pseg{margin:8px 0 2px}
+.list li.dhd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;cursor:default;background:var(--panel);border-bottom:1px solid var(--line);padding:8px 10px;margin-top:10px;border-radius:10px 10px 0 0;font-size:14px}
+.list li.dhd:hover{background:var(--panel)}.list li.dhd span{color:var(--mute);font-size:13px}.list li.dhd .money{font-size:13px}
+.mtab{font-size:13.5px}.mtab th,.mtab td{padding:8px 5px;white-space:nowrap}.mtab th:first-child,.mtab td:first-child{padding-left:2px}
+#ykpis{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#ykpis .kpi{padding:10px 12px}#ykpis .kpi b{font-size:clamp(15px,4.2vw,24px)}
+.mtab tr[data-m]{cursor:pointer}.mtab tr[data-m]:hover{background:var(--panel)}.mtab tr.sel td{background:var(--pink)}.mtab tr.none td{color:var(--mute)}
+.ynav{display:flex;align-items:center;gap:6px}.ynav b{font-size:18px;font-weight:900;min-width:4.5em;text-align:center}.ynav .nav{width:38px;height:38px;font-size:18px}
 .shareMini{display:inline-flex;align-items:center;gap:4px;font:inherit;font-size:13px;font-weight:700;border:0;border-radius:99px;background:#fee500;color:#191919;padding:5px 11px 5px 9px;min-height:32px;cursor:pointer}
 .shareMini svg{width:15px;height:15px}
 .install{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:10px;padding:10px 14px;border-radius:14px;background:light-dark(#e6f7ef,#0a2117);border:1px solid light-dark(#bfe8d6,#1d3328);font-size:14px}
@@ -209,7 +215,7 @@ h1{font-size:clamp(20px,3.6vw,28px)}
     <button class="btn" id="menuBtn" aria-expanded="false">메뉴·현황 ▾</button>
   </div>
   <div class="chips" id="chips"></div>
-  <div class="tabs" id="tabs" hidden><button data-v="main" class="on">내역 입력</button><button data-v="daily">날짜별 현황</button></div>
+  <div class="tabs" id="tabs" hidden><button data-v="main" class="on">내역 입력</button><button data-v="daily">월별·날짜별 현황</button></div>
   <div class="install" id="install" hidden><span id="instTxt"><b>앱으로 설치</b>하면 아이콘을 눌러 바로 열 수 있어요.</span><span class="row" style="gap:6px"><button class="btn" id="instBtn">설치</button><button class="link" id="instX">닫기</button></span></div>
   <p class="msg" id="status">불러오는 중…</p>
   <div class="menuPanel" id="menuPanel" hidden>
@@ -283,12 +289,19 @@ h1{font-size:clamp(20px,3.6vw,28px)}
   </section>
 
   <div class="foot" style="margin-top:24px">
-    <span>내역을 누르면 그 자리에서 바로 고치거나 지울 수 있어요. <span style="opacity:.7">(앱 버전 12.11-14)</span></span>
+    <span>내역을 누르면 그 자리에서 바로 고치거나 지울 수 있어요. <span style="opacity:.7">(앱 버전 12.11-15)</span></span>
     <span><button class="link" id="addGroup2">모임 추가</button> · <button class="link danger" id="delGroup">이 모임 삭제</button></span>
   </div>
 </div>
 
 <div class="band" id="dailyView" hidden>
+  <section style="margin-bottom:32px">
+    <div class="dhead"><h2 style="margin:0;font-size:22px;font-weight:900">월별 현황</h2><div class="ynav"><button class="nav" id="yPrev" aria-label="이전 해">‹</button><b id="yLbl"></b><button class="nav" id="yNext" aria-label="다음 해">›</button></div></div>
+    <div class="kpis" id="ykpis"></div>
+    <div class="scroll"><table class="dtab mtab"><thead><tr><th>월</th><th>건수</th><th>입금</th><th>지출</th><th>차액</th></tr></thead><tbody id="mTab"></tbody></table></div>
+    <p class="foot" style="margin-top:8px">금액 단위: 원 · 내역이 있는 달만 보여요. 월을 누르면 아래 날짜별 현황이 그 달로 바뀌어요.</p>
+  </section>
+  <h2 id="dailyHead" style="font-size:22px;font-weight:900;margin:0 0 12px">날짜별 현황</h2>
   <div class="dhead">
     <div class="mnav"><button class="nav" id="mPrev" aria-label="이전 달">‹</button><b id="mLbl"></b><button class="nav" id="mNext" aria-label="다음 달">›</button></div>
     <div class="fseg" id="dFilt"><button type="button" data-f="out" class="on">지출만</button><button type="button" data-f="all">입금·지출</button></div>
@@ -368,7 +381,12 @@ function render(){
   $('pSeg').querySelector('[data-p=next]').disabled=listPer==='all'||listMon>=ym;$('pSeg').querySelector('[data-p=prev]').disabled=listPer==='all';
   $('listTitle').textContent=listAll?'전체 내역':tl+' 내역';$('listAll').textContent=listAll?tl+'만 보기':'입금·지출 모두 보기';
   $('cnt').textContent=lr.length?lr.length+'건 · '+(listAll?'입금 '+won(sumT(lr,'in'))+' · 지출 '+won(sumT(lr,'out')):'합계 '+won(lr.reduce((a,e)=>a+e.amount,0))):'';
-  if(!holdList())$('list').innerHTML=lr.length?lr.map(e=>e.id===inl?edRow():`<li data-id="${esc(e.id)}"><span class="dt">${esc(e.date.slice(2).replaceAll('-','.'))}${e.at&&!isNaN(new Date(e.at))?'<br>'+hm(e.at):''}</span><span><span class="nm">${esc(e.name)}</span>${note(e)}</span><span class="money ${e.type}">${e.type==='in'?'+':'−'}${won(e.amount)}</span></li>`).join(''):`<li class="empty" style="cursor:default">${listPer==='month'?(listMon===today().slice(0,7)?'이번 달':(+listMon.slice(5))+'월'):'아직'} ${listAll?'':tl+' '}내역이 없어요.</li>`;
+  if(!holdList()){let html='',prev='';
+    lr.forEach(e=>{if(e.date!==prev){prev=e.date;const ds=lr.filter(x=>x.date===e.date),dt=new Date(+e.date.slice(0,4),+e.date.slice(5,7)-1,+e.date.slice(8));
+        const tot=listAll?`<span class="money in">+${won(sumT(ds,'in'))}</span> · <span class="money out">−${won(sumT(ds,'out'))}</span>`:`<span class="money ${type}">${won(ds.reduce((a,x)=>a+x.amount,0))}</span>`;
+        html+=`<li class="dhd"><b>${listPer==='all'&&e.date.slice(0,4)!==today().slice(0,4)?String(dt.getFullYear()).slice(2)+'년 ':''}${dt.getMonth()+1}월 ${dt.getDate()}일 (${WD[dt.getDay()]})</b><span>${ds.length}건 · ${tot}</span></li>`}
+      html+=e.id===inl?edRow():`<li data-id="${esc(e.id)}"><span class="dt">${hm(e.at)}</span><span><span class="nm">${esc(e.name)}</span>${note(e)}</span><span class="money ${e.type}">${e.type==='in'?'+':'−'}${won(e.amount)}</span></li>`});
+    $('list').innerHTML=lr.length?html:`<li class="empty" style="cursor:default">${listPer==='month'?(listMon===today().slice(0,7)?'이번 달':(+listMon.slice(5))+'월'):'아직'} ${listAll?'':tl+' '}내역이 없어요.</li>`;}
   const names=[...new Set(r.filter(e=>e.type===type).map(e=>e.name))];
   $('names').innerHTML=names.map(n=>`<option value="${esc(n)}">`).join('');
   const freq={};r.filter(e=>e.type===type).forEach(e=>{freq[e.name]=(freq[e.name]||0)+1});
@@ -553,15 +571,31 @@ function setView(v){view=v;[...$('tabs').children].forEach(b=>b.classList.toggle
 const updMenu=()=>{const o=!$('menuPanel').hidden;$('menuBtn').textContent=o?'메뉴·현황 ▴':'메뉴·현황 ▾';$('menuBtn').setAttribute('aria-expanded',o)};
 $('menuBtn').onclick=()=>{$('menuPanel').hidden=!$('menuPanel').hidden;updMenu()};
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('menuPanel').hidden=true;updMenu();setView(b.dataset.v)};
-function shiftM(k){const [y,m]=vm.split('-').map(Number);const d=new Date(y,m-1+k,1);vm=d.getFullYear()+'-'+pad(d.getMonth()+1);selDay=vm===today().slice(0,7)?today():vm+'-01';render()}
+function shiftM(k){const [y,m]=vm.split('-').map(Number);const d=new Date(y,m-1+k,1);vm=d.getFullYear()+'-'+pad(d.getMonth()+1);yv=d.getFullYear();selDay=vm===today().slice(0,7)?today():vm+'-01';render()}
 $('mPrev').onclick=()=>shiftM(-1);$('mNext').onclick=()=>shiftM(1);
 $('dFilt').onclick=e=>{const b=e.target.closest('button');if(!b)return;dfilter=b.dataset.f;[...$('dFilt').children].forEach(x=>x.classList.toggle('on',x===b));render()};
 $('cal').onclick=e=>{const b=e.target.closest('.day[data-d]');if(b){selDay=b.dataset.d;render()}};
 $('dTab').onclick=e=>{const t=e.target.closest('tr[data-d]');if(t){selDay=t.dataset.d;render();$('dTitle').scrollIntoView({behavior:'smooth',block:'center'})}};
 
 const hm=at=>at&&!isNaN(new Date(at))?pad(new Date(at).getHours())+':'+pad(new Date(at).getMinutes()):'';
+let yv=+today().slice(0,4);
+function renderMonthly(r){
+  const ym=today().slice(0,7),cy=+ym.slice(0,4);$('yLbl').textContent=yv+'년';$('yNext').disabled=yv>=cy;
+  const yr=r.filter(e=>e.date.startsWith(yv+'-')),yi=sumT(yr,'in'),yo=sumT(yr,'out');
+  $('ykpis').innerHTML=[['',yv+'년 입금',won(yi)],['main',yv+'년 지출',won(yo)],['','차액',(yi-yo<0?'−':'+')+won(Math.abs(yi-yo))]].map(([c,l,v])=>`<div class="kpi ${c}"><span>${l}</span><b>${esc(v)}</b></div>`).join('');
+  const last=yv<cy?12:+ym.slice(5);let h='';
+  const n=v=>Math.round(v).toLocaleString('ko-KR');
+  for(let i=last;i>=1;i--){const m=yv+'-'+pad(i),es=yr.filter(e=>e.date.startsWith(m)),a=sumT(es,'in'),o=sumT(es,'out'),d=a-o;
+    if(!es.length&&m!==ym&&m!==vm)continue;
+    h+=`<tr data-m="${m}" class="${m===vm?'sel ':''}${es.length?'':'none'}"><td>${i}월${m===ym?'<span style="color:var(--mute);font-size:11px"> 이번달</span>':''}</td><td>${es.length||'-'}</td><td>${a?n(a):'-'}</td><td>${o?n(o):'-'}</td><td style="color:${d<0?'var(--pinkInk)':'var(--greenInk)'}">${es.length?(d<0?'−':'+')+n(Math.abs(d)):'-'}</td></tr>`}
+  if(!yr.length)h+=`<tr><td colspan="5" class="empty">${yv}년 내역이 없어요.</td></tr>`;
+  if(yr.length)h+=`<tr><td><b>합계</b></td><td><b>${yr.length}</b></td><td><b>${n(yi)}</b></td><td><b>${n(yo)}</b></td><td><b>${(yi-yo<0?'−':'+')+n(Math.abs(yi-yo))}</b></td></tr>`;
+  $('mTab').innerHTML=h}
+$('yPrev').onclick=()=>{yv--;render()};$('yNext').onclick=()=>{yv++;render()};
+$('mTab').onclick=e=>{const t=e.target.closest('tr[data-m]');if(!t)return;vm=t.dataset.m;selDay=vm===today().slice(0,7)?today():vm+'-01';render();$('dailyHead').scrollIntoView({behavior:'smooth',block:'start'})};
 function renderDaily(r){
   if(view!=='daily')return;
+  renderMonthly(r);
   const [y,m]=vm.split('-').map(Number);
   if(!selDay.startsWith(vm))selDay=vm+'-01';
   $('mLbl').textContent=y+'년 '+m+'월';
