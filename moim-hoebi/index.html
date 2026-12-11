@@ -191,6 +191,8 @@ h1{font-size:clamp(20px,3.6vw,28px)}
 .mpGrid button.sel::after{background:var(--bg)}
 .mpGrid button:disabled{opacity:.3;cursor:default}
 .mpNote{font-size:12.5px;color:var(--mute);margin:10px 0 0}
+.shareMini{display:inline-flex;align-items:center;gap:4px;font:inherit;font-size:13px;font-weight:700;border:0;border-radius:99px;background:#fee500;color:#191919;padding:5px 11px 5px 9px;min-height:32px;cursor:pointer}
+.shareMini svg{width:15px;height:15px}
 .install{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:10px;padding:10px 14px;border-radius:14px;background:light-dark(#e6f7ef,#0a2117);border:1px solid light-dark(#bfe8d6,#1d3328);font-size:14px}
 .install b{color:var(--greenInk)}
 .install .btn{min-height:38px;padding:6px 14px;font-size:14px;background:var(--green);border-color:var(--green);color:#fff}
@@ -267,7 +269,7 @@ h1{font-size:clamp(20px,3.6vw,28px)}
   <section class="tsec" id="tsec" style="margin-top:24px">
     <div class="row" style="justify-content:space-between;align-items:baseline">
       <h3 class="sub" style="margin:0"><span id="listTitle">입금 내역</span> <span id="cnt" style="font-weight:400;color:var(--mute);font-size:14px"></span></h3>
-      <button type="button" class="link" id="listAll">입금·지출 모두 보기</button>
+      <span class="row" style="gap:10px;align-items:center"><button type="button" class="link" id="listAll">입금·지출 모두 보기</button><button type="button" class="shareMini" id="listShare" aria-label="이 내역 카톡 공유"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5C6.8 3.5 2.6 6.8 2.6 10.9c0 2.6 1.7 4.9 4.3 6.2l-.9 3.4c-.1.3.3.6.6.4l4-2.7c.5.1.9.1 1.4.1 5.2 0 9.4-3.3 9.4-7.4S17.2 3.5 12 3.5z" fill="currentColor"/></svg>공유</button></span>
     </div>
 <div class="pwrap">
     <div class="pseg" id="pSeg"><button type="button" data-p="prev" aria-label="이전 달" class="arw">‹</button><button type="button" data-p="month" class="on" id="pMon" aria-haspopup="true">이번 달 ▾</button><button type="button" data-p="next" aria-label="다음 달" class="arw">›</button><button type="button" data-p="all">전체</button></div>
@@ -280,7 +282,7 @@ h1{font-size:clamp(20px,3.6vw,28px)}
   </section>
 
   <div class="foot" style="margin-top:24px">
-    <span>내역을 누르면 그 자리에서 바로 고치거나 지울 수 있어요. <span style="opacity:.7">(앱 버전 12.11-11)</span></span>
+    <span>내역을 누르면 그 자리에서 바로 고치거나 지울 수 있어요. <span style="opacity:.7">(앱 버전 12.11-12)</span></span>
     <span><button class="link" id="addGroup2">모임 추가</button> · <button class="link danger" id="delGroup">이 모임 삭제</button></span>
   </div>
 </div>
@@ -605,7 +607,17 @@ function shareText(k){const g=curGroup();if(!g)return'';const r=rows(),L=[];
     if(ml.length){L.push('■ 회원별 입금');ml.forEach(([n,v])=>L.push(`- ${n} ${won(v)}`));L.push('')}
     const rec=r.filter(e=>e.type==='out').slice(0,10);if(rec.length){L.push('■ 최근 지출');rec.forEach(e=>L.push(`- ${+e.date.slice(5,7)}/${+e.date.slice(8)} ${e.name} ${won(e.amount)}`));L.push('')}}
   L.push(`현재 잔액 ${won(sumT(r,'in')-sumT(r,'out'))}`);return L.join('\n')}
-function openShare(k){shK=k||shK;[...$('shKind').children].forEach(b=>b.classList.toggle('on',b.dataset.k===shK));$('shText').value=shareText(shK);$('shMsg').textContent='복사한 뒤 카톡 대화방에 붙여넣기 하시면 됩니다.';$('shareSheet').hidden=false}
+/* 지금 보고 있는 내역 그대로 공유 */
+function listShareText(){const g=curGroup();if(!g)return'';const ym=today().slice(0,7);
+  const all=rows().filter(e=>(listAll||e.type===type)&&(listPer==='all'||e.date.startsWith(listMon))).slice().reverse();
+  const [y,m]=listMon.split('-').map(Number),per=listPer==='all'?'전체':y+'년 '+m+'월',tl=listAll?'입출금':type==='in'?'입금(회비)':'지출';
+  const L=[`[${g.name}] ${per} ${tl} 내역`,''];
+  const line=e=>`- ${+e.date.slice(5,7)}/${+e.date.slice(8)} ${e.name} ${won(e.amount)}${fxs(e)}${e.memo?` (${e.memo})`:''}`;
+  const sec=(t,label)=>{const es=all.filter(e=>e.type===t);if(!es.length)return;if(listAll)L.push('■ '+label);es.forEach(e=>L.push(line(e)));L.push(`${label} 합계 ${won(sumT(es,t))} (${es.length}건)`,'')};
+  if(!all.length)L.push('내역이 없습니다.','');else if(listAll){sec('in','입금');sec('out','지출')}else sec(type,type==='in'?'입금':'지출');
+  const r=rows();L.push(`현재 잔액 ${won(sumT(r,'in')-sumT(r,'out'))}`);return L.join('\n')}
+$('listShare').onclick=()=>openShare('list');
+function openShare(k){shK=k||shK;$('shKind').hidden=shK==='list';[...$('shKind').children].forEach(b=>b.classList.toggle('on',b.dataset.k===shK));$('shText').value=shK==='list'?listShareText():shareText(shK);$('shMsg').textContent='복사한 뒤 카톡 대화방에 붙여넣기 하시면 됩니다.';$('shareSheet').hidden=false}
 $('shareBtn').onclick=()=>openShare(view==='daily'?'day':'all');
 $('dShare').onclick=()=>openShare('day');
 $('shKind').onclick=e=>{const b=e.target.closest('button');if(b)openShare(b.dataset.k)};
