@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>모임 회비 장부</title>
+<title>머니로그</title>
 <meta name="theme-color" content="#00a86b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="회비장부">
+<meta name="apple-mobile-web-app-title" content="머니로그">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -176,6 +176,8 @@ h1{font-size:clamp(20px,3.6vw,28px)}
 .pseg button{font:inherit;font-size:14px;font-weight:700;border:0;background:none;color:var(--mute);border-radius:9px;padding:6px 18px;min-height:36px;cursor:pointer}
 .pseg .arw{font-size:20px;padding:2px 12px;line-height:1}.pseg .arw:disabled{opacity:.3;cursor:default}
 .pseg button.on{background:var(--bg);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.brand{display:flex;align-items:center;gap:10px;letter-spacing:-.03em}
+.brand .logo{width:1.45em;height:1.45em;flex:none;border-radius:.36em;box-shadow:0 2px 6px rgba(0,120,80,.28)}
 .install{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:10px;padding:10px 14px;border-radius:14px;background:light-dark(#e6f7ef,#0a2117);border:1px solid light-dark(#bfe8d6,#1d3328);font-size:14px}
 .install b{color:var(--greenInk)}
 .install .btn{min-height:38px;padding:6px 14px;font-size:14px;background:var(--green);border-color:var(--green);color:#fff}
@@ -187,7 +189,7 @@ h1{font-size:clamp(20px,3.6vw,28px)}
 
 <div class="band" style="padding-bottom:0">
   <div class="top" style="align-items:center">
-    <h1>모임 회비 장부</h1>
+    <h1 class="brand"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14c784"/><stop offset="1" stop-color="#00895a"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#lg)"/><rect x="15" y="13" width="28" height="35" rx="4" fill="#007a4e" transform="translate(2 2)"/><rect x="15" y="13" width="28" height="35" rx="4" fill="#fff"/><rect x="15" y="13" width="5" height="35" rx="2" fill="#d9f3e8"/><rect x="23" y="20" width="15" height="3" rx="1.5" fill="#00a86b"/><rect x="23" y="26" width="12" height="3" rx="1.5" fill="#9fdcc3"/><rect x="23" y="32" width="14" height="3" rx="1.5" fill="#9fdcc3"/><circle cx="43" cy="44" r="11" fill="#b9821a"/><circle cx="42" cy="43" r="11" fill="#ffc93c"/><circle cx="42" cy="43" r="8.3" fill="none" stroke="#e6a817" stroke-width="1.2"/><path d="M37.2 38.5l2 9 2.8-7 2.8 7 2-9M36.2 42h11.6M36.6 44.6h10.8" fill="none" stroke="#7a5200" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>머니로그</span></h1>
     <button class="btn" id="menuBtn" aria-expanded="false">메뉴·현황 ▾</button>
   </div>
   <div class="chips" id="chips"></div>
@@ -259,7 +261,7 @@ h1{font-size:clamp(20px,3.6vw,28px)}
   </section>
 
   <div class="foot" style="margin-top:24px">
-    <span>내역을 누르면 그 자리에서 바로 고치거나 지울 수 있어요. <span style="opacity:.7">(앱 버전 12.11-9)</span></span>
+    <span>내역을 누르면 그 자리에서 바로 고치거나 지울 수 있어요. <span style="opacity:.7">(앱 버전 12.11-10)</span></span>
     <span><button class="link" id="addGroup2">모임 추가</button> · <button class="link danger" id="delGroup">이 모임 삭제</button></span>
   </div>
 </div>
@@ -498,7 +500,7 @@ $('xlsBtn').onclick=()=>{const g=curGroup();if(!g||!window.XLSX)return;
   saveXls(wb,(g.name.replace(/[^\p{L}\p{N} ._-]/gu,'')||'모임')+' 회비내역 '+today().replaceAll('-','')+'.xlsx')};
 
 /* 백업 / 불러오기 */
-$('bakBtn').onclick=()=>{saveBlob(new Blob([JSON.stringify({app:'hoebi',v:1,saved:new Date().toISOString(),...store},null,1)],{type:'application/json'}),'회비장부 백업 '+today().replaceAll('-','')+'.json');status('백업 파일을 내려받았어요. 다른 기기에서 [백업 불러오기]로 열 수 있어요.')};
+$('bakBtn').onclick=()=>{saveBlob(new Blob([JSON.stringify({app:'hoebi',v:1,saved:new Date().toISOString(),...store},null,1)],{type:'application/json'}),'머니로그 백업 '+today().replaceAll('-','')+'.json');status('백업 파일을 내려받았어요. 다른 기기에서 [백업 불러오기]로 열 수 있어요.')};
 $('resBtn').onclick=()=>$('resFile').click();
 $('resFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
   try{const s=JSON.parse(await f.text());if(!Array.isArray(s.groups)||!Array.isArray(s.entries))throw 0;

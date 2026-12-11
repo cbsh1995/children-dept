@@ -1,7 +1,7 @@
 {
-  "name": "모임 회비 장부",
-  "short_name": "회비장부",
-  "description": "모임별 회비 입금·지출을 기록하는 총무용 장부",
+  "name": "머니로그",
+  "short_name": "머니로그",
+  "description": "모임 회비 입금·지출을 기록하는 총무용 장부",
   "lang": "ko",
   "start_url": "./",
   "scope": "./",
