@@ -209,6 +209,14 @@ h1{font-size:clamp(20px,3.6vw,28px)}
 #ykpis{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#ykpis .kpi{padding:10px 12px}#ykpis .kpi b{font-size:clamp(15px,4.2vw,24px)}
 .mtab tr[data-m]{cursor:pointer}.mtab tr[data-m]:hover{background:var(--panel)}.mtab tr.sel td{background:var(--pink)}.mtab tr.none td{color:var(--mute)}
 .ynav{display:flex;align-items:center;gap:6px}.ynav b{font-size:18px;font-weight:900;min-width:4.5em;text-align:center}.ynav .nav{width:38px;height:38px;font-size:18px}
+.caret{display:inline-block;width:1em;color:var(--mute);font-size:11px}
+.mtab tr.mdet td{padding:0 0 10px;white-space:normal;background:none!important}
+.mdBox{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;text-align:left}
+.mdHead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}.mdHead b{font-size:14px}.mdHead span{color:var(--pinkInk);font-weight:700;font-size:13px;flex:1}
+.mdRow{display:grid;grid-template-columns:4.6em minmax(0,1fr) auto;gap:8px;align-items:baseline;padding:5px 0;font-size:13.5px}
+.mdRow.first{border-top:1px solid var(--line)}.mdRow:first-of-type{border-top:0}
+.mdD{color:var(--mute);font-size:12.5px;white-space:nowrap}.mdN small{display:block;color:var(--mute);font-size:12px;overflow-wrap:anywhere}
+.mdA{font-weight:700;color:var(--pinkInk);white-space:nowrap;font-variant-numeric:tabular-nums}
 .shareMini{display:inline-flex;align-items:center;gap:4px;font:inherit;font-size:13px;font-weight:700;border:0;border-radius:99px;background:#fee500;color:#191919;padding:5px 11px 5px 9px;min-height:32px;cursor:pointer}
 .shareMini svg{width:15px;height:15px}
 .install{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:10px;padding:10px 14px;border-radius:14px;background:light-dark(#e6f7ef,#0a2117);border:1px solid light-dark(#bfe8d6,#1d3328);font-size:14px}
@@ -302,7 +310,7 @@ h1{font-size:clamp(20px,3.6vw,28px)}
   </section>
 
   <div class="foot" style="margin-top:24px">
-    <span>내역을 누르면 그 자리에서 바로 고치거나 지울 수 있어요. <span style="opacity:.7">(앱 버전 12.11-18)</span></span>
+    <span>내역을 누르면 그 자리에서 바로 고치거나 지울 수 있어요. <span style="opacity:.7">(앱 버전 12.11-19)</span></span>
     <span><button class="link" id="addGroup2">모임 추가</button> · <button class="link danger" id="delGroup">이 모임 삭제</button></span>
   </div>
 </div>
@@ -312,7 +320,7 @@ h1{font-size:clamp(20px,3.6vw,28px)}
     <div class="dhead"><h2 style="margin:0;font-size:22px;font-weight:900">월별 현황</h2><div class="ynav"><button class="nav" id="yPrev" aria-label="이전 해">‹</button><b><button type="button" class="lblBtn" id="yLbl" aria-haspopup="true"></button></b><button class="nav" id="yNext" aria-label="다음 해">›</button><button type="button" class="shareMini" id="yShare" aria-label="월별 현황 카톡 공유" style="margin-left:4px"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5C6.8 3.5 2.6 6.8 2.6 10.9c0 2.6 1.7 4.9 4.3 6.2l-.9 3.4c-.1.3.3.6.6.4l4-2.7c.5.1.9.1 1.4.1 5.2 0 9.4-3.3 9.4-7.4S17.2 3.5 12 3.5z" fill="currentColor"/></svg>공유</button></div></div>
     <div class="kpis" id="ykpis"></div>
     <div class="scroll"><table class="dtab mtab"><thead><tr><th>월</th><th>건수</th><th>입금</th><th>지출</th><th>차액</th></tr></thead><tbody id="mTab"></tbody></table></div>
-    <p class="foot" style="margin-top:8px">금액 단위: 원 · 내역이 있는 달만 보여요. 월을 누르면 아래 날짜별 현황이 그 달로 바뀌어요.</p>
+    <p class="foot" style="margin-top:8px">금액 단위: 원 · 내역이 있는 달만 보여요. ▸ 표시된 달을 누르면 지출 세부내역이 펼쳐져요.</p>
   </section>
   <h2 id="dailyHead" style="font-size:22px;font-weight:900;margin:0 0 12px">날짜별 현황</h2>
   <div class="dhead">
@@ -620,7 +628,12 @@ function renderMonthly(r){
   const n=v=>Math.round(v).toLocaleString('ko-KR');
   for(let i=last;i>=1;i--){const m=yv+'-'+pad(i),es=yr.filter(e=>e.date.startsWith(m)),a=sumT(es,'in'),o=sumT(es,'out'),d=a-o;
     if(!es.length&&m!==ym&&m!==vm)continue;
-    h+=`<tr data-m="${m}" class="${m===vm?'sel ':''}${es.length?'':'none'}"><td>${i}월${m===ym?'<span style="color:var(--mute);font-size:11px"> 이번달</span>':''}</td><td>${es.length||'-'}</td><td>${a?n(a):'-'}</td><td>${o?n(o):'-'}</td><td style="color:${d<0?'var(--pinkInk)':'var(--greenInk)'}">${es.length?(d<0?'−':'+')+n(Math.abs(d)):'-'}</td></tr>`}
+    h+=`<tr data-m="${m}" class="${m===vm?'sel ':''}${es.length?'':'none'}"><td>${o?`<span class="caret">${openM.has(m)?'▾':'▸'}</span>`:''}${i}월${m===ym?'<span style="color:var(--mute);font-size:11px"> 이번달</span>':''}</td><td>${es.length||'-'}</td><td>${a?n(a):'-'}</td><td>${o?n(o):'-'}</td><td style="color:${d<0?'var(--pinkInk)':'var(--greenInk)'}">${es.length?(d<0?'−':'+')+n(Math.abs(d)):'-'}</td></tr>`;
+    if(openM.has(m)&&o){const os=es.filter(e=>e.type==='out').sort((x,z)=>(x.date+x.at).localeCompare(z.date+z.at));let pd='';
+      h+=`<tr class="mdet"><td colspan="5"><div class="mdBox"><div class="mdHead"><b>${i}월 지출 세부내역</b><span>${os.length}건 · ${won(o)}</span><button type="button" class="shareMini" data-ms="${m}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5C6.8 3.5 2.6 6.8 2.6 10.9c0 2.6 1.7 4.9 4.3 6.2l-.9 3.4c-.1.3.3.6.6.4l4-2.7c.5.1.9.1 1.4.1 5.2 0 9.4-3.3 9.4-7.4S17.2 3.5 12 3.5z" fill="currentColor"/></svg>공유</button></div>`+
+        os.map(e=>{const dt=new Date(+e.date.slice(0,4),+e.date.slice(5,7)-1,+e.date.slice(8)),first=e.date!==pd;pd=e.date;
+          return `<div class="mdRow${first?' first':''}"><span class="mdD">${first?`${dt.getMonth()+1}/${dt.getDate()} (${WD[dt.getDay()]})`:''}</span><span class="mdN">${esc(e.name)}${(e.memo||(e.cur&&e.cur!=='KRW'))?`<small>${esc([e.cur&&e.cur!=='KRW'?(CUR[e.cur]||e.cur)+fmtF(e.famt):'',e.memo].filter(Boolean).join(' · '))}</small>`:''}</span><span class="mdA">${n(e.amount)}</span></div>`}).join('')+
+        `<button type="button" class="link" data-mgo="${m}" style="font-size:13px;padding:6px 0 0">이 달 달력으로 보기 ↓</button></div></td></tr>`}}
   if(!yr.length)h+=`<tr><td colspan="5" class="empty">${yv}년 내역이 없어요.</td></tr>`;
   if(yr.length)h+=`<tr><td><b>합계</b></td><td><b>${yr.length}</b></td><td><b>${n(yi)}</b></td><td><b>${n(yo)}</b></td><td><b>${(yi-yo<0?'−':'+')+n(Math.abs(yi-yo))}</b></td></tr>`;
   $('mTab').innerHTML=h}
@@ -644,7 +657,13 @@ $('yLbl').onclick=e=>{e.stopPropagation();if(popEl){closePop();return}openPop(e.
 $('mLblY').onclick=e=>{e.stopPropagation();if(popEl){closePop();return}openPop(e.currentTarget,yearsHtml(+vm.slice(0,4)),v=>{const t=today().slice(0,7);let m=v+'-'+vm.slice(5);if(m>t)m=t;goVm(m)})};
 $('mLblM').onclick=e=>{e.stopPropagation();if(popEl){closePop();return}openPop(e.currentTarget,monthsHtml(+vm.slice(0,4),vm),v=>goVm(v))};
 $('yPrev').onclick=()=>{yv--;render()};$('yNext').onclick=()=>{yv++;render()};
-$('mTab').onclick=e=>{const t=e.target.closest('tr[data-m]');if(!t)return;vm=t.dataset.m;selDay=vm===today().slice(0,7)?today():vm+'-01';render();$('dailyHead').scrollIntoView({behavior:'smooth',block:'start'})};
+let openM=new Set();
+$('mTab').onclick=e=>{const sh=e.target.closest('[data-ms]');if(sh){openShare('month:'+sh.dataset.ms);return}
+  const go=e.target.closest('[data-mgo]');if(go){vm=go.dataset.mgo;selDay=vm===today().slice(0,7)?today():vm+'-01';render();$('dailyHead').scrollIntoView({behavior:'smooth',block:'start'});return}
+  const t=e.target.closest('tr[data-m]');if(!t)return;const m=t.dataset.m;
+  /* 지출이 있는 달을 누르면 세부내역이 펼쳐지고, 다시 누르면 접힘 */
+  if(openM.has(m))openM.delete(m);else openM.add(m);
+  vm=m;selDay=vm===today().slice(0,7)?today():vm+'-01';render()};
 function renderDaily(r){
   if(view!=='daily')return;
   renderMonthly(r);
@@ -711,7 +730,8 @@ function yearShareText(){const g=curGroup();if(!g)return'';const r=rows(),yr=r.f
   if(!yr.length){L.push(yv+'년 내역이 없습니다.','')}else{
     L.push('■ 월별 현황');
     for(let i=12;i>=1;i--){const m=yv+'-'+pad(i),es=yr.filter(e=>e.date.startsWith(m));if(!es.length)continue;const a=sumT(es,'in'),o=sumT(es,'out');
-      L.push(`${i}월  입금 ${won(a)} / 지출 ${won(o)} (${sg(a-o)})`)}
+      L.push(`${i}월  입금 ${won(a)} / 지출 ${won(o)} (${sg(a-o)})`);
+      es.filter(e=>e.type==='out').sort((x,z)=>(x.date+x.at).localeCompare(z.date+z.at)).forEach(e=>L.push(`   · ${+e.date.slice(5,7)}/${+e.date.slice(8)} ${e.name} ${won(e.amount)}${fxs(e)}${e.memo?` (${e.memo})`:''}`))}
     L.push('');
     const mem={};yr.filter(e=>e.type==='in').forEach(e=>{mem[e.name]=(mem[e.name]||0)+e.amount});const ml=Object.entries(mem).sort((a,b)=>b[1]-a[1]);
     if(ml.length){L.push('■ 회원별 입금');ml.forEach(([n,v])=>L.push(`- ${n} ${won(v)}`));L.push('')}
@@ -719,7 +739,13 @@ function yearShareText(){const g=curGroup();if(!g)return'';const r=rows(),yr=r.f
     if(cl.length){L.push('■ 항목별 지출');cl.slice(0,10).forEach(([n,v])=>L.push(`- ${n} ${won(v)}`));if(cl.length>10)L.push(`- 그 밖 ${cl.length-10}개 항목 ${won(cl.slice(10).reduce((a,x)=>a+x[1],0))}`);L.push('')}}
   L.push(`현재 잔액 ${won(sumT(r,'in')-sumT(r,'out'))}`);return L.join('\n')}
 $('yShare').onclick=()=>openShare('year');
-function openShare(k){shK=k||shK;$('shKind').hidden=shK==='list'||shK==='year';[...$('shKind').children].forEach(b=>b.classList.toggle('on',b.dataset.k===shK));$('shText').value=shK==='list'?listShareText():shK==='year'?yearShareText():shareText(shK);$('shMsg').textContent='복사한 뒤 카톡 대화방에 붙여넣기 하시면 됩니다.';$('shareSheet').hidden=false}
+function monthShareText(m){const g=curGroup();if(!g)return'';const r=rows(),[y,mm]=m.split('-').map(Number),os=r.filter(e=>e.type==='out'&&e.date.startsWith(m)).sort((x,z)=>(x.date+x.at).localeCompare(z.date+z.at));
+  const L=[`[${g.name}] ${y}년 ${mm}월 지출 세부내역`,''];let pd='';
+  os.forEach(e=>{if(e.date!==pd){pd=e.date;const dt=new Date(y,mm-1,+e.date.slice(8)),dsum=os.filter(x=>x.date===e.date);if(L.length>2)L.push('');L.push(`■ ${mm}/${dt.getDate()}(${WD[dt.getDay()]}) ${won(sumT(dsum,'out'))}`)}
+    L.push(`- ${e.name} ${won(e.amount)}${fxs(e)}${e.memo?` (${e.memo})`:''}`)});
+  if(!os.length)L.push('이 달 지출 내역이 없습니다.');
+  L.push('',`${mm}월 지출 합계 ${won(sumT(os,'out'))} (${os.length}건)`,`${mm}월 입금 합계 ${won(sumT(r.filter(e=>e.date.startsWith(m)),'in'))}`,`현재 잔액 ${won(sumT(r,'in')-sumT(r,'out'))}`);return L.join('\n')}
+function openShare(k){shK=k||shK;$('shKind').hidden=shK==='list'||shK==='year'||shK.startsWith('month:');[...$('shKind').children].forEach(b=>b.classList.toggle('on',b.dataset.k===shK));$('shText').value=shK==='list'?listShareText():shK==='year'?yearShareText():shK.startsWith('month:')?monthShareText(shK.slice(6)):shareText(shK);$('shMsg').textContent='복사한 뒤 카톡 대화방에 붙여넣기 하시면 됩니다.';$('shareSheet').hidden=false}
 $('shareBtn').onclick=()=>openShare(view==='daily'?'day':'all');
 $('dShare').onclick=()=>openShare('day');
 $('shKind').onclick=e=>{const b=e.target.closest('button');if(b)openShare(b.dataset.k)};
