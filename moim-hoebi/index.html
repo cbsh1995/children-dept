@@ -217,6 +217,10 @@ h1{font-size:clamp(20px,3.6vw,28px)}
 .mdRow.first{border-top:1px solid var(--line)}.mdRow:first-of-type{border-top:0}
 .mdD{color:var(--mute);font-size:12.5px;white-space:nowrap}.mdN small{display:block;color:var(--mute);font-size:12px;overflow-wrap:anywhere}
 .mdA{font-weight:700;color:var(--pinkInk);white-space:nowrap;font-variant-numeric:tabular-nums}
+.dmrow{align-items:center;justify-content:space-between;margin-bottom:12px}
+.drange{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px;margin-bottom:12px}
+.drange input[type=date]{display:block;min-width:0;width:100%;min-height:42px;font-size:15px;padding:6px 8px}
+.drange span{color:var(--mute);font-weight:700}
 .shareMini{display:inline-flex;align-items:center;gap:4px;font:inherit;font-size:13px;font-weight:700;border:0;border-radius:99px;background:#fee500;color:#191919;padding:5px 11px 5px 9px;min-height:32px;cursor:pointer}
 .shareMini svg{width:15px;height:15px}
 .install{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:10px;padding:10px 14px;border-radius:14px;background:light-dark(#e6f7ef,#0a2117);border:1px solid light-dark(#bfe8d6,#1d3328);font-size:14px}
@@ -310,7 +314,7 @@ h1{font-size:clamp(20px,3.6vw,28px)}
   </section>
 
   <div class="foot" style="margin-top:24px">
-    <span>내역을 누르면 그 자리에서 바로 고치거나 지울 수 있어요. <span style="opacity:.7">(앱 버전 12.11-19)</span></span>
+    <span>내역을 누르면 그 자리에서 바로 고치거나 지울 수 있어요. <span style="opacity:.7">(앱 버전 12.11-21)</span></span>
     <span><button class="link" id="addGroup2">모임 추가</button> · <button class="link danger" id="delGroup">이 모임 삭제</button></span>
   </div>
 </div>
@@ -323,13 +327,15 @@ h1{font-size:clamp(20px,3.6vw,28px)}
     <p class="foot" style="margin-top:8px">금액 단위: 원 · 내역이 있는 달만 보여요. ▸ 표시된 달을 누르면 지출 세부내역이 펼쳐져요.</p>
   </section>
   <h2 id="dailyHead" style="font-size:22px;font-weight:900;margin:0 0 12px">날짜별 현황</h2>
+  <div class="row dmrow"><div class="fseg dmode" id="dMode"><button type="button" data-k="month" class="on">월 단위</button><button type="button" data-k="range">기간 정하기</button></div><button type="button" class="shareMini" id="drShare" aria-label="이 기간 카톡 공유"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5C6.8 3.5 2.6 6.8 2.6 10.9c0 2.6 1.7 4.9 4.3 6.2l-.9 3.4c-.1.3.3.6.6.4l4-2.7c.5.1.9.1 1.4.1 5.2 0 9.4-3.3 9.4-7.4S17.2 3.5 12 3.5z" fill="currentColor"/></svg>공유</button></div>
+  <div class="drange" id="dRange" hidden><input type="date" id="dF" aria-label="시작 날짜"><span>~</span><input type="date" id="dT" aria-label="끝 날짜"></div>
   <div class="dhead">
-    <div class="mnav"><button class="nav" id="mPrev" aria-label="이전 달">‹</button><b><button type="button" class="lblBtn" id="mLblY" aria-haspopup="true"></button> <button type="button" class="lblBtn" id="mLblM" aria-haspopup="true"></button></b><button class="nav" id="mNext" aria-label="다음 달">›</button></div>
+    <div class="mnav" id="mNav"><button class="nav" id="mPrev" aria-label="이전 달">‹</button><b><button type="button" class="lblBtn" id="mLblY" aria-haspopup="true"></button> <button type="button" class="lblBtn" id="mLblM" aria-haspopup="true"></button></b><button class="nav" id="mNext" aria-label="다음 달">›</button></div>
     <div class="fseg" id="dFilt"><button type="button" data-f="out" class="on">지출만</button><button type="button" data-f="all">입금·지출</button></div>
   </div>
   <div class="kpis" id="kpis"></div>
   <div class="dgrid">
-    <div class="panel"><div class="cal" id="cal"></div></div>
+    <div class="panel" id="calPanel"><div class="cal" id="cal"></div></div>
     <div class="panel"><div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px"><h2 id="dTitle" style="margin:0"></h2><button class="btn" id="dShare" style="min-height:38px;padding:6px 12px">이 날 공유</button></div><div id="dTot" class="dtot"></div><ul class="list" id="dList"></ul></div>
   </div>
   <div class="dgrid" style="margin-top:28px">
@@ -652,50 +658,71 @@ function yearsHtml(sel){const cy=+today().slice(0,4),g=curGroup(),ys=g?entries.f
 function monthsHtml(y,sel){const ym=today().slice(0,7),g=curGroup(),has=new Set(g?entries.filter(e=>e.g===g.id).map(e=>e.date.slice(0,7)):[]);
   let h='';for(let i=1;i<=12;i++){const m=y+'-'+pad(i);h+=`<button type="button" data-v="${m}" class="${has.has(m)?'has ':''}${m===ym?'cur ':''}${m===sel?'sel':''}"${m>ym?' disabled':''}>${i}월</button>`}
   return `<div class="mpHead" style="justify-content:center"><b>${y}년 월 선택</b></div><div class="mpGrid">${h}</div><p class="mpNote">점이 있는 달에 내역이 있어요.</p>`}
-const goVm=m=>{vm=m;yv=+m.slice(0,4);selDay=vm===today().slice(0,7)?today():vm+'-01';render()};
+const goVm=m=>{dmode='month';vm=m;yv=+m.slice(0,4);selDay=vm===today().slice(0,7)?today():vm+'-01';render()};
 $('yLbl').onclick=e=>{e.stopPropagation();if(popEl){closePop();return}openPop(e.currentTarget,yearsHtml(yv),v=>{yv=+v;render()})};
 $('mLblY').onclick=e=>{e.stopPropagation();if(popEl){closePop();return}openPop(e.currentTarget,yearsHtml(+vm.slice(0,4)),v=>{const t=today().slice(0,7);let m=v+'-'+vm.slice(5);if(m>t)m=t;goVm(m)})};
 $('mLblM').onclick=e=>{e.stopPropagation();if(popEl){closePop();return}openPop(e.currentTarget,monthsHtml(+vm.slice(0,4),vm),v=>goVm(v))};
 $('yPrev').onclick=()=>{yv--;render()};$('yNext').onclick=()=>{yv++;render()};
 let openM=new Set();
 $('mTab').onclick=e=>{const sh=e.target.closest('[data-ms]');if(sh){openShare('month:'+sh.dataset.ms);return}
-  const go=e.target.closest('[data-mgo]');if(go){vm=go.dataset.mgo;selDay=vm===today().slice(0,7)?today():vm+'-01';render();$('dailyHead').scrollIntoView({behavior:'smooth',block:'start'});return}
+  const go=e.target.closest('[data-mgo]');if(go){dmode='month';vm=go.dataset.mgo;selDay=vm===today().slice(0,7)?today():vm+'-01';render();$('dailyHead').scrollIntoView({behavior:'smooth',block:'start'});return}
   const t=e.target.closest('tr[data-m]');if(!t)return;const m=t.dataset.m;
   /* 지출이 있는 달을 누르면 세부내역이 펼쳐지고, 다시 누르면 접힘 */
   if(openM.has(m))openM.delete(m);else openM.add(m);
   vm=m;selDay=vm===today().slice(0,7)?today():vm+'-01';render()};
+let dmode='month',dFrom='',dTo='';
+const pDate=s=>new Date(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8));
 function renderDaily(r){
   if(view!=='daily')return;
   renderMonthly(r);
+  const R=dmode==='range',t=today();
+  [...$('dMode').children].forEach(b=>b.classList.toggle('on',b.dataset.k===dmode));
+  $('dRange').hidden=$('drShare').hidden=!R;$('mNav').hidden=R;$('calPanel').hidden=R;
   const [y,m]=vm.split('-').map(Number);
-  if(!selDay.startsWith(vm))selDay=vm+'-01';
+  if(R){if(!dFrom){dFrom=vm+'-01';dTo=vm===t.slice(0,7)?t:vm+'-'+pad(new Date(y,m,0).getDate())}
+    if(dFrom>dTo)[dFrom,dTo]=[dTo,dFrom];$('dF').value=dFrom;$('dT').value=dTo;$('dF').max=$('dT').max=t}
+  else if(!selDay.startsWith(vm))selDay=vm+'-01';
   $('mLblY').textContent=y+'년';$('mLblM').textContent=m+'월 ▾';
-  const mr=r.filter(e=>e.date.startsWith(vm)),byDay={};
+  const inP=d=>R?d>=dFrom&&d<=dTo:d.startsWith(vm);
+  const mr=r.filter(e=>inP(e.date)),byDay={};
   mr.forEach(e=>{(byDay[e.date]??=[]).push(e)});
+  if(R&&!inP(selDay))selDay=Object.keys(byDay).sort().pop()||dTo;
   const outDays=Object.keys(byDay).filter(d=>sumT(byDay[d],'out')>0);
-  const mOut=sumT(mr,'out'),mIn=sumT(mr,'in');
+  const mOut=sumT(mr,'out'),mIn=sumT(mr,'in'),pl=R?'기간':'이달';
   let top=null;outDays.forEach(d=>{const v=sumT(byDay[d],'out');if(!top||v>top.v)top={d,v}});
-  const kp=[['main','이달 지출',won(mOut)],['','지출한 날',outDays.length+'일'],['','하루 평균',outDays.length?won(mOut/outDays.length):'0원'],['','가장 많이 쓴 날',top?(+top.d.slice(8))+'일 · '+short(top.v):'없음']];
-  if(dfilter==='all')kp.splice(1,0,['','이달 입금',won(mIn)]);
+  const topL=top?(R?(+top.d.slice(5,7))+'/'+(+top.d.slice(8)):(+top.d.slice(8))+'일')+' · '+short(top.v):'없음';
+  const kp=[['main',pl+' 지출',won(mOut)],['','지출한 날',outDays.length+'일'],['','하루 평균',outDays.length?won(mOut/outDays.length):'0원'],['','가장 많이 쓴 날',topL]];
+  if(dfilter==='all')kp.splice(1,0,['',pl+' 입금',won(mIn)]);
   $('kpis').innerHTML=kp.map(([c,l,v])=>`<div class="kpi ${c}"><span>${l}</span><b>${esc(v)}</b></div>`).join('');
-  const first=new Date(y,m-1,1).getDay(),dim=new Date(y,m,0).getDate();
-  const mx=Math.max(1,...outDays.map(d=>sumT(byDay[d],'out')));
-  let h=WD.map(w=>`<div class="wd">${w}</div>`).join('')+'<div class="day blank"></div>'.repeat(first);
-  for(let i=1;i<=dim;i++){const d=vm+'-'+pad(i),es=byDay[d]||[],o=sumT(es,'out'),inn=sumT(es,'in'),p=o?Math.round(6+o/mx*24):0;
-    h+=`<button class="day${d===today()?' today':''}${d===selDay?' sel':''}" data-d="${d}"${p?` style="background:color-mix(in srgb,var(--pinkInk) ${p}%,var(--bg))"`:''}><span class="n">${i}</span>${o?`<span class="o">${short(o)}</span>`:''}${dfilter==='all'&&inn?`<span class="i">+${short(inn)}</span>`:''}</button>`}
-  $('cal').innerHTML=h;
+  if(!R){const first=new Date(y,m-1,1).getDay(),dim=new Date(y,m,0).getDate();
+    const mx=Math.max(1,...outDays.map(d=>sumT(byDay[d],'out')));
+    let h=WD.map(w=>`<div class="wd">${w}</div>`).join('')+'<div class="day blank"></div>'.repeat(first);
+    for(let i=1;i<=dim;i++){const d=vm+'-'+pad(i),es=byDay[d]||[],o=sumT(es,'out'),inn=sumT(es,'in'),p=o?Math.round(6+o/mx*24):0;
+      h+=`<button class="day${d===t?' today':''}${d===selDay?' sel':''}" data-d="${d}"${p?` style="background:color-mix(in srgb,var(--pinkInk) ${p}%,var(--bg))"`:''}><span class="n">${i}</span>${o?`<span class="o">${short(o)}</span>`:''}${dfilter==='all'&&inn?`<span class="i">+${short(inn)}</span>`:''}</button>`}
+    $('cal').innerHTML=h}
   const all=byDay[selDay]||[],de=all.filter(e=>dfilter==='all'||e.type==='out').sort((a,b)=>a.at.localeCompare(b.at));
-  const dd=new Date(y,m-1,+selDay.slice(8));
-  $('dTitle').textContent=`${m}월 ${dd.getDate()}일 (${WD[dd.getDay()]})`;
+  const dd=pDate(selDay);
+  $('dTitle').textContent=`${dd.getMonth()+1}월 ${dd.getDate()}일 (${WD[dd.getDay()]})`;
   $('dTot').innerHTML=`<span>지출 <b style="color:var(--pinkInk)">${won(sumT(all,'out'))}</b></span>`+(dfilter==='all'?`<span>입금 <b style="color:var(--greenInk)">${won(sumT(all,'in'))}</b></span>`:'')+`<span style="color:var(--mute)">${de.length}건</span>`;
   if(!holdList())$('dList').innerHTML=de.length?de.map(e=>e.id===inl?edRow():`<li data-id="${esc(e.id)}"><span class="dt">${hm(e.at)}</span><span><span class="nm">${esc(e.name)}</span>${note(e)}</span><span class="money ${e.type}">${e.type==='in'?'+':'−'}${won(e.amount)}</span></li>`).join(''):`<li class="empty" style="cursor:default">이 날은 ${dfilter==='all'?'내역이':'지출이'} 없어요.</li>`;
   const days=Object.keys(byDay).filter(d=>dfilter==='all'||sumT(byDay[d],'out')>0).sort().reverse();
-  $('dTab').innerHTML=days.length?days.map(d=>{const es=byDay[d],dt=new Date(y,m-1,+d.slice(8)),ii=sumT(es,'in');return`<tr data-d="${d}"${d===selDay?' class="sel"':''}><td>${m}/${+d.slice(8)} (${WD[dt.getDay()]})</td><td>${es.filter(e=>dfilter==='all'||e.type==='out').length}</td><td>${won(sumT(es,'out'))}</td><td>${ii?won(ii):'-'}</td></tr>`}).join('')+`<tr><td><b>합계</b></td><td></td><td><b>${won(mOut)}</b></td><td><b>${won(mIn)}</b></td></tr>`:'<tr><td colspan="4" class="empty">이 달 내역이 없어요.</td></tr>';
+  $('dTab').innerHTML=days.length?days.map(d=>{const es=byDay[d],dt=pDate(d),ii=sumT(es,'in');return`<tr data-d="${d}"${d===selDay?' class="sel"':''}><td>${R&&d.slice(0,4)!==t.slice(0,4)?d.slice(2,4)+'년 ':''}${dt.getMonth()+1}/${dt.getDate()} (${WD[dt.getDay()]})</td><td>${es.filter(e=>dfilter==='all'||e.type==='out').length}</td><td>${won(sumT(es,'out'))}</td><td>${ii?won(ii):'-'}</td></tr>`}).join('')+`<tr><td><b>합계</b></td><td></td><td><b>${won(mOut)}</b></td><td><b>${won(mIn)}</b></td></tr>`:`<tr><td colspan="4" class="empty">${R?'이 기간':'이 달'} 내역이 없어요.</td></tr>`;
   const cat={};mr.filter(e=>e.type==='out').forEach(e=>{cat[e.name]=(cat[e.name]||0)+e.amount});
   const cl=Object.entries(cat).sort((a,b)=>b[1]-a[1]).slice(0,8),cm=Math.max(1,...cl.map(c=>c[1]));
-  $('cats').innerHTML=cl.length?cl.map(([n,v])=>`<div class="cat"><span>${esc(n)}</span><div><div class="t" style="width:${Math.max(2,v/cm*100)}%"></div></div><b>${won(v)}</b></div>`).join(''):'<p class="empty">이 달 지출이 없어요.</p>';
+  $('cats').innerHTML=cl.length?cl.map(([n,v])=>`<div class="cat"><span>${esc(n)}</span><div><div class="t" style="width:${Math.max(2,v/cm*100)}%"></div></div><b>${won(v)}</b></div>`).join(''):`<p class="empty">${R?'이 기간':'이 달'} 지출이 없어요.</p>`;
 }
-
+$('dMode').onclick=e=>{const b=e.target.closest('button');if(!b)return;dmode=b.dataset.k;render()};
+$('dF').addEventListener('change',e=>{if(e.target.value){dFrom=e.target.value;render()}});
+$('dT').addEventListener('change',e=>{if(e.target.value){dTo=e.target.value;render()}});
+function drangeShareText(){const g=curGroup();if(!g)return'';const r=rows(),es=r.filter(e=>e.date>=dFrom&&e.date<=dTo&&(dfilter==='all'||e.type==='out')).sort((a,b)=>(a.date+a.at).localeCompare(b.date+b.at));
+  const fd=s=>{const x=pDate(s);return `${x.getMonth()+1}/${x.getDate()}(${WD[x.getDay()]})`};
+  const L=[`[${g.name}] ${dFrom.slice(0,4)}년 ${fd(dFrom)} ~ ${fd(dTo)} ${dfilter==='all'?'입출금':'지출'} 내역`,''];let pd='';
+  es.forEach(e=>{if(e.date!==pd){pd=e.date;const ds=es.filter(x=>x.date===e.date);if(L.length>2)L.push('');L.push(`■ ${fd(e.date)} ${dfilter==='all'?'+'+won(sumT(ds,'in'))+' / −'+won(sumT(ds,'out')):won(sumT(ds,'out'))}`)}
+    L.push(`- ${e.name} ${e.type==='in'?'+':''}${won(e.amount)}${fxs(e)}${e.memo?` (${e.memo})`:''}`)});
+  if(!es.length)L.push('이 기간 내역이 없습니다.');
+  L.push('',`지출 합계 ${won(sumT(es,'out'))}`);if(dfilter==='all')L.push(`입금 합계 ${won(sumT(es,'in'))}`);
+  L.push(`현재 잔액 ${won(sumT(r,'in')-sumT(r,'out'))}`);return L.join('\n')}
+$('drShare').onclick=()=>openShare('drange');
 let shK='day';
 function shareText(k){const g=curGroup();if(!g)return'';const r=rows(),L=[];
   if(k==='day'){const d=selDay,es=r.filter(e=>e.date===d).sort((a,b)=>a.at.localeCompare(b.at)),dt=new Date(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8)),os=es.filter(e=>e.type==='out'),is=es.filter(e=>e.type==='in');
@@ -745,7 +772,7 @@ function monthShareText(m){const g=curGroup();if(!g)return'';const r=rows(),[y,m
     L.push(`- ${e.name} ${won(e.amount)}${fxs(e)}${e.memo?` (${e.memo})`:''}`)});
   if(!os.length)L.push('이 달 지출 내역이 없습니다.');
   L.push('',`${mm}월 지출 합계 ${won(sumT(os,'out'))} (${os.length}건)`,`${mm}월 입금 합계 ${won(sumT(r.filter(e=>e.date.startsWith(m)),'in'))}`,`현재 잔액 ${won(sumT(r,'in')-sumT(r,'out'))}`);return L.join('\n')}
-function openShare(k){shK=k||shK;$('shKind').hidden=shK==='list'||shK==='year'||shK.startsWith('month:');[...$('shKind').children].forEach(b=>b.classList.toggle('on',b.dataset.k===shK));$('shText').value=shK==='list'?listShareText():shK==='year'?yearShareText():shK.startsWith('month:')?monthShareText(shK.slice(6)):shareText(shK);$('shMsg').textContent='복사한 뒤 카톡 대화방에 붙여넣기 하시면 됩니다.';$('shareSheet').hidden=false}
+function openShare(k){shK=k||shK;$('shKind').hidden=shK==='list'||shK==='year'||shK==='drange'||shK.startsWith('month:');[...$('shKind').children].forEach(b=>b.classList.toggle('on',b.dataset.k===shK));$('shText').value=shK==='list'?listShareText():shK==='year'?yearShareText():shK.startsWith('month:')?monthShareText(shK.slice(6)):shK==='drange'?drangeShareText():shareText(shK);$('shMsg').textContent='복사한 뒤 카톡 대화방에 붙여넣기 하시면 됩니다.';$('shareSheet').hidden=false}
 $('shareBtn').onclick=()=>openShare(view==='daily'?'day':'all');
 $('dShare').onclick=()=>openShare('day');
 $('shKind').onclick=e=>{const b=e.target.closest('button');if(b)openShare(b.dataset.k)};
