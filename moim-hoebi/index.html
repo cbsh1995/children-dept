@@ -202,7 +202,8 @@ h1{font-size:clamp(20px,3.6vw,28px)}
 .lblBtn{font:inherit;font-size:inherit;font-weight:inherit;letter-spacing:inherit;color:inherit;background:none;border:0;border-bottom:2px dashed var(--line);border-radius:0;padding:0 2px;cursor:pointer;white-space:nowrap}
 .lblBtn:hover{border-bottom-color:var(--ink)}
 .mpNote{font-size:12.5px;color:var(--mute);margin:10px 0 0}
-.prow{display:flex;align-items:center;gap:6px;flex-wrap:nowrap}.prow .pseg{grid-template-columns:auto minmax(5.2em,auto) auto auto}.prow .pseg button{padding:6px 12px}.prow .pseg .arw{padding:2px 9px}.prow .pseg{margin:8px 0 2px}
+.prow{display:flex;align-items:center;gap:6px;flex-wrap:nowrap}.prow .pseg{grid-template-columns:auto minmax(4.6em,auto) auto auto auto}.prow .pseg button{padding:6px 10px}
+@media(max-width:380px){.prow .pseg button{padding:6px 7px;font-size:13.5px}.prow .pseg .arw{padding:2px 6px}.prow .shareMini{padding:5px 8px}}.prow .pseg .arw{padding:2px 9px}.prow .pseg{margin:8px 0 2px}
 .list li.dhd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;cursor:default;background:var(--panel);border-bottom:1px solid var(--line);padding:8px 10px;margin-top:10px;border-radius:10px 10px 0 0;font-size:14px}
 .list li.dhd:hover{background:var(--panel)}.list li.dhd span{color:var(--mute);font-size:13px}.list li.dhd .money{font-size:13px}
 .mtab{font-size:13.5px}.mtab th,.mtab td{padding:8px 5px;white-space:nowrap}.mtab th:first-child,.mtab td:first-child{padding-left:2px}
@@ -302,7 +303,7 @@ h1{font-size:clamp(20px,3.6vw,28px)}
       <button type="button" class="link" id="listAll">입금·지출 모두 보기</button>
     </div>
 <div class="prow"><div class="pwrap">
-    <div class="pseg" id="pSeg"><button type="button" data-p="prev" aria-label="내역 있는 이전 날" class="arw">‹</button><button type="button" data-p="month" class="on" id="pMon" aria-haspopup="true">이번 달 ▾</button><button type="button" data-p="next" aria-label="내역 있는 다음 날" class="arw">›</button><button type="button" data-p="all">전체</button></div>
+    <div class="pseg" id="pSeg"><button type="button" data-p="prev" aria-label="내역 있는 이전 날" class="arw">‹</button><button type="button" data-p="month" class="on" id="pMon" aria-haspopup="true">이번 달 ▾</button><button type="button" data-p="next" aria-label="내역 있는 다음 날" class="arw">›</button><button type="button" data-p="today">오늘</button><button type="button" data-p="all">전체</button></div>
     <div class="mpick" id="mPick" hidden>
       <div class="pmode" id="pMode"><button type="button" data-k="day" class="on">하루</button><button type="button" data-k="range">기간 (며칠 묶기)</button></div>
       <p class="mpHint" id="mpHint" hidden></p>
@@ -314,7 +315,7 @@ h1{font-size:clamp(20px,3.6vw,28px)}
   </section>
 
   <div class="foot" style="margin-top:24px">
-    <span>내역을 누르면 그 자리에서 바로 고치거나 지울 수 있어요. <span style="opacity:.7">(앱 버전 12.11-21)</span></span>
+    <span>내역을 누르면 그 자리에서 바로 고치거나 지울 수 있어요. <span style="opacity:.7">(앱 버전 12.11-22)</span></span>
     <span><button class="link" id="addGroup2">모임 추가</button> · <button class="link danger" id="delGroup">이 모임 삭제</button></span>
   </div>
 </div>
@@ -402,7 +403,7 @@ function render(){
   $('tsec').dataset.t=type;
   const inPer=e=>listPer==='all'||(listPer==='range'?e.date>=rFrom&&e.date<=rTo:e.date===listDay);
   const lbase=listAll?r:tr,lr=lbase.filter(inPer);
-  [...$('pSeg').children].forEach(x=>x.classList.toggle('on',x.dataset.p===(listPer==='range'?'month':listPer)));
+  [...$('pSeg').children].forEach(x=>x.classList.toggle('on',x.dataset.p==='today'?(listPer==='month'&&listDay===today()):x.dataset.p===(listPer==='range'?'month':listPer)));
   $('pMon').textContent=(listPer==='range'?rangeLbl():dayLbl(listDay))+' ▾';
   if(!$('mPick').hidden)drawPick();
   $('pSeg').querySelector('[data-p=next]').disabled=listPer!=='month'||!stepDay(1,lbase);$('pSeg').querySelector('[data-p=prev]').disabled=listPer!=='month'||!stepDay(-1,lbase);
@@ -466,6 +467,7 @@ $('pSeg').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)retur
   if(p==='month'){if($('mPick').hidden)openPick();else closePick();return}
   closePick();
   if(p==='prev'||p==='next'){const g=curGroup(),base=g?entries.filter(e=>e.g===g.id&&(listAll||e.type===type)):[],d=stepDay(p==='next'?1:-1,base);if(d)listDay=d;listPer='month'}
+  else if(p==='today'){listPer='month';listDay=today()}
   else listPer=p;LS('hoebi.per',listPer);render()};
 $('listAll').onclick=()=>{listAll=!listAll;render()};
 $('tIn').onclick=()=>setType('in');$('tOut').onclick=()=>setType('out');
