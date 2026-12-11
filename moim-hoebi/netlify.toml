@@ -1,0 +1,6 @@
+# 머니로그 Netlify 설정
+# 평소 GitHub 저장은 사이트에 올리지 않고(크레딧 절약),
+# 커밋 메시지에 [deploy] 가 들어간 저장만 사이트에 올립니다.
+# (Netlify 규칙: 이 명령이 0으로 끝나면 건너뜀, 1로 끝나면 배포)
+[build]
+  ignore = "git log -1 --pretty=%B | grep -qF '[deploy]' && exit 1 || exit 0"
