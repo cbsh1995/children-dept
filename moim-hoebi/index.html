@@ -227,7 +227,6 @@ h1{font-size:clamp(20px,3.6vw,28px)}
 .list li.dhd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;cursor:default;background:var(--panel);border-bottom:1px solid var(--line);padding:8px 10px;margin-top:10px;border-radius:10px 10px 0 0;font-size:14px}
 .list li.dhd:hover{background:var(--panel)}.list li.dhd span{color:var(--mute);font-size:13px}.list li.dhd .money{font-size:13px}
 .mtab{font-size:13.5px}.mtab th,.mtab td{padding:8px 5px;white-space:nowrap}.mtab th:first-child,.mtab td:first-child{padding-left:2px}
-#ykpis{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#ykpis .kpi{padding:10px 12px}#ykpis .kpi b{font-size:clamp(15px,4.2vw,24px)}
 .mtab tr[data-m]{cursor:pointer}.mtab tr[data-m]:hover{background:var(--panel)}.mtab tr.sel td{background:var(--pink)}.mtab tr.none td{color:var(--mute)}
 .ynav{display:flex;align-items:center;gap:6px}.ynav b{font-size:18px;font-weight:900;min-width:4.5em;text-align:center}.ynav .nav{width:38px;height:38px;font-size:18px}
 .caret{display:inline-block;width:1em;color:var(--mute);font-size:11px}
@@ -335,7 +334,7 @@ h1{font-size:clamp(20px,3.6vw,28px)}
   </section>
 
   <div class="foot" style="margin-top:24px">
-    <span>내역을 누르면 바로 고치거나 지울 수 있고, 길게 누르면 끌어서 다른 시간·날짜로 옮길 수 있어요. <span style="opacity:.7">(앱 버전 12.11-26)</span></span>
+    <span>내역을 누르면 바로 고치거나 지울 수 있고, 길게 누르면 끌어서 다른 시간·날짜로 옮길 수 있어요. <span style="opacity:.7">(앱 버전 12.11-27)</span></span>
     <span><button class="link" id="addGroup2">모임 추가</button> · <button class="link danger" id="delGroup">이 모임 삭제</button></span>
   </div>
 </div>
@@ -343,7 +342,6 @@ h1{font-size:clamp(20px,3.6vw,28px)}
 <div class="band" id="dailyView" hidden>
   <section style="margin-bottom:32px">
     <div class="dhead"><h2 style="margin:0;font-size:22px;font-weight:900">월별 현황</h2><div class="ynav"><button class="nav" id="yPrev" aria-label="이전 해">‹</button><b><button type="button" class="lblBtn" id="yLbl" aria-haspopup="true"></button></b><button class="nav" id="yNext" aria-label="다음 해">›</button><button type="button" class="shareMini" id="yShare" aria-label="월별 현황 카톡 공유" style="margin-left:4px"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5C6.8 3.5 2.6 6.8 2.6 10.9c0 2.6 1.7 4.9 4.3 6.2l-.9 3.4c-.1.3.3.6.6.4l4-2.7c.5.1.9.1 1.4.1 5.2 0 9.4-3.3 9.4-7.4S17.2 3.5 12 3.5z" fill="currentColor"/></svg>공유</button></div></div>
-    <div class="kpis" id="ykpis"></div>
     <div class="scroll"><table class="dtab mtab"><thead><tr><th>월</th><th>건수</th><th>입금</th><th>지출</th><th>차액</th></tr></thead><tbody id="mTab"></tbody></table></div>
     <p class="foot" style="margin-top:8px">금액 단위: 원 · 내역이 있는 달만 보여요. ▸ 표시된 달을 누르면 지출 세부내역이 펼쳐져요.</p>
   </section>
@@ -652,7 +650,6 @@ let yv=+today().slice(0,4);
 function renderMonthly(r){
   const ym=today().slice(0,7),cy=+ym.slice(0,4);$('yLbl').textContent=yv+'년 ▾';$('yNext').disabled=yv>=cy;
   const yr=r.filter(e=>e.date.startsWith(yv+'-')),yi=sumT(yr,'in'),yo=sumT(yr,'out');
-  $('ykpis').innerHTML=[['',yv+'년 입금',won(yi)],['main',yv+'년 지출',won(yo)],['','차액',(yi-yo<0?'−':'+')+won(Math.abs(yi-yo))]].map(([c,l,v])=>`<div class="kpi ${c}"><span>${l}</span><b>${esc(v)}</b></div>`).join('');
   const last=yv<cy?12:+ym.slice(5);let h='';
   const n=v=>Math.round(v).toLocaleString('ko-KR');
   for(let i=last;i>=1;i--){const m=yv+'-'+pad(i),es=yr.filter(e=>e.date.startsWith(m)),a=sumT(es,'in'),o=sumT(es,'out'),d=a-o;
