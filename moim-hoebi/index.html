@@ -352,7 +352,7 @@ h1{font-size:clamp(20px,3.6vw,28px)}
   </section>
 
   <div class="foot" style="margin-top:24px">
-    <span>내역을 누르면 바로 고치거나 지울 수 있고, 길게 누르면 끌어서 다른 시간·날짜로 옮길 수 있어요. 위쪽 모임 이름을 길게 누르면 이름·색을 바꾸고, 길게 누른 채 옆으로 끌면 순서를 바꿀 수 있어요. <span style="opacity:.7">(앱 버전 12.11-33)</span></span>
+    <span>내역을 누르면 바로 고치거나 지울 수 있고, 길게 누르면 끌어서 다른 시간·날짜로 옮길 수 있어요. 위쪽 모임 이름을 길게 누르면 이름·색을 바꾸고, 길게 누른 채 옆으로 끌면 순서를 바꿀 수 있어요. <span style="opacity:.7">(앱 버전 12.11-34)</span></span>
   </div>
 </div>
 
@@ -562,7 +562,7 @@ function putEntry(data,id){if(id){const i=store.entries.findIndex(x=>x.id===id);
 let undoT=null;
 function dropEntry(id){const i=store.entries.findIndex(x=>x.id===id);if(i<0)return;const x=store.entries[i];store.entries.splice(i,1);sync();
   document.querySelector('.undoBar')?.remove();clearTimeout(undoT);const bar=document.createElement('div');bar.className='undoBar';bar.innerHTML=`<span>'${esc(x.name)}' 지웠어요</span><button type="button">되돌리기</button>`;document.body.appendChild(bar);
-  bar.querySelector('button').onclick=()=>{bar.remove();clearTimeout(undoT);if(!store.entries.some(y=>y.id===x.id)){store.entries.splice(Math.min(i,store.entries.length),0,x);sync();status('되돌렸어요.')}};
+  bar.querySelector('button').onclick=()=>{bar.remove();clearTimeout(undoT);if(!store.entries.some(y=>y.id===x.id)){store.entries.splice(Math.min(i,store.entries.length),0,x);sync();status('')}};
   undoT=setTimeout(()=>bar.remove(),6000)}
 
 $('entryForm').onsubmit=e=>{
@@ -576,7 +576,7 @@ $('entryForm').onsubmit=e=>{
   const old=editId?entries.find(x=>x.id===editId):null;
   const data={g:g.id,type,date:$('fDate').value||today(),name:$('fName').value.trim(),amount,cur:cc,famt,rate,memo:$('fMemo').value.trim(),at:old?.at||new Date().toISOString()};
   putEntry(data,editId);
-  $('formMsg').textContent=(editId?'고쳤어요: ':'저장했어요: ')+data.name+' '+won(amount)+fxs(data);
+  $('formMsg').textContent='';
   const t=type,dd=data.date;if(listPer==='month')listDay=dd;else if(listPer==='range'&&(dd<rFrom||dd>rTo)){listPer='month';listDay=dd}resetForm();$('fDate').value=dd;$('fCur').value=cc;fillRate();setType(t);if(document.activeElement)document.activeElement.blur();
 };
 $('cancelEdit').onclick=()=>{resetForm();$('formMsg').textContent=''};
@@ -590,21 +590,21 @@ function startInline(id){const x=entries.find(y=>y.id===id);if(!x)return;const x
 function listClick(e){if(lpJust)return;const ed=e.target.closest('li.edit');
   if(ed){const a=e.target.closest('[data-act]')?.dataset.act;if(!a)return;const msg=ed.querySelector('[data-m]');
     if(a==='cancel'){inl=null;render();return}
-    if(a==='del'){if(!inlArm){inlArm=true;e.target.textContent='한 번 더 누르면 삭제';return}const id=inl;inl=null;dropEntry(id);status('삭제했어요.');return}
+    if(a==='del'){if(!inlArm){inlArm=true;e.target.textContent='한 번 더 누르면 삭제';return}const id=inl;inl=null;dropEntry(id);status('');return}
     if(a==='save'){const d=draft,famt=parseAmt(d.famt),rate=d.cur==='KRW'?1:parseAmt(d.rate);
       if(!d.name.trim()){msg.textContent='이름이나 항목을 넣어 주세요.';return}
       if(!famt){msg.textContent='금액을 넣어 주세요.';return}
       if(!rate){msg.textContent='환율을 넣어 주세요.';return}
       const x=entries.find(y=>y.id===inl);if(!x){inl=null;render();return}
       const data={g:x.g,type:d.type,date:d.date||x.date,name:d.name.trim(),amount:Math.round(famt*rate),cur:d.cur,famt,rate,memo:d.memo.trim(),at:x.at},id=inl;inl=null;
-      putEntry(data,id);status('고쳤어요.');return}
+      putEntry(data,id);status('');return}
     return}
   const li=e.target.closest('li[data-id]');if(li)startInline(li.dataset.id)}
 function listInput(e){const f=e.target.dataset&&e.target.dataset.f;if(!f||!draft)return;draft[f]=f==='date'?e.target.value.slice(0,10):e.target.value;
   if(f==='cur'&&e.type==='change'){draft.rate=draft.cur==='KRW'?'':String(autoRates?.rates?.[draft.cur]||rates[draft.cur]||'');e.target.blur();render()}}
 ['list','dList'].forEach(k=>{const el=$(k);el.addEventListener('click',listClick);el.addEventListener('input',listInput);el.addEventListener('change',listInput)});
 $('delEntry').onclick=()=>{if(!delArm){delArm=true;$('delEntry').textContent='한 번 더 누르면 삭제';return}
-  dropEntry(editId);$('formMsg').textContent='삭제했어요.';resetForm();render()};
+  dropEntry(editId);$('formMsg').textContent='';resetForm();render()};
 
 const GCOL=[['#00a86b','초록'],['#2f6fde','파랑'],['#7c4ddb','보라'],['#e8780c','주황'],['#d6336c','분홍'],['#0e9aa7','청록'],['#9a6b3f','갈색'],['#5f6b76','회색']];
 const gColor=g=>g&&/^#[0-9a-f]{6}$/i.test(g.color||'')?g.color:'#00a86b';
@@ -618,7 +618,7 @@ function askRename(id){const g=store.groups.find(x=>x.id===id);if(!g)return;dpCl
   const bk=document.createElement('div');bk.className='dpBack';bk.innerHTML=`<div class="dpBox delBox" role="dialog" aria-label="모임 이름 바꾸기"><p class="delT">모임 이름·색 바꾸기</p><p class="delD">지금 이름: <b style="color:var(--ink)">${esc(g.name)}</b></p><input class="rnIn" maxlength="30" autocomplete="off" aria-label="새 이름"><p class="delD" style="margin:14px 0 8px">모임 색</p><div class="colRow">${GCOL.map(([c,n])=>`<button type="button" class="colSw${gColor(g)===c?' on':''}" data-c="${c}" style="background:${c}" aria-label="${n}"></button>`).join('')}</div><p class="delMsg" aria-live="polite"></p><div class="dpBtns"><button type="button" data-a="x">취소</button><button type="button" data-a="ok">저장</button></div></div>`;
   document.body.appendChild(bk);dpEl=bk;const inp=bk.querySelector('.rnIn'),msg=bk.querySelector('.delMsg');inp.value=g.name;
   let col=gColor(g);const ok=()=>{const v=inp.value.trim();if(!v){msg.textContent='이름을 넣어 주세요.';return}if(store.groups.some(x=>x.id!==id&&x.name===v)){msg.textContent='같은 이름의 모임이 있어요.';return}
-    const nc=col!==gColor(g);if(v!==g.name||nc){const old=g.name;g.name=v;g.color=col;sync();status(v!==old?`'${old}' → '${v}'로 바꿨어요.`:`'${v}' 모임 색을 바꿨어요.`)}dpClose()};
+    const nc=col!==gColor(g);if(v!==g.name||nc){const old=g.name;g.name=v;g.color=col;sync();status('')}dpClose()};
   inp.oninput=()=>msg.textContent='';inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ok()}};
   bk.onclick=e=>{e.stopPropagation();if(e.target===bk){dpClose();return}const x=e.target.closest('button');if(!x)return;if(x.dataset.c){col=x.dataset.c;bk.querySelectorAll('.colSw').forEach(b=>b.classList.toggle('on',b===x));return}if(x.dataset.a==='ok')ok();else dpClose()};
   setTimeout(()=>{inp.focus();inp.select()},50)}
@@ -637,7 +637,7 @@ function askRename(id){const g=store.groups.find(x=>x.id===id);if(!g)return;dpCl
     const o=others(),i=slot(x);let ix;if(!o.length)ix=el.getBoundingClientRect().left;else if(i<o.length)ix=o[i].getBoundingClientRect().left-5;else ix=o[o.length-1].getBoundingClientRect().right+3;drag.ind.style.left=ix+'px';drag.i=i;return true};
   const end=(x)=>{clearTimeout(t);if(!el)return;const id=el.dataset.id;
     if(drag){const i=drag.i??slot(x);const ids=others().map(c=>c.dataset.id);ids.splice(i,0,id);const old=store.groups.map(g=>g.id).join();
-      store.groups.sort((a,b)=>ids.indexOf(a.id)-ids.indexOf(b.id));reset();if(store.groups.map(g=>g.id).join()!==old){sync();status('모임 순서를 바꿨어요.')}}
+      store.groups.sort((a,b)=>ids.indexOf(a.id)-ids.indexOf(b.id));reset();if(store.groups.map(g=>g.id).join()!==old){sync();status('')}}
     else if(armed){reset();askRename(id)}else reset()};
   function reset(){clearTimeout(t);if(drag){drag.g.remove();drag.ind.remove()}if(el)el.classList.remove('chipSrc','chipArm');el=null;armed=false;drag=null}
   C.addEventListener('touchstart',e=>{const c=chip(e);if(c&&e.touches.length===1)start(c,e.touches[0].clientX,e.touches[0].clientY)},{passive:true});
@@ -654,7 +654,7 @@ function askDelGroup(){const g=curGroup();if(!g)return;dpClose();const n=entries
   inp.oninput=()=>{inp.value=inp.value.replace(/\D/g,'').slice(0,4);go.disabled=inp.value!==code;msg.textContent=inp.value.length===4&&inp.value!==code?'번호가 맞지 않아요.':''};
   inp.onkeydown=e=>{if(e.key==='Enter'&&!go.disabled)go.click()};
   bk.onclick=e=>{e.stopPropagation();if(e.target===bk){dpClose();return}const x=e.target.closest('button');if(!x||x.disabled)return;
-    if(x.dataset.a==='del'){if(inp.value!==code)return;try{saveBlob(new Blob([JSON.stringify({app:'hoebi',v:1,saved:new Date().toISOString(),...store},null,1)],{type:'application/json'}),'머니로그 삭제전 백업 '+g.name.replace(/[\\/:*?"<>|]/g,'')+' '+today().replaceAll('-','')+'.json')}catch(_){}store.entries=store.entries.filter(y=>y.g!==g.id);store.groups=store.groups.filter(y=>y.id!==g.id);cur=null;dpClose();sync();status(`'${g.name}' 모임을 삭제했어요. 삭제 전 백업 파일을 내려받았어요(메뉴의 백업 불러오기로 되살릴 수 있어요).`)}else dpClose()};
+    if(x.dataset.a==='del'){if(inp.value!==code)return;try{saveBlob(new Blob([JSON.stringify({app:'hoebi',v:1,saved:new Date().toISOString(),...store},null,1)],{type:'application/json'}),'머니로그 삭제전 백업 '+g.name.replace(/[\\/:*?"<>|]/g,'')+' '+today().replaceAll('-','')+'.json')}catch(_){}store.entries=store.entries.filter(y=>y.g!==g.id);store.groups=store.groups.filter(y=>y.id!==g.id);cur=null;dpClose();sync();status('')}else dpClose()};
   setTimeout(()=>inp.focus(),50)}
 
 /* 파일 내려받기 */
@@ -666,7 +666,7 @@ const COLS=[{wch:12},{wch:6},{wch:16},{wch:12},{wch:12},{wch:12},{wch:28},{wch:6
 const detailRows=list=>{let bal=0;return [HEAD].concat(list.map(e=>{bal+=e.type==='in'?e.amount:-e.amount;return[e.date,e.type==='in'?'입금':'지출',e.name,e.type==='in'?e.amount:'',e.type==='out'?e.amount:'',bal,e.memo||'',...(e.cur&&e.cur!=='KRW'?[e.cur,e.famt,e.rate]:['','',''])]}))};
 const detailSheet=g=>{const s=XLSX.utils.aoa_to_sheet(detailRows(gRows(g)));s['!cols']=COLS;return fmt(s)};
 const sheetName=(n,used)=>{let b=(n.replace(/[\[\]:*?\/\\]/g,'').slice(0,28)||'모임'),x=b,i=2;while(used.has(x))x=b+'('+i+++')';used.add(x);return x};
-function saveXls(wb,fn){try{const buf=XLSX.write(wb,{bookType:'xlsx',type:'array'});saveBlob(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),fn);status('엑셀 파일을 내려받았어요.')}catch(err){status('엑셀 파일을 만들지 못했어요.')}}
+function saveXls(wb,fn){try{const buf=XLSX.write(wb,{bookType:'xlsx',type:'array'});saveBlob(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),fn);status('')}catch(err){status('엑셀 파일을 만들지 못했어요.')}}
 $('xlsAll').onclick=()=>{if(!groups.length||!window.XLSX)return;const wb=XLSX.utils.book_new(),used=new Set(['전체 요약']);
   const ov=[['모임별 회비 현황'],['기준일',today()],[],['모임','건수','총 입금','총 지출','잔액']];let tI=0,tO=0;
   groups.forEach(g=>{const r=gRows(g),i=r.filter(e=>e.type==='in').reduce((a,e)=>a+e.amount,0),o=r.filter(e=>e.type==='out').reduce((a,e)=>a+e.amount,0);tI+=i;tO+=o;ov.push([g.name,r.length,i,o,i-o])});
@@ -686,12 +686,12 @@ $('xlsBtn').onclick=()=>{const g=curGroup();if(!g||!window.XLSX)return;
   saveXls(wb,(g.name.replace(/[^\p{L}\p{N} ._-]/gu,'')||'모임')+' 회비내역 '+today().replaceAll('-','')+'.xlsx')};
 
 /* 백업 / 불러오기 */
-$('bakBtn').onclick=()=>{saveBlob(new Blob([JSON.stringify({app:'hoebi',v:1,saved:new Date().toISOString(),...store},null,1)],{type:'application/json'}),'머니로그 백업 '+today().replaceAll('-','')+'.json');status('백업 파일을 내려받았어요. 다른 기기에서 [백업 불러오기]로 열 수 있어요.')};
+$('bakBtn').onclick=()=>{saveBlob(new Blob([JSON.stringify({app:'hoebi',v:1,saved:new Date().toISOString(),...store},null,1)],{type:'application/json'}),'머니로그 백업 '+today().replaceAll('-','')+'.json');status('')};
 $('resBtn').onclick=()=>$('resFile').click();
 $('resFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
   try{const s=JSON.parse(await f.text());if(!Array.isArray(s.groups)||!Array.isArray(s.entries))throw 0;
     if(!confirm(`백업에 모임 ${s.groups.length}개, 내역 ${s.entries.length}건이 있어요.\n지금 이 기기의 장부를 이 백업으로 바꿀까요?`))return;
-    store={groups:s.groups,entries:s.entries.map(x=>({...x,amount:+x.amount||0,date:String(x.date||''),at:String(x.at||'')}))};cur=null;sync();status('백업을 불러왔어요.')}
+    store={groups:s.groups,entries:s.entries.map(x=>({...x,amount:+x.amount||0,date:String(x.date||''),at:String(x.at||'')}))};cur=null;sync();status('')}
   catch(err){status('백업 파일을 읽지 못했어요. 이 장부에서 받은 파일인지 확인해 주세요.')}};
 
 const short=n=>n>=10000?(Math.round(n/1000)/10).toLocaleString('ko-KR')+'만':n.toLocaleString('ko-KR');
@@ -868,7 +868,7 @@ let instEvt=null;const standalone=matchMedia('(display-mode: standalone)').match
 const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const showInst=()=>{if(standalone||LS('hoebi.instX'))return;$('install').hidden=false};
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEvt=e;$('instBtn').hidden=false;showInst()});
-window.addEventListener('appinstalled',()=>{$('install').hidden=true;status('앱으로 설치했어요. 홈 화면이나 바탕화면의 아이콘으로 여세요.')});
+window.addEventListener('appinstalled',()=>{$('install').hidden=true;status('')});
 if(isIOS&&!standalone&&location.protocol==='https:'){$('instTxt').innerHTML='사파리 아래쪽 <b>공유 버튼(□↑)</b> → <b>홈 화면에 추가</b>를 누르면 앱 아이콘이 생겨요.';$('instBtn').hidden=true;showInst()}
 $('instBtn').onclick=async()=>{if(!instEvt)return;instEvt.prompt();const r=await instEvt.userChoice.catch(()=>null);instEvt=null;if(r?.outcome==='accepted')$('install').hidden=true};
 $('instX').onclick=()=>{$('install').hidden=true;LS('hoebi.instX','1')};
