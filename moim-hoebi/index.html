@@ -31,6 +31,9 @@ h2{font-size:19px;font-weight:700;margin:0 0 12px}
 .chip{flex:none;font:inherit;font-size:15px;font-weight:500;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:8px 16px;min-height:40px;cursor:pointer;white-space:nowrap}
 .chip.on{background:var(--green);border-color:var(--green);color:#fff;font-weight:700}
 .chip.add{border-style:dashed;color:var(--mute)}
+.chip,.dpBtns button,.dpBox .mpGrid button{-webkit-tap-highlight-color:transparent}
+.chip[data-id]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.rnIn{display:block;width:100%;font-size:20px!important;min-height:52px;margin-top:6px}
 .chip.del{border-style:dashed;color:var(--pinkInk);border-color:light-dark(#f0b8c8,#5a2335)}
 .grid{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
 @media(min-width:720px){.grid{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}}
@@ -340,7 +343,7 @@ h1{font-size:clamp(20px,3.6vw,28px)}
   </section>
 
   <div class="foot" style="margin-top:24px">
-    <span>내역을 누르면 바로 고치거나 지울 수 있고, 길게 누르면 끌어서 다른 시간·날짜로 옮길 수 있어요. <span style="opacity:.7">(앱 버전 12.11-28)</span></span>
+    <span>내역을 누르면 바로 고치거나 지울 수 있고, 길게 누르면 끌어서 다른 시간·날짜로 옮길 수 있어요. 위쪽 모임 이름을 길게 누르면 이름을 바꿀 수 있어요. <span style="opacity:.7">(앱 버전 12.11-29)</span></span>
   </div>
 </div>
 
@@ -595,13 +598,31 @@ function addGroup(name){name=(name||'').trim();if(!name)return;
 $('firstForm').onsubmit=e=>{e.preventDefault();addGroup($('firstName').value)};
 const askGroup=()=>{const f=$('chips');if(f.querySelector('input'))return;const w=document.createElement('form');w.className='row';w.style.flex='none';w.innerHTML='<input placeholder="새 모임 이름" maxlength="30" style="width:11em;min-height:40px"><button class="btn solid" style="min-height:40px;padding:6px 14px">추가</button>';w.onsubmit=ev=>{ev.preventDefault();addGroup(w.querySelector('input').value)};f.appendChild(w);w.querySelector('input').focus()};
 $('chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;if(b.id==='addGroup'){askGroup();return}if(b.id==='delGroup'){askDelGroup();return}cur=b.dataset.id;LS('hoebi.cur',cur);resetForm();render()};
-function askDelGroup(){const g=curGroup();if(!g)return;dpClose();const n=entries.filter(e=>e.g===g.id).length;
-  const bk=document.createElement('div');bk.className='dpBack';bk.innerHTML=`<div class="dpBox delBox" role="dialog" aria-label="모임 삭제"><p class="delT">'${esc(g.name)}' 모임 삭제</p><p class="delD">${n?`내역 <b>${n}건</b>까지 모두 지워지고, 되돌릴 수 없어요.`:'이 모임을 지워요. 되돌릴 수 없어요.'}</p><p class="delD">삭제하려면 아래 번호를 그대로 입력하세요.</p><div class="delCode">0000</div><input class="delIn" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="번호 4자리" aria-label="삭제 번호"><p class="delMsg" aria-live="polite"></p><div class="dpBtns"><button type="button" data-a="x">취소</button><button type="button" data-a="del" class="delGo" disabled>삭제</button></div></div>`;
+/* 모임 이름 길게 눌러 바꾸기 */
+function askRename(id){const g=store.groups.find(x=>x.id===id);if(!g)return;dpClose();
+  const bk=document.createElement('div');bk.className='dpBack';bk.innerHTML=`<div class="dpBox delBox" role="dialog" aria-label="모임 이름 바꾸기"><p class="delT">모임 이름 바꾸기</p><p class="delD">지금 이름: <b style="color:var(--ink)">${esc(g.name)}</b></p><input class="rnIn" maxlength="30" autocomplete="off" aria-label="새 이름"><p class="delMsg" aria-live="polite"></p><div class="dpBtns"><button type="button" data-a="x">취소</button><button type="button" data-a="ok">저장</button></div></div>`;
+  document.body.appendChild(bk);dpEl=bk;const inp=bk.querySelector('.rnIn'),msg=bk.querySelector('.delMsg');inp.value=g.name;
+  const ok=()=>{const v=inp.value.trim();if(!v){msg.textContent='이름을 넣어 주세요.';return}if(store.groups.some(x=>x.id!==id&&x.name===v)){msg.textContent='같은 이름의 모임이 있어요.';return}
+    if(v!==g.name){const old=g.name;g.name=v;sync();status(`'${old}' → '${v}'로 이름을 바꿨어요.`)}dpClose()};
+  inp.oninput=()=>msg.textContent='';inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ok()}};
+  bk.onclick=e=>{e.stopPropagation();if(e.target===bk){dpClose();return}const x=e.target.closest('button');if(!x)return;if(x.dataset.a==='ok')ok();else dpClose()};
+  setTimeout(()=>{inp.focus();inp.select()},50)}
+{let t=null,sx=0,sy=0,fired=false;const C=$('chips');
+  const start=(el,x,y)=>{clearTimeout(t);fired=false;sx=x;sy=y;t=setTimeout(()=>{fired=true;try{navigator.vibrate&&navigator.vibrate(25)}catch(_){}askRename(el.dataset.id)},550)};
+  const chip=e=>e.target.closest&&e.target.closest('.chip[data-id]');
+  C.addEventListener('touchstart',e=>{const c=chip(e);if(c&&e.touches.length===1)start(c,e.touches[0].clientX,e.touches[0].clientY)},{passive:true});
+  C.addEventListener('touchmove',e=>{const q=e.touches[0];if(Math.hypot(q.clientX-sx,q.clientY-sy)>10)clearTimeout(t)},{passive:true});
+  C.addEventListener('touchend',e=>{clearTimeout(t);if(fired)e.preventDefault()});C.addEventListener('touchcancel',()=>clearTimeout(t));
+  C.addEventListener('mousedown',e=>{const c=chip(e);if(c&&!e.button)start(c,e.clientX,e.clientY)});C.addEventListener('mouseup',()=>clearTimeout(t));C.addEventListener('mouseleave',()=>clearTimeout(t));
+  C.addEventListener('contextmenu',e=>{if(chip(e))e.preventDefault()});
+  C.addEventListener('click',e=>{if(fired){fired=false;e.stopImmediatePropagation();e.preventDefault()}},true)}
+function askDelGroup(){const g=curGroup();if(!g)return;dpClose();const n=entries.filter(e=>e.g===g.id).length,code=String(Math.floor(Math.random()*10000)).padStart(4,'0');
+  const bk=document.createElement('div');bk.className='dpBack';bk.innerHTML=`<div class="dpBox delBox" role="dialog" aria-label="모임 삭제"><p class="delT">'${esc(g.name)}' 모임 삭제</p><p class="delD">${n?`내역 <b>${n}건</b>까지 모두 지워지고, 되돌릴 수 없어요.`:'이 모임을 지워요. 되돌릴 수 없어요.'}</p><p class="delD">지우기 전에 <b>전체 장부 백업 파일</b>을 자동으로 내려받아요.</p><p class="delD">삭제하려면 아래 번호를 그대로 입력하세요.</p><div class="delCode">${code}</div><input class="delIn" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="번호 4자리" aria-label="삭제 번호"><p class="delMsg" aria-live="polite"></p><div class="dpBtns"><button type="button" data-a="x">취소</button><button type="button" data-a="del" class="delGo" disabled>삭제</button></div></div>`;
   document.body.appendChild(bk);dpEl=bk;const inp=bk.querySelector('.delIn'),go=bk.querySelector('.delGo'),msg=bk.querySelector('.delMsg');
-  inp.oninput=()=>{inp.value=inp.value.replace(/\D/g,'').slice(0,4);go.disabled=inp.value!=='0000';msg.textContent=inp.value.length===4&&inp.value!=='0000'?'번호가 맞지 않아요.':''};
+  inp.oninput=()=>{inp.value=inp.value.replace(/\D/g,'').slice(0,4);go.disabled=inp.value!==code;msg.textContent=inp.value.length===4&&inp.value!==code?'번호가 맞지 않아요.':''};
   inp.onkeydown=e=>{if(e.key==='Enter'&&!go.disabled)go.click()};
   bk.onclick=e=>{e.stopPropagation();if(e.target===bk){dpClose();return}const x=e.target.closest('button');if(!x||x.disabled)return;
-    if(x.dataset.a==='del'){if(inp.value!=='0000')return;store.entries=store.entries.filter(y=>y.g!==g.id);store.groups=store.groups.filter(y=>y.id!==g.id);cur=null;dpClose();sync();status(`'${g.name}' 모임을 삭제했어요.`)}else dpClose()};
+    if(x.dataset.a==='del'){if(inp.value!==code)return;try{saveBlob(new Blob([JSON.stringify({app:'hoebi',v:1,saved:new Date().toISOString(),...store},null,1)],{type:'application/json'}),'머니로그 삭제전 백업 '+g.name.replace(/[\\/:*?"<>|]/g,'')+' '+today().replaceAll('-','')+'.json')}catch(_){}store.entries=store.entries.filter(y=>y.g!==g.id);store.groups=store.groups.filter(y=>y.id!==g.id);cur=null;dpClose();sync();status(`'${g.name}' 모임을 삭제했어요. 삭제 전 백업 파일을 내려받았어요(메뉴의 백업 불러오기로 되살릴 수 있어요).`)}else dpClose()};
   setTimeout(()=>inp.focus(),50)}
 
 /* 파일 내려받기 */
