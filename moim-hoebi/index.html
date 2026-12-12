@@ -227,6 +227,7 @@ h1{font-size:clamp(20px,3.6vw,28px)}
 .todayBtn{font:inherit;font-size:16px;font-weight:700;flex:0 0 auto;padding:0 18px;border-radius:12px;border:1.5px solid var(--green);background:var(--bg);color:var(--greenInk);cursor:pointer}
 .todayBtn.is{border-color:var(--line);color:var(--mute);font-weight:500}
 .delBox{padding:20px 18px 10px}.delT{font-size:20px;font-weight:900;margin:0 0 8px}.delD{font-size:15px;color:var(--mute);margin:0 0 6px;line-height:1.5}.delD b{color:var(--pinkInk)}
+.delName{border:2px solid;border-radius:14px;padding:10px 14px;margin:4px 0 12px;text-align:center}.delName span{display:block;font-size:13px;color:var(--mute)}.delName b{display:block;font-size:24px;font-weight:900;margin-top:2px;word-break:break-all}
 .delCode{font-size:34px;font-weight:900;letter-spacing:.35em;text-align:center;margin:10px 0;padding:8px 0 8px .35em;background:var(--panel);border-radius:12px;color:var(--ink)}
 .delIn{display:block;width:100%;font-size:24px!important;text-align:center;letter-spacing:.3em;min-height:52px}
 .delMsg{min-height:20px;font-size:14px;color:var(--pinkInk);margin:6px 0 0;text-align:center}
@@ -355,7 +356,7 @@ h1{font-size:clamp(20px,3.6vw,28px)}
   </section>
 
   <div class="foot" style="margin-top:24px">
-    <span>내역을 누르면 바로 고치거나 지울 수 있고, 길게 누르면 끌어서 다른 시간·날짜로 옮길 수 있어요. 위쪽 모임 이름을 길게 누르면 이름·색을 바꾸고, 길게 누른 채 옆으로 끌면 순서를 바꿀 수 있어요. <span style="opacity:.7">(앱 버전 12.11-36)</span></span>
+    <span>내역을 누르면 바로 고치거나 지울 수 있고, 길게 누르면 끌어서 다른 시간·날짜로 옮길 수 있어요. 위쪽 모임 이름을 길게 누르면 이름·색을 바꾸고, 길게 누른 채 옆으로 끌면 순서를 바꿀 수 있어요. <span style="opacity:.7">(앱 버전 12.11-37)</span></span>
   </div>
 </div>
 
@@ -653,7 +654,7 @@ function askRename(id){const g=store.groups.find(x=>x.id===id);if(!g)return;dpCl
   C.addEventListener('click',e=>{if(fired){fired=false;e.stopImmediatePropagation();e.preventDefault()}},true);
   C.addEventListener('pointerdown',()=>{fired=false},true)}
 function askDelGroup(){const g=curGroup();if(!g)return;dpClose();const n=entries.filter(e=>e.g===g.id).length,code=String(Math.floor(Math.random()*10000)).padStart(4,'0');
-  const bk=document.createElement('div');bk.className='dpBack';bk.innerHTML=`<div class="dpBox delBox" role="dialog" aria-label="모임 삭제"><p class="delT">'${esc(g.name)}' 모임 삭제</p><p class="delD">${n?`내역 <b>${n}건</b>까지 모두 지워지고, 되돌릴 수 없어요.`:'이 모임을 지워요. 되돌릴 수 없어요.'}</p><p class="delD">지우기 전에 <b>전체 장부 백업 파일</b>을 자동으로 내려받아요.</p><p class="delD">삭제하려면 아래 번호를 그대로 입력하세요.</p><div class="delCode">${code}</div><input class="delIn" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="번호 4자리" aria-label="삭제 번호"><p class="delMsg" aria-live="polite"></p><div class="dpBtns"><button type="button" data-a="x">취소</button><button type="button" data-a="del" class="delGo" disabled>삭제</button></div></div>`;
+  const bk=document.createElement('div');bk.className='dpBack';bk.innerHTML=`<div class="dpBox delBox" role="dialog" aria-label="모임 삭제"><p class="delT">모임 삭제</p><div class="delName" style="border-color:${gColor(g)}"><span>지우려는 모임</span><b style="color:${gColor(g)}">${esc(g.name)}</b></div><p class="delD">${n?`내역 <b>${n}건</b>까지 모두 지워지고, 되돌릴 수 없어요.`:'이 모임을 지워요. 되돌릴 수 없어요.'}</p><p class="delD">지우기 전에 <b>전체 장부 백업 파일</b>을 자동으로 내려받아요.</p><p class="delD"><b style="color:var(--ink)">'${esc(g.name)}'</b> 모임을 삭제하려면 아래 번호를 그대로 입력하세요.</p><div class="delCode">${code}</div><input class="delIn" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="번호 4자리" aria-label="삭제 번호"><p class="delMsg" aria-live="polite"></p><div class="dpBtns"><button type="button" data-a="x">취소</button><button type="button" data-a="del" class="delGo" disabled>삭제</button></div></div>`;
   document.body.appendChild(bk);dpEl=bk;const inp=bk.querySelector('.delIn'),go=bk.querySelector('.delGo'),msg=bk.querySelector('.delMsg');
   inp.oninput=()=>{inp.value=inp.value.replace(/\D/g,'').slice(0,4);go.disabled=inp.value!==code;msg.textContent=inp.value.length===4&&inp.value!==code?'번호가 맞지 않아요.':''};
   inp.onkeydown=e=>{if(e.key==='Enter'&&!go.disabled)go.click()};
