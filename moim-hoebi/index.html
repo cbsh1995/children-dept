@@ -204,6 +204,8 @@ h1{font-size:clamp(20px,3.6vw,28px)}
 .dpBox{background:var(--bg);color:var(--ink);border-radius:20px;padding:16px 14px 10px;width:min(340px,100%);box-shadow:0 20px 48px -12px rgba(0,0,0,.45)}
 .dpBox .dpSel{font-size:14px;color:var(--mute);margin:0 4px 8px}.dpBox .dpSel b{color:var(--ink);font-size:20px;font-weight:900;display:block;margin-top:2px}
 .dpBox .mpGrid button{min-height:42px;font-size:15px}
+.dpBox .dpHd{font:inherit;font-size:18px;font-weight:900;background:none;border:0;color:var(--ink);padding:8px 10px;border-radius:10px;cursor:pointer}.dpBox .dpHd:active{background:var(--panel)}
+.dpBox .mpGrid:not(.dgrid7) button{min-height:50px}
 .dpBox .dpBtns{display:grid;grid-template-columns:1fr 1fr;margin-top:10px;border-top:1px solid var(--line)}
 .dpBox .dpBtns button{font:inherit;font-size:16px;font-weight:700;background:none;border:0;color:var(--greenInk);min-height:50px;cursor:pointer}
 .dpBox .dpBtns button+button{border-left:1px solid var(--line)}
@@ -323,7 +325,7 @@ h1{font-size:clamp(20px,3.6vw,28px)}
   </section>
 
   <div class="foot" style="margin-top:24px">
-    <span>내역을 누르면 그 자리에서 바로 고치거나 지울 수 있어요. <span style="opacity:.7">(앱 버전 12.11-23)</span></span>
+    <span>내역을 누르면 그 자리에서 바로 고치거나 지울 수 있어요. <span style="opacity:.7">(앱 버전 12.11-24)</span></span>
     <span><button class="link" id="addGroup2">모임 추가</button> · <button class="link danger" id="delGroup">이 모임 삭제</button></span>
   </div>
 </div>
@@ -545,14 +547,14 @@ $('entryForm').onsubmit=e=>{
   const data={g:g.id,type,date:$('fDate').value||today(),name:$('fName').value.trim(),amount,cur:cc,famt,rate,memo:$('fMemo').value.trim(),at:old?.at||new Date().toISOString()};
   putEntry(data,editId);
   $('formMsg').textContent=(editId?'고쳤어요: ':'저장했어요: ')+data.name+' '+won(amount)+fxs(data);
-  const t=type,dd=data.date;if(listPer==='month')listDay=dd;else if(listPer==='range'&&(dd<rFrom||dd>rTo)){listPer='month';listDay=dd}resetForm();$('fDate').value=dd;$('fCur').value=cc;fillRate();setType(t);$('fName').focus();
+  const t=type,dd=data.date;if(listPer==='month')listDay=dd;else if(listPer==='range'&&(dd<rFrom||dd>rTo)){listPer='month';listDay=dd}resetForm();$('fDate').value=dd;$('fCur').value=cc;fillRate();setType(t);if(document.activeElement)document.activeElement.blur();
 };
 $('cancelEdit').onclick=()=>{resetForm();$('formMsg').textContent=''};
 let inl=null,draft=null,inlArm=false;
 const CURN={KRW:'원 ₩',USD:'달러 $',THB:'바트 ฿',VND:'동 ₫',PHP:'페소 ₱',JPY:'엔 ¥',CNY:'위안 元',EUR:'유로 €'};
 function holdList(){const a=document.activeElement;return !!(inl&&a&&a.closest&&a.closest('li.edit'))}
 function edRow(){const d=draft,o=(v,l,s)=>`<option value="${v}"${s===v?' selected':''}>${l}</option>`;
-  return `<li class="edit"><div class="eg"><select data-f="type">${o('in','입금',d.type)}${o('out','지출',d.type)}</select><input type="text" class="dpick" readonly inputmode="none" data-f="date" value="${esc(d.date)}"><input data-f="name" class="w2" value="${esc(d.name)}" placeholder="이름 / 항목"><select data-f="cur">${Object.keys(CURN).map(c=>o(c,CURN[c],d.cur)).join('')}</select><input data-f="famt" inputmode="decimal" class="amt" value="${esc(d.famt)}" placeholder="금액">${d.cur!=='KRW'?`<input data-f="rate" class="w2" inputmode="decimal" value="${esc(d.rate)}" placeholder="환율: 1${CUR[d.cur]}은 몇 원">`:''}<input data-f="memo" class="w2" value="${esc(d.memo)}" placeholder="메모"></div><p class="msg" data-m></p><div class="row" style="align-items:center"><button type="button" class="btn solid" data-act="save" style="flex:1">저장</button><button type="button" class="btn" data-act="cancel">취소</button><button type="button" class="link danger" data-act="del">${inlArm?'한 번 더 누르면 삭제':'삭제'}</button></div></li>`}
+  return `<li class="edit"><div class="eg"><select data-f="type">${o('in','입금',d.type)}${o('out','지출',d.type)}</select><input type="text" class="dpick" readonly inputmode="none" data-f="date" aria-label="날짜" value="${esc(dpTxt(d.date))}"><input data-f="name" class="w2" value="${esc(d.name)}" placeholder="이름 / 항목"><select data-f="cur">${Object.keys(CURN).map(c=>o(c,CURN[c],d.cur)).join('')}</select><input data-f="famt" inputmode="decimal" class="amt" value="${esc(d.famt)}" placeholder="금액">${d.cur!=='KRW'?`<input data-f="rate" class="w2" inputmode="decimal" value="${esc(d.rate)}" placeholder="환율: 1${CUR[d.cur]}은 몇 원">`:''}<input data-f="memo" class="w2" value="${esc(d.memo)}" placeholder="메모"></div><p class="msg" data-m></p><div class="row" style="align-items:center"><button type="button" class="btn solid" data-act="save" style="flex:1">저장</button><button type="button" class="btn" data-act="cancel">취소</button><button type="button" class="link danger" data-act="del">${inlArm?'한 번 더 누르면 삭제':'삭제'}</button></div></li>`}
 function startInline(id){const x=entries.find(y=>y.id===id);if(!x)return;const xf=x.cur&&x.cur!=='KRW';
   draft={type:x.type,date:x.date,name:x.name,cur:xf?x.cur:'KRW',famt:String(xf?x.famt:x.amount),rate:xf?String(x.rate):'',memo:x.memo||''};inl=id;inlArm=false;render()}
 function listClick(e){const ed=e.target.closest('li.edit');
@@ -568,7 +570,7 @@ function listClick(e){const ed=e.target.closest('li.edit');
       putEntry(data,id);status('고쳤어요.');return}
     return}
   const li=e.target.closest('li[data-id]');if(li)startInline(li.dataset.id)}
-function listInput(e){const f=e.target.dataset&&e.target.dataset.f;if(!f||!draft)return;draft[f]=e.target.value;
+function listInput(e){const f=e.target.dataset&&e.target.dataset.f;if(!f||!draft)return;draft[f]=f==='date'?e.target.value.slice(0,10):e.target.value;
   if(f==='cur'&&e.type==='change'){draft.rate=draft.cur==='KRW'?'':String(autoRates?.rates?.[draft.cur]||rates[draft.cur]||'');e.target.blur();render()}}
 ['list','dList'].forEach(k=>{const el=$(k);el.addEventListener('click',listClick);el.addEventListener('input',listInput);el.addEventListener('change',listInput)});
 $('delEntry').onclick=()=>{if(!delArm){delArm=true;$('delEntry').textContent='한 번 더 누르면 삭제';return}
@@ -811,16 +813,30 @@ window.addEventListener('load',()=>render());
 /* 날짜 고르기 창: 날짜를 누르면 바로 넣고 닫힘 (취소·설정만) */
 let dpEl=null;
 function dpClose(){if(dpEl){dpEl.remove();dpEl=null}}
-function dpOpen(inp){dpClose();const t=today(),v=/^\d{4}-\d\d-\d\d$/.test(inp.value)?inp.value:t;let sel=v,vmon=v.slice(0,7);const mx=inp.max||'';
+function dpTxt(d){if(!/^\d{4}-\d\d-\d\d$/.test(d||''))return d||'';const [y,m,dd]=d.split('-').map(Number);return d+' ('+WD[new Date(y,m-1,dd).getDay()]+')'}
+const dpDesc=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');
+function dpSet(inp,v){dpDesc.set.call(inp,dpTxt(v))}
+['fDate','dF','dT'].forEach(id=>{const el=$(id);Object.defineProperty(el,'value',{get(){return dpDesc.get.call(this).slice(0,10)},set(v){dpSet(this,v)},configurable:true});el.value=dpDesc.get.call(el)});
+function dpOpen(inp){dpClose();const t=today(),cv=dpDesc.get.call(inp).slice(0,10),v=/^\d{4}-\d\d-\d\d$/.test(cv)?cv:t;let sel=v,vmon=v.slice(0,7),ym=false,yy=+v.slice(0,4);const mx=inp.max||'';
+  const g=curGroup(),has=new Set(g?entries.filter(e=>e.g===g.id).map(e=>e.date):[]),hasM=new Set([...has].map(d=>d.slice(0,7)));
   const b=document.createElement('div');b.className='dpBack';b.innerHTML='<div class="dpBox" role="dialog" aria-label="날짜 선택"></div>';document.body.appendChild(b);dpEl=b;const box=b.firstChild;
   const fmt=d=>{const [y,m,dd]=d.split('-').map(Number);return y+'년 '+m+'월 '+dd+'일 ('+WD[new Date(y,m-1,dd).getDay()]+')'};
-  const draw=()=>{const [y,m]=vmon.split('-').map(Number),first=new Date(y,m-1,1).getDay(),dim=new Date(y,m,0).getDate();
-    let h=WD.map((w,i)=>`<span class="wd${i===0?' sun':''}">${w}</span>`).join('')+'<span></span>'.repeat(first);
-    for(let i=1;i<=dim;i++){const d=vmon+'-'+pad(i);h+=`<button type="button" data-d="${d}" class="${d===t?'cur ':''}${d===sel?'sel':''}"${mx&&d>mx?' disabled':''}>${i}</button>`}
-    box.innerHTML=`<p class="dpSel">${esc(inp.getAttribute('aria-label')||'날짜')}<b>${fmt(sel)}</b></p><div class="mpHead"><button type="button" class="nav" data-m="-1" aria-label="이전 달">‹</button><b>${y}년 ${m}월</b><button type="button" class="nav" data-m="1" aria-label="다음 달"${mx&&vmon>=mx.slice(0,7)?' disabled':''}>›</button></div><div class="mpGrid dgrid7">${h}</div><div class="dpBtns"><button type="button" data-a="x">취소</button><button type="button" data-a="ok">설정</button></div>`};
-  const put=d=>{dpClose();if(inp.value!==d){inp.value=d;inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}))}};
+  const draw=()=>{const [y,m]=vmon.split('-').map(Number);let mid,grid,note;
+    if(ym){const lim=mx?mx.slice(0,7):'';mid=`<button type="button" class="dpHd" data-ym="1">${yy}년 ▴</button>`;grid='<div class="mpGrid">';
+      for(let i=1;i<=12;i++){const k=yy+'-'+pad(i);grid+=`<button type="button" data-mo="${k}" class="${hasM.has(k)?'has ':''}${k===t.slice(0,7)?'cur ':''}${k===vmon?'sel':''}"${lim&&k>lim?' disabled':''}>${i}월</button>`}
+      grid+='</div>';note='달을 고르세요. 점이 있는 달에 내역이 있어요.'}
+    else{const first=new Date(y,m-1,1).getDay(),dim=new Date(y,m,0).getDate();mid=`<button type="button" class="dpHd" data-ym="1" aria-label="연도·월 고르기">${y}년 ${m}월 ▾</button>`;
+      grid='<div class="mpGrid dgrid7">'+WD.map((w,i)=>`<span class="wd${i===0?' sun':''}">${w}</span>`).join('')+'<span></span>'.repeat(first);
+      for(let i=1;i<=dim;i++){const d=vmon+'-'+pad(i);grid+=`<button type="button" data-d="${d}" class="${has.has(d)?'has ':''}${d===t?'cur ':''}${d===sel?'sel':''}"${mx&&d>mx?' disabled':''}>${i}</button>`}
+      grid+='</div>';note='점이 있는 날에 내역이 있어요.'}
+    const nx=ym?(mx&&yy>=+mx.slice(0,4)):(mx&&vmon>=mx.slice(0,7));
+    box.innerHTML=`<p class="dpSel">${esc(inp.getAttribute('aria-label')||'날짜')}<b>${fmt(sel)}</b></p><div class="mpHead"><button type="button" class="nav" data-m="-1" aria-label="이전">‹</button>${mid}<button type="button" class="nav" data-m="1" aria-label="다음"${nx?' disabled':''}>›</button></div>${grid}<p class="mpNote" style="margin:8px 2px 0">${note}</p><div class="dpBtns"><button type="button" data-a="x">취소</button><button type="button" data-a="ok">설정</button></div>`};
+  const put=d=>{dpClose();if(dpDesc.get.call(inp).slice(0,10)!==d){dpSet(inp,d);inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}))}};
   b.onclick=e=>{e.stopPropagation();if(e.target===b){dpClose();return}const x=e.target.closest('button');if(!x||x.disabled)return;
-    if(x.dataset.d)put(x.dataset.d);else if(x.dataset.m){const [y,m]=vmon.split('-').map(Number),n=new Date(y,m-1+ +x.dataset.m,1);vmon=n.getFullYear()+'-'+pad(n.getMonth()+1);draw()}
+    if(x.dataset.d)put(x.dataset.d);
+    else if(x.dataset.ym){ym=!ym;yy=+vmon.slice(0,4);draw()}
+    else if(x.dataset.mo){vmon=x.dataset.mo;ym=false;draw()}
+    else if(x.dataset.m){if(ym)yy+=+x.dataset.m;else{const [y,m]=vmon.split('-').map(Number),n=new Date(y,m-1+ +x.dataset.m,1);vmon=n.getFullYear()+'-'+pad(n.getMonth()+1)}draw()}
     else if(x.dataset.a==='ok')put(sel);else dpClose()};
   draw()}
 document.addEventListener('click',e=>{const i=e.target.closest&&e.target.closest('input.dpick');if(i){e.preventDefault();dpOpen(i)}});
