@@ -37,6 +37,10 @@ h2{font-size:19px;font-weight:700;margin:0 0 12px}
 .chipInd{position:fixed;z-index:49;width:3px;border-radius:2px;background:var(--green);pointer-events:none}
 .undoBar{position:fixed;z-index:60;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:14px;background:var(--ink);color:var(--bg);padding:8px 8px 8px 18px;border-radius:999px;font-size:15px;font-weight:600;box-shadow:0 10px 26px -6px rgba(0,0,0,.45);max-width:calc(100vw - 24px)}
 .undoBar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.undoBar button{font:inherit;font-size:15px;font-weight:800;flex:none;border:0;border-radius:999px;padding:9px 16px;background:var(--green);color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.colRow{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+.colSw{aspect-ratio:1;border-radius:50%;border:3px solid var(--bg);box-shadow:0 0 0 1px var(--line);cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent}
+.colSw.on{box-shadow:0 0 0 3px var(--ink)}
 .chip[data-id]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .rnIn{display:block;width:100%;font-size:20px!important;min-height:52px;margin-top:6px}
 .chip.del{border-style:dashed;color:var(--pinkInk);border-color:light-dark(#f0b8c8,#5a2335)}
@@ -308,7 +312,7 @@ h1{font-size:clamp(20px,3.6vw,28px)}
 <div class="band" id="mainView" hidden style="padding-top:12px">
   <div class="formWrap">
     <div class="panel">
-      <div class="row" style="justify-content:flex-end;align-items:baseline;margin-bottom:6px"><h2 id="formTitle" style="margin:0">내역 입력</h2><span class="miniBal" id="miniBal"></span></div>
+      <div class="row" style="display:none"><h2 id="formTitle" style="margin:0">내역 입력</h2><span class="miniBal" id="miniBal"></span></div>
       <form id="entryForm" autocomplete="off">
         <div class="seg"><button type="button" id="tIn" class="in">입금 (회비)</button><button type="button" id="tOut" class="out on">지출</button></div>
         <div class="two">
@@ -332,7 +336,7 @@ h1{font-size:clamp(20px,3.6vw,28px)}
 
   <section class="tsec" id="tsec" style="margin-top:24px">
     <div class="row" style="justify-content:space-between;align-items:baseline">
-      <h3 class="sub" style="margin:0"><span id="listTitle">입금 내역</span> <span id="cnt" style="font-weight:400;color:var(--mute);font-size:14px"></span></h3>
+      <h3 class="sub" style="display:none"><span id="listTitle">입금 내역</span> <span id="cnt"></span></h3>
       <button type="button" class="link" id="listAll">입금·지출 모두 보기</button>
     </div>
 <div class="prow"><div class="pwrap">
@@ -348,7 +352,7 @@ h1{font-size:clamp(20px,3.6vw,28px)}
   </section>
 
   <div class="foot" style="margin-top:24px">
-    <span>내역을 누르면 바로 고치거나 지울 수 있고, 길게 누르면 끌어서 다른 시간·날짜로 옮길 수 있어요. 위쪽 모임 이름을 길게 누르면 이름을 바꾸고, 길게 누른 채 옆으로 끌면 순서를 바꿀 수 있어요. <span style="opacity:.7">(앱 버전 12.11-30)</span></span>
+    <span>내역을 누르면 바로 고치거나 지울 수 있고, 길게 누르면 끌어서 다른 시간·날짜로 옮길 수 있어요. 위쪽 모임 이름을 길게 누르면 이름·색을 바꾸고, 길게 누른 채 옆으로 끌면 순서를 바꿀 수 있어요. <span style="opacity:.7">(앱 버전 12.11-31)</span></span>
   </div>
 </div>
 
@@ -411,7 +415,7 @@ function rows(){const g=curGroup();return g?entries.filter(e=>e.g===g.id).sort((
 
 function render(){
   const g=curGroup();
-  $('chips').innerHTML=groups.map(x=>`<button class="chip${g&&x.id===g.id?' on':''}" data-id="${esc(x.id)}">${esc(x.name)}</button>`).join('')+(groups.length?'<button class="chip add" id="addGroup">+ 모임</button><button class="chip del" id="delGroup">− 삭제</button>':'');
+  $('chips').innerHTML=groups.map(x=>{const c=gColor(x),on=g&&x.id===g.id;return `<button class="chip${on?' on':''}" data-id="${esc(x.id)}" style="${on?`background:${c};border-color:${c}`:`border-color:${c}66`}">${on?'':`<i class="cdot" style="background:${c}"></i>`}${esc(x.name)}</button>`}).join('')+(groups.length?'<button class="chip add" id="addGroup">+ 모임</button><button class="chip del" id="delGroup">− 삭제</button>':'');
   $('emptyView').hidden=!!g;$('mainView').hidden=!g||view!=='main';$('dailyView').hidden=!g||view!=='daily';$('tabs').hidden=!g;$('shareBtn').disabled=!g;
   $('xlsBtn').disabled=$('xlsAll').disabled=!g||!window.XLSX;
   if(!g)return;
@@ -602,19 +606,21 @@ function listInput(e){const f=e.target.dataset&&e.target.dataset.f;if(!f||!draft
 $('delEntry').onclick=()=>{if(!delArm){delArm=true;$('delEntry').textContent='한 번 더 누르면 삭제';return}
   dropEntry(editId);$('formMsg').textContent='삭제했어요.';resetForm();render()};
 
+const GCOL=[['#00a86b','초록'],['#2f6fde','파랑'],['#7c4ddb','보라'],['#e8780c','주황'],['#d6336c','분홍'],['#0e9aa7','청록'],['#9a6b3f','갈색'],['#5f6b76','회색']];
+const gColor=g=>g&&/^#[0-9a-f]{6}$/i.test(g.color||'')?g.color:'#00a86b';
 function addGroup(name){name=(name||'').trim();if(!name)return;
-  const id=newId('g');store.groups.push({id,name,at:new Date().toISOString()});cur=id;LS('hoebi.cur',cur);sync()}
+  const id=newId('g'),used=store.groups.map(gColor),color=GCOL.find(c=>!used.includes(c[0]))?.[0]||GCOL[store.groups.length%GCOL.length][0];store.groups.push({id,name,color,at:new Date().toISOString()});cur=id;LS('hoebi.cur',cur);sync()}
 $('firstForm').onsubmit=e=>{e.preventDefault();addGroup($('firstName').value)};
 const askGroup=()=>{const f=$('chips');if(f.querySelector('input'))return;const w=document.createElement('form');w.className='row';w.style.flex='none';w.innerHTML='<input placeholder="새 모임 이름" maxlength="30" style="width:11em;min-height:40px"><button class="btn solid" style="min-height:40px;padding:6px 14px">추가</button>';w.onsubmit=ev=>{ev.preventDefault();addGroup(w.querySelector('input').value)};f.appendChild(w);w.querySelector('input').focus()};
 $('chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;if(b.id==='addGroup'){askGroup();return}if(b.id==='delGroup'){askDelGroup();return}cur=b.dataset.id;LS('hoebi.cur',cur);resetForm();render()};
 /* 모임 이름 길게 눌러 바꾸기 */
 function askRename(id){const g=store.groups.find(x=>x.id===id);if(!g)return;dpClose();
-  const bk=document.createElement('div');bk.className='dpBack';bk.innerHTML=`<div class="dpBox delBox" role="dialog" aria-label="모임 이름 바꾸기"><p class="delT">모임 이름 바꾸기</p><p class="delD">지금 이름: <b style="color:var(--ink)">${esc(g.name)}</b></p><input class="rnIn" maxlength="30" autocomplete="off" aria-label="새 이름"><p class="delMsg" aria-live="polite"></p><div class="dpBtns"><button type="button" data-a="x">취소</button><button type="button" data-a="ok">저장</button></div></div>`;
+  const bk=document.createElement('div');bk.className='dpBack';bk.innerHTML=`<div class="dpBox delBox" role="dialog" aria-label="모임 이름 바꾸기"><p class="delT">모임 이름·색 바꾸기</p><p class="delD">지금 이름: <b style="color:var(--ink)">${esc(g.name)}</b></p><input class="rnIn" maxlength="30" autocomplete="off" aria-label="새 이름"><p class="delD" style="margin:14px 0 8px">모임 색</p><div class="colRow">${GCOL.map(([c,n])=>`<button type="button" class="colSw${gColor(g)===c?' on':''}" data-c="${c}" style="background:${c}" aria-label="${n}"></button>`).join('')}</div><p class="delMsg" aria-live="polite"></p><div class="dpBtns"><button type="button" data-a="x">취소</button><button type="button" data-a="ok">저장</button></div></div>`;
   document.body.appendChild(bk);dpEl=bk;const inp=bk.querySelector('.rnIn'),msg=bk.querySelector('.delMsg');inp.value=g.name;
-  const ok=()=>{const v=inp.value.trim();if(!v){msg.textContent='이름을 넣어 주세요.';return}if(store.groups.some(x=>x.id!==id&&x.name===v)){msg.textContent='같은 이름의 모임이 있어요.';return}
-    if(v!==g.name){const old=g.name;g.name=v;sync();status(`'${old}' → '${v}'로 이름을 바꿨어요.`)}dpClose()};
+  let col=gColor(g);const ok=()=>{const v=inp.value.trim();if(!v){msg.textContent='이름을 넣어 주세요.';return}if(store.groups.some(x=>x.id!==id&&x.name===v)){msg.textContent='같은 이름의 모임이 있어요.';return}
+    const nc=col!==gColor(g);if(v!==g.name||nc){const old=g.name;g.name=v;g.color=col;sync();status(v!==old?`'${old}' → '${v}'로 바꿨어요.`:`'${v}' 모임 색을 바꿨어요.`)}dpClose()};
   inp.oninput=()=>msg.textContent='';inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ok()}};
-  bk.onclick=e=>{e.stopPropagation();if(e.target===bk){dpClose();return}const x=e.target.closest('button');if(!x)return;if(x.dataset.a==='ok')ok();else dpClose()};
+  bk.onclick=e=>{e.stopPropagation();if(e.target===bk){dpClose();return}const x=e.target.closest('button');if(!x)return;if(x.dataset.c){col=x.dataset.c;bk.querySelectorAll('.colSw').forEach(b=>b.classList.toggle('on',b===x));return}if(x.dataset.a==='ok')ok();else dpClose()};
   setTimeout(()=>{inp.focus();inp.select()},50)}
 /* 모임 칩: 길게 눌러 손 떼면 이름 바꾸기, 길게 누른 채 옆으로 끌면 순서 바꾸기 */
 {let t=null,sx=0,sy=0,el=null,armed=false,drag=null,fired=false;const C=$('chips');
@@ -622,7 +628,7 @@ function askRename(id){const g=store.groups.find(x=>x.id===id);if(!g)return;dpCl
   const others=()=>[...C.querySelectorAll('.chip[data-id]')].filter(c=>c!==el);
   const slot=x=>{const o=others();let i=o.findIndex(c=>{const r=c.getBoundingClientRect();return r.left+r.width/2>x});return i<0?o.length:i};
   const start=(c,x,y)=>{reset();el=c;sx=x;sy=y;t=setTimeout(()=>{armed=true;fired=true;el.classList.add('chipArm');try{navigator.vibrate&&navigator.vibrate(25)}catch(_){}},550)};
-  const beginDrag=()=>{const r=el.getBoundingClientRect(),g=el.cloneNode(true);g.className='chip on chipGhost';g.style.left=r.left+'px';g.style.top=r.top+'px';document.body.appendChild(g);
+  const beginDrag=()=>{const r=el.getBoundingClientRect(),g=el.cloneNode(true);g.className='chip on chipGhost';{const gc=gColor(store.groups.find(x=>x.id===el.dataset.id));g.style.background=gc;g.style.borderColor=gc;g.querySelector('.cdot')?.remove()}g.style.left=r.left+'px';g.style.top=r.top+'px';document.body.appendChild(g);
     const ind=document.createElement('div');ind.className='chipInd';ind.style.top=(r.top-2)+'px';ind.style.height=(r.height+4)+'px';document.body.appendChild(ind);
     drag={g,ind,dx:sx-r.left};el.classList.add('chipSrc');el.classList.remove('chipArm')};
   const move=(x,y)=>{if(!el)return false;if(!armed){if(Math.hypot(x-sx,y-sy)>10)reset();return false}
