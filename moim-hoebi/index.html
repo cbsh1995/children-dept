@@ -32,6 +32,11 @@ h2{font-size:19px;font-weight:700;margin:0 0 12px}
 .chip.on{background:var(--green);border-color:var(--green);color:#fff;font-weight:700}
 .chip.add{border-style:dashed;color:var(--mute)}
 .chip,.dpBtns button,.dpBox .mpGrid button{-webkit-tap-highlight-color:transparent}
+.chip.chipArm{transform:scale(1.08);box-shadow:0 4px 12px rgba(0,0,0,.2)}.chip.chipSrc{opacity:.3}
+.chipGhost{position:fixed;z-index:50;margin:0;pointer-events:none;transform:scale(1.1);box-shadow:0 8px 20px rgba(0,0,0,.3)}
+.chipInd{position:fixed;z-index:49;width:3px;border-radius:2px;background:var(--green);pointer-events:none}
+.undoBar{position:fixed;z-index:60;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:14px;background:var(--ink);color:var(--bg);padding:8px 8px 8px 18px;border-radius:999px;font-size:15px;font-weight:600;box-shadow:0 10px 26px -6px rgba(0,0,0,.45);max-width:calc(100vw - 24px)}
+.undoBar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.undoBar button{font:inherit;font-size:15px;font-weight:800;flex:none;border:0;border-radius:999px;padding:9px 16px;background:var(--green);color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .chip[data-id]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .rnIn{display:block;width:100%;font-size:20px!important;min-height:52px;margin-top:6px}
 .chip.del{border-style:dashed;color:var(--pinkInk);border-color:light-dark(#f0b8c8,#5a2335)}
@@ -343,7 +348,7 @@ h1{font-size:clamp(20px,3.6vw,28px)}
   </section>
 
   <div class="foot" style="margin-top:24px">
-    <span>내역을 누르면 바로 고치거나 지울 수 있고, 길게 누르면 끌어서 다른 시간·날짜로 옮길 수 있어요. 위쪽 모임 이름을 길게 누르면 이름을 바꿀 수 있어요. <span style="opacity:.7">(앱 버전 12.11-29)</span></span>
+    <span>내역을 누르면 바로 고치거나 지울 수 있고, 길게 누르면 끌어서 다른 시간·날짜로 옮길 수 있어요. 위쪽 모임 이름을 길게 누르면 이름을 바꾸고, 길게 누른 채 옆으로 끌면 순서를 바꿀 수 있어요. <span style="opacity:.7">(앱 버전 12.11-30)</span></span>
   </div>
 </div>
 
@@ -550,7 +555,11 @@ $('fDate').addEventListener('change',render);
 $('fToday').onclick=()=>{const f=$('fDate');if(f.value!==today()){f.value=today();f.dispatchEvent(new Event('input',{bubbles:true}));f.dispatchEvent(new Event('change',{bubbles:true}))}};
 
 function putEntry(data,id){if(id){const i=store.entries.findIndex(x=>x.id===id);if(i>=0)store.entries[i]={...data,id};else store.entries.push({...data,id})}else store.entries.push({...data,id:newId()});sync()}
-function dropEntry(id){store.entries=store.entries.filter(x=>x.id!==id);sync()}
+let undoT=null;
+function dropEntry(id){const i=store.entries.findIndex(x=>x.id===id);if(i<0)return;const x=store.entries[i];store.entries.splice(i,1);sync();
+  document.querySelector('.undoBar')?.remove();clearTimeout(undoT);const bar=document.createElement('div');bar.className='undoBar';bar.innerHTML=`<span>'${esc(x.name)}' 지웠어요</span><button type="button">되돌리기</button>`;document.body.appendChild(bar);
+  bar.querySelector('button').onclick=()=>{bar.remove();clearTimeout(undoT);if(!store.entries.some(y=>y.id===x.id)){store.entries.splice(Math.min(i,store.entries.length),0,x);sync();status('되돌렸어요.')}};
+  undoT=setTimeout(()=>bar.remove(),6000)}
 
 $('entryForm').onsubmit=e=>{
   e.preventDefault();const g=curGroup();if(!g)return;
@@ -607,15 +616,32 @@ function askRename(id){const g=store.groups.find(x=>x.id===id);if(!g)return;dpCl
   inp.oninput=()=>msg.textContent='';inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ok()}};
   bk.onclick=e=>{e.stopPropagation();if(e.target===bk){dpClose();return}const x=e.target.closest('button');if(!x)return;if(x.dataset.a==='ok')ok();else dpClose()};
   setTimeout(()=>{inp.focus();inp.select()},50)}
-{let t=null,sx=0,sy=0,fired=false;const C=$('chips');
-  const start=(el,x,y)=>{clearTimeout(t);fired=false;sx=x;sy=y;t=setTimeout(()=>{fired=true;try{navigator.vibrate&&navigator.vibrate(25)}catch(_){}askRename(el.dataset.id)},550)};
+/* 모임 칩: 길게 눌러 손 떼면 이름 바꾸기, 길게 누른 채 옆으로 끌면 순서 바꾸기 */
+{let t=null,sx=0,sy=0,el=null,armed=false,drag=null,fired=false;const C=$('chips');
   const chip=e=>e.target.closest&&e.target.closest('.chip[data-id]');
+  const others=()=>[...C.querySelectorAll('.chip[data-id]')].filter(c=>c!==el);
+  const slot=x=>{const o=others();let i=o.findIndex(c=>{const r=c.getBoundingClientRect();return r.left+r.width/2>x});return i<0?o.length:i};
+  const start=(c,x,y)=>{reset();el=c;sx=x;sy=y;t=setTimeout(()=>{armed=true;fired=true;el.classList.add('chipArm');try{navigator.vibrate&&navigator.vibrate(25)}catch(_){}},550)};
+  const beginDrag=()=>{const r=el.getBoundingClientRect(),g=el.cloneNode(true);g.className='chip on chipGhost';g.style.left=r.left+'px';g.style.top=r.top+'px';document.body.appendChild(g);
+    const ind=document.createElement('div');ind.className='chipInd';ind.style.top=(r.top-2)+'px';ind.style.height=(r.height+4)+'px';document.body.appendChild(ind);
+    drag={g,ind,dx:sx-r.left};el.classList.add('chipSrc');el.classList.remove('chipArm')};
+  const move=(x,y)=>{if(!el)return false;if(!armed){if(Math.hypot(x-sx,y-sy)>10)reset();return false}
+    if(!drag){if(Math.abs(x-sx)<8)return true;beginDrag()}
+    drag.g.style.left=(x-drag.dx)+'px';const cr=C.getBoundingClientRect();if(x<cr.left+30)C.scrollLeft-=8;else if(x>cr.right-30)C.scrollLeft+=8;
+    const o=others(),i=slot(x);let ix;if(!o.length)ix=el.getBoundingClientRect().left;else if(i<o.length)ix=o[i].getBoundingClientRect().left-5;else ix=o[o.length-1].getBoundingClientRect().right+3;drag.ind.style.left=ix+'px';drag.i=i;return true};
+  const end=(x)=>{clearTimeout(t);if(!el)return;const id=el.dataset.id;
+    if(drag){const i=drag.i??slot(x);const ids=others().map(c=>c.dataset.id);ids.splice(i,0,id);const old=store.groups.map(g=>g.id).join();
+      store.groups.sort((a,b)=>ids.indexOf(a.id)-ids.indexOf(b.id));reset();if(store.groups.map(g=>g.id).join()!==old){sync();status('모임 순서를 바꿨어요.')}}
+    else if(armed){reset();askRename(id)}else reset()};
+  function reset(){clearTimeout(t);if(drag){drag.g.remove();drag.ind.remove()}if(el)el.classList.remove('chipSrc','chipArm');el=null;armed=false;drag=null}
   C.addEventListener('touchstart',e=>{const c=chip(e);if(c&&e.touches.length===1)start(c,e.touches[0].clientX,e.touches[0].clientY)},{passive:true});
-  C.addEventListener('touchmove',e=>{const q=e.touches[0];if(Math.hypot(q.clientX-sx,q.clientY-sy)>10)clearTimeout(t)},{passive:true});
-  C.addEventListener('touchend',e=>{clearTimeout(t);if(fired)e.preventDefault()});C.addEventListener('touchcancel',()=>clearTimeout(t));
-  C.addEventListener('mousedown',e=>{const c=chip(e);if(c&&!e.button)start(c,e.clientX,e.clientY)});C.addEventListener('mouseup',()=>clearTimeout(t));C.addEventListener('mouseleave',()=>clearTimeout(t));
+  C.addEventListener('touchmove',e=>{const q=e.touches[0];if(move(q.clientX,q.clientY)&&e.cancelable)e.preventDefault()},{passive:false});
+  C.addEventListener('touchend',e=>{const q=e.changedTouches[0];if(armed)e.preventDefault();end(q?q.clientX:0)});C.addEventListener('touchcancel',reset);
+  C.addEventListener('mousedown',e=>{const c=chip(e);if(c&&!e.button)start(c,e.clientX,e.clientY)});
+  document.addEventListener('mousemove',e=>{if(el&&move(e.clientX,e.clientY))e.preventDefault()});document.addEventListener('mouseup',e=>{if(el)end(e.clientX)});
   C.addEventListener('contextmenu',e=>{if(chip(e))e.preventDefault()});
-  C.addEventListener('click',e=>{if(fired){fired=false;e.stopImmediatePropagation();e.preventDefault()}},true)}
+  C.addEventListener('click',e=>{if(fired){fired=false;e.stopImmediatePropagation();e.preventDefault()}},true);
+  C.addEventListener('pointerdown',()=>{fired=false},true)}
 function askDelGroup(){const g=curGroup();if(!g)return;dpClose();const n=entries.filter(e=>e.g===g.id).length,code=String(Math.floor(Math.random()*10000)).padStart(4,'0');
   const bk=document.createElement('div');bk.className='dpBack';bk.innerHTML=`<div class="dpBox delBox" role="dialog" aria-label="모임 삭제"><p class="delT">'${esc(g.name)}' 모임 삭제</p><p class="delD">${n?`내역 <b>${n}건</b>까지 모두 지워지고, 되돌릴 수 없어요.`:'이 모임을 지워요. 되돌릴 수 없어요.'}</p><p class="delD">지우기 전에 <b>전체 장부 백업 파일</b>을 자동으로 내려받아요.</p><p class="delD">삭제하려면 아래 번호를 그대로 입력하세요.</p><div class="delCode">${code}</div><input class="delIn" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="번호 4자리" aria-label="삭제 번호"><p class="delMsg" aria-live="polite"></p><div class="dpBtns"><button type="button" data-a="x">취소</button><button type="button" data-a="del" class="delGo" disabled>삭제</button></div></div>`;
   document.body.appendChild(bk);dpEl=bk;const inp=bk.querySelector('.delIn'),go=bk.querySelector('.delGo'),msg=bk.querySelector('.delMsg');
