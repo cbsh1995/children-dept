@@ -56,7 +56,7 @@ input{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1
 input:focus{outline:2px solid var(--green);outline-offset:1px;border-color:var(--green)}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 @media(max-width:560px){.two{grid-template-columns:minmax(0,1fr)}}
-input[type=date]{display:block;min-width:100%;font-size:17px;padding-right:8px}
+input.dpick{display:block;min-width:100%;font-size:17px;cursor:pointer;caret-color:transparent;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3C/svg%3E") no-repeat right 10px center/18px;padding-right:36px}
 .amt{font-size:22px;font-weight:700;text-align:right}
 .amtRow{display:flex;gap:10px;align-items:end}
 select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px 8px;min-height:52px}
@@ -145,7 +145,7 @@ h2{font-size:17px}
 form{gap:8px}
 label{font-size:12px;gap:2px;font-weight:500}
 input,select{min-height:40px;border-radius:var(--r);border-width:1px;padding:6px 11px}
-input[type=date]{font-size:16px}
+input.dpick{font-size:16px}
 .amt{font-size:18px}
 .amtRow select,.amtRow input{height:42px;min-height:42px}
 .seg{border:0;background:var(--panel);padding:3px;border-radius:14px;gap:4px}
@@ -200,6 +200,13 @@ h1{font-size:clamp(20px,3.6vw,28px)}
 .dgrid7 button.inr{background:light-dark(#e3f6ed,#0d3322);border-color:transparent}
 .pop{position:fixed;z-index:20;background:var(--bg);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 32px -8px rgba(0,0,0,.28);padding:12px;width:min(300px,calc(100vw - 24px))}
 .pop .mpGrid button{min-height:44px}
+.dpBack{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.42);display:flex;align-items:center;justify-content:center;padding:16px}
+.dpBox{background:var(--bg);color:var(--ink);border-radius:20px;padding:16px 14px 10px;width:min(340px,100%);box-shadow:0 20px 48px -12px rgba(0,0,0,.45)}
+.dpBox .dpSel{font-size:14px;color:var(--mute);margin:0 4px 8px}.dpBox .dpSel b{color:var(--ink);font-size:20px;font-weight:900;display:block;margin-top:2px}
+.dpBox .mpGrid button{min-height:42px;font-size:15px}
+.dpBox .dpBtns{display:grid;grid-template-columns:1fr 1fr;margin-top:10px;border-top:1px solid var(--line)}
+.dpBox .dpBtns button{font:inherit;font-size:16px;font-weight:700;background:none;border:0;color:var(--greenInk);min-height:50px;cursor:pointer}
+.dpBox .dpBtns button+button{border-left:1px solid var(--line)}
 .lblBtn{font:inherit;font-size:inherit;font-weight:inherit;letter-spacing:inherit;color:inherit;background:none;border:0;border-bottom:2px dashed var(--line);border-radius:0;padding:0 2px;cursor:pointer;white-space:nowrap}
 .lblBtn:hover{border-bottom-color:var(--ink)}
 .mpNote{font-size:12.5px;color:var(--mute);margin:10px 0 0}
@@ -221,7 +228,7 @@ h1{font-size:clamp(20px,3.6vw,28px)}
 .mdA{font-weight:700;color:var(--pinkInk);white-space:nowrap;font-variant-numeric:tabular-nums}
 .dmrow{align-items:center;justify-content:space-between;margin-bottom:12px}
 .drange{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px;margin-bottom:12px}
-.drange input[type=date]{display:block;min-width:0;width:100%;min-height:42px;font-size:15px;padding:6px 8px}
+.drange input.dpick{background-size:15px;background-position:right 6px center;padding-right:24px!important;display:block;min-width:0;width:100%;min-height:42px;font-size:15px;padding:6px 8px}
 .drange span{color:var(--mute);font-weight:700}
 .shareMini{display:inline-flex;align-items:center;gap:4px;font:inherit;font-size:13px;font-weight:700;border:0;border-radius:99px;background:#fee500;color:#191919;padding:5px 11px 5px 9px;min-height:32px;cursor:pointer}
 .shareMini svg{width:15px;height:15px}
@@ -280,7 +287,7 @@ h1{font-size:clamp(20px,3.6vw,28px)}
       <form id="entryForm" autocomplete="off">
         <div class="seg"><button type="button" id="tIn" class="in">입금 (회비)</button><button type="button" id="tOut" class="out on">지출</button></div>
         <div class="two">
-          <label>날짜<input type="date" id="fDate" required></label>
+          <label>날짜<input type="text" class="dpick" readonly inputmode="none" id="fDate" required></label>
           <label><span id="nameLbl">회원 이름</span><input id="fName" required maxlength="40" autocomplete="off" list="names"></label>
         </div>
         <datalist id="names"></datalist>
@@ -316,7 +323,7 @@ h1{font-size:clamp(20px,3.6vw,28px)}
   </section>
 
   <div class="foot" style="margin-top:24px">
-    <span>내역을 누르면 그 자리에서 바로 고치거나 지울 수 있어요. <span style="opacity:.7">(앱 버전 12.11-22)</span></span>
+    <span>내역을 누르면 그 자리에서 바로 고치거나 지울 수 있어요. <span style="opacity:.7">(앱 버전 12.11-23)</span></span>
     <span><button class="link" id="addGroup2">모임 추가</button> · <button class="link danger" id="delGroup">이 모임 삭제</button></span>
   </div>
 </div>
@@ -330,7 +337,7 @@ h1{font-size:clamp(20px,3.6vw,28px)}
   </section>
   <h2 id="dailyHead" style="font-size:22px;font-weight:900;margin:0 0 12px">날짜별 현황</h2>
   <div class="row dmrow"><div class="fseg dmode" id="dMode"><button type="button" data-k="month" class="on">월 단위</button><button type="button" data-k="range">기간 정하기</button></div><button type="button" class="shareMini" id="drShare" aria-label="이 기간 카톡 공유"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5C6.8 3.5 2.6 6.8 2.6 10.9c0 2.6 1.7 4.9 4.3 6.2l-.9 3.4c-.1.3.3.6.6.4l4-2.7c.5.1.9.1 1.4.1 5.2 0 9.4-3.3 9.4-7.4S17.2 3.5 12 3.5z" fill="currentColor"/></svg>공유</button></div>
-  <div class="drange" id="dRange" hidden><input type="date" id="dF" aria-label="시작 날짜"><span>~</span><input type="date" id="dT" aria-label="끝 날짜"></div>
+  <div class="drange" id="dRange" hidden><input type="text" class="dpick" readonly inputmode="none" id="dF" aria-label="시작 날짜"><span>~</span><input type="text" class="dpick" readonly inputmode="none" id="dT" aria-label="끝 날짜"></div>
   <div class="dhead">
     <div class="mnav" id="mNav"><button class="nav" id="mPrev" aria-label="이전 달">‹</button><b><button type="button" class="lblBtn" id="mLblY" aria-haspopup="true"></button> <button type="button" class="lblBtn" id="mLblM" aria-haspopup="true"></button></b><button class="nav" id="mNext" aria-label="다음 달">›</button></div>
     <div class="fseg" id="dFilt"><button type="button" data-f="out" class="on">지출만</button><button type="button" data-f="all">입금·지출</button></div>
@@ -545,7 +552,7 @@ let inl=null,draft=null,inlArm=false;
 const CURN={KRW:'원 ₩',USD:'달러 $',THB:'바트 ฿',VND:'동 ₫',PHP:'페소 ₱',JPY:'엔 ¥',CNY:'위안 元',EUR:'유로 €'};
 function holdList(){const a=document.activeElement;return !!(inl&&a&&a.closest&&a.closest('li.edit'))}
 function edRow(){const d=draft,o=(v,l,s)=>`<option value="${v}"${s===v?' selected':''}>${l}</option>`;
-  return `<li class="edit"><div class="eg"><select data-f="type">${o('in','입금',d.type)}${o('out','지출',d.type)}</select><input type="date" data-f="date" value="${esc(d.date)}"><input data-f="name" class="w2" value="${esc(d.name)}" placeholder="이름 / 항목"><select data-f="cur">${Object.keys(CURN).map(c=>o(c,CURN[c],d.cur)).join('')}</select><input data-f="famt" inputmode="decimal" class="amt" value="${esc(d.famt)}" placeholder="금액">${d.cur!=='KRW'?`<input data-f="rate" class="w2" inputmode="decimal" value="${esc(d.rate)}" placeholder="환율: 1${CUR[d.cur]}은 몇 원">`:''}<input data-f="memo" class="w2" value="${esc(d.memo)}" placeholder="메모"></div><p class="msg" data-m></p><div class="row" style="align-items:center"><button type="button" class="btn solid" data-act="save" style="flex:1">저장</button><button type="button" class="btn" data-act="cancel">취소</button><button type="button" class="link danger" data-act="del">${inlArm?'한 번 더 누르면 삭제':'삭제'}</button></div></li>`}
+  return `<li class="edit"><div class="eg"><select data-f="type">${o('in','입금',d.type)}${o('out','지출',d.type)}</select><input type="text" class="dpick" readonly inputmode="none" data-f="date" value="${esc(d.date)}"><input data-f="name" class="w2" value="${esc(d.name)}" placeholder="이름 / 항목"><select data-f="cur">${Object.keys(CURN).map(c=>o(c,CURN[c],d.cur)).join('')}</select><input data-f="famt" inputmode="decimal" class="amt" value="${esc(d.famt)}" placeholder="금액">${d.cur!=='KRW'?`<input data-f="rate" class="w2" inputmode="decimal" value="${esc(d.rate)}" placeholder="환율: 1${CUR[d.cur]}은 몇 원">`:''}<input data-f="memo" class="w2" value="${esc(d.memo)}" placeholder="메모"></div><p class="msg" data-m></p><div class="row" style="align-items:center"><button type="button" class="btn solid" data-act="save" style="flex:1">저장</button><button type="button" class="btn" data-act="cancel">취소</button><button type="button" class="link danger" data-act="del">${inlArm?'한 번 더 누르면 삭제':'삭제'}</button></div></li>`}
 function startInline(id){const x=entries.find(y=>y.id===id);if(!x)return;const xf=x.cur&&x.cur!=='KRW';
   draft={type:x.type,date:x.date,name:x.name,cur:xf?x.cur:'KRW',famt:String(xf?x.famt:x.amount),rate:xf?String(x.rate):'',memo:x.memo||''};inl=id;inlArm=false;render()}
 function listClick(e){const ed=e.target.closest('li.edit');
@@ -801,6 +808,23 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 groups=[...store.groups];entries=[...store.entries];
 status('');render();
 window.addEventListener('load',()=>render());
+/* 날짜 고르기 창: 날짜를 누르면 바로 넣고 닫힘 (취소·설정만) */
+let dpEl=null;
+function dpClose(){if(dpEl){dpEl.remove();dpEl=null}}
+function dpOpen(inp){dpClose();const t=today(),v=/^\d{4}-\d\d-\d\d$/.test(inp.value)?inp.value:t;let sel=v,vmon=v.slice(0,7);const mx=inp.max||'';
+  const b=document.createElement('div');b.className='dpBack';b.innerHTML='<div class="dpBox" role="dialog" aria-label="날짜 선택"></div>';document.body.appendChild(b);dpEl=b;const box=b.firstChild;
+  const fmt=d=>{const [y,m,dd]=d.split('-').map(Number);return y+'년 '+m+'월 '+dd+'일 ('+WD[new Date(y,m-1,dd).getDay()]+')'};
+  const draw=()=>{const [y,m]=vmon.split('-').map(Number),first=new Date(y,m-1,1).getDay(),dim=new Date(y,m,0).getDate();
+    let h=WD.map((w,i)=>`<span class="wd${i===0?' sun':''}">${w}</span>`).join('')+'<span></span>'.repeat(first);
+    for(let i=1;i<=dim;i++){const d=vmon+'-'+pad(i);h+=`<button type="button" data-d="${d}" class="${d===t?'cur ':''}${d===sel?'sel':''}"${mx&&d>mx?' disabled':''}>${i}</button>`}
+    box.innerHTML=`<p class="dpSel">${esc(inp.getAttribute('aria-label')||'날짜')}<b>${fmt(sel)}</b></p><div class="mpHead"><button type="button" class="nav" data-m="-1" aria-label="이전 달">‹</button><b>${y}년 ${m}월</b><button type="button" class="nav" data-m="1" aria-label="다음 달"${mx&&vmon>=mx.slice(0,7)?' disabled':''}>›</button></div><div class="mpGrid dgrid7">${h}</div><div class="dpBtns"><button type="button" data-a="x">취소</button><button type="button" data-a="ok">설정</button></div>`};
+  const put=d=>{dpClose();if(inp.value!==d){inp.value=d;inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}))}};
+  b.onclick=e=>{e.stopPropagation();if(e.target===b){dpClose();return}const x=e.target.closest('button');if(!x||x.disabled)return;
+    if(x.dataset.d)put(x.dataset.d);else if(x.dataset.m){const [y,m]=vmon.split('-').map(Number),n=new Date(y,m-1+ +x.dataset.m,1);vmon=n.getFullYear()+'-'+pad(n.getMonth()+1);draw()}
+    else if(x.dataset.a==='ok')put(sel);else dpClose()};
+  draw()}
+document.addEventListener('click',e=>{const i=e.target.closest&&e.target.closest('input.dpick');if(i){e.preventDefault();dpOpen(i)}});
+document.addEventListener('keydown',e=>{if(!dpEl&&e.target.matches&&e.target.matches('input.dpick')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();dpOpen(e.target)}else if(dpEl&&e.key==='Escape')dpClose()});
 }
 </script>
 </body>
