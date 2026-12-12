@@ -79,6 +79,9 @@ select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:
 .list{list-style:none;margin:0;padding:0}
 .list li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 4px;border-bottom:1px solid var(--line);cursor:pointer}
 .list li:hover{background:var(--panel)}
+.list li.ptot{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;cursor:default;background:light-dark(#fdeef3,#2a0f19);border:0;border-radius:12px;padding:12px 14px;margin-bottom:8px;font-size:17px;font-weight:800}
+.list li.ptot.in,.list li.ptot.in:hover{background:light-dark(#e3f6ed,#0d3322)}.list li.ptot.all,.list li.ptot.all:hover{background:var(--panel)}
+.list li.ptot:hover{background:light-dark(#fdeef3,#2a0f19)}.list li.ptot small{font-size:14px;font-weight:500;color:var(--mute);margin-left:4px}.list li.ptot .money{font-size:19px;font-weight:900}
 .list li[data-id]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .list li.dragSrc{opacity:.25}
 .dragGhost{position:fixed;z-index:50;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 10px;background:var(--bg);border:2px solid var(--green);border-radius:12px;box-shadow:0 14px 30px -8px rgba(0,0,0,.4);pointer-events:none;transform:scale(1.03);list-style:none}
@@ -352,7 +355,7 @@ h1{font-size:clamp(20px,3.6vw,28px)}
   </section>
 
   <div class="foot" style="margin-top:24px">
-    <span>내역을 누르면 바로 고치거나 지울 수 있고, 길게 누르면 끌어서 다른 시간·날짜로 옮길 수 있어요. 위쪽 모임 이름을 길게 누르면 이름·색을 바꾸고, 길게 누른 채 옆으로 끌면 순서를 바꿀 수 있어요. <span style="opacity:.7">(앱 버전 12.11-34)</span></span>
+    <span>내역을 누르면 바로 고치거나 지울 수 있고, 길게 누르면 끌어서 다른 시간·날짜로 옮길 수 있어요. 위쪽 모임 이름을 길게 누르면 이름·색을 바꾸고, 길게 누른 채 옆으로 끌면 순서를 바꿀 수 있어요. <span style="opacity:.7">(앱 버전 12.11-35)</span></span>
   </div>
 </div>
 
@@ -449,6 +452,7 @@ function render(){
         const tot=listAll?`<span class="money in">+${won(sumT(ds,'in'))}</span> · <span class="money out">−${won(sumT(ds,'out'))}</span>`:`<span class="money ${type}">${won(ds.reduce((a,x)=>a+x.amount,0))}</span>`;
         html+=`<li class="dhd" data-d="${e.date}"><b>${listPer!=='month'&&e.date.slice(0,4)!==today().slice(0,4)?String(dt.getFullYear()).slice(2)+'년 ':''}${dt.getMonth()+1}월 ${dt.getDate()}일 (${WD[dt.getDay()]})</b><span>${ds.length}건 · ${tot}</span></li>`}
       html+=e.id===inl?edRow():`<li data-id="${esc(e.id)}"><span class="dt">${hm(e.at)}</span><span><span class="nm">${esc(e.name)}</span>${note(e)}</span><span class="money ${e.type}">${e.type==='in'?'+':'−'}${won(e.amount)}</span></li>`});
+    if(listPer==='range'&&lr.length){const tt=listAll?`<span class="money in">+${won(sumT(lr,'in'))}</span> · <span class="money out">−${won(sumT(lr,'out'))}</span>`:`<b class="money ${type}">${won(lr.reduce((a,x)=>a+x.amount,0))}</b>`;html=`<li class="ptot ${listAll?'all':type}"><span>${rangeLbl()} 합계 <small>${lr.length}건</small></span><span>${tt}</span></li>`+html}
     $('list').innerHTML=lr.length?html:`<li class="empty" style="cursor:default">${listPer==='month'?(listDay===today()?'오늘':dayLbl(listDay)+'에'):listPer==='range'?'이 기간에':'아직'} ${listAll?'':tl+' '}내역이 없어요.${listPer==='month'&&stepDay(-1,lbase)?' ‹ 를 누르면 이전 내역으로 가요.':''}</li>`;}
   const names=[...new Set(r.filter(e=>e.type===type).map(e=>e.name))];
   $('names').innerHTML=names.map(n=>`<option value="${esc(n)}">`).join('');
