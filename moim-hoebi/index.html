@@ -352,7 +352,7 @@ h1{font-size:clamp(20px,3.6vw,28px)}
   </section>
 
   <div class="foot" style="margin-top:24px">
-    <span>내역을 누르면 바로 고치거나 지울 수 있고, 길게 누르면 끌어서 다른 시간·날짜로 옮길 수 있어요. 위쪽 모임 이름을 길게 누르면 이름·색을 바꾸고, 길게 누른 채 옆으로 끌면 순서를 바꿀 수 있어요. <span style="opacity:.7">(앱 버전 12.11-32)</span></span>
+    <span>내역을 누르면 바로 고치거나 지울 수 있고, 길게 누르면 끌어서 다른 시간·날짜로 옮길 수 있어요. 위쪽 모임 이름을 길게 누르면 이름·색을 바꾸고, 길게 누른 채 옆으로 끌면 순서를 바꿀 수 있어요. <span style="opacity:.7">(앱 버전 12.11-33)</span></span>
   </div>
 </div>
 
@@ -611,7 +611,7 @@ const gColor=g=>g&&/^#[0-9a-f]{6}$/i.test(g.color||'')?g.color:'#00a86b';
 function addGroup(name){name=(name||'').trim();if(!name)return;
   const id=newId('g'),used=store.groups.map(gColor),color=GCOL.find(c=>!used.includes(c[0]))?.[0]||GCOL[store.groups.length%GCOL.length][0];store.groups.push({id,name,color,at:new Date().toISOString()});cur=id;LS('hoebi.cur',cur);sync()}
 $('firstForm').onsubmit=e=>{e.preventDefault();addGroup($('firstName').value)};
-const askGroup=()=>{const f=$('chips');if(f.querySelector('input'))return;const w=document.createElement('form');w.className='row';w.style.flex='none';w.style.flexWrap='nowrap';w.style.alignItems='center';['delGroup','addGroup'].forEach(k=>{const b=$(k);if(b)b.hidden=true});w.innerHTML='<input placeholder="새 모임 이름" maxlength="30" style="width:10em;min-height:40px;height:40px;padding:6px 12px;font-size:16px"><button class="btn solid" style="min-height:40px;height:40px;padding:6px 16px;white-space:nowrap;flex:none">추가</button>';w.onsubmit=ev=>{ev.preventDefault();addGroup(w.querySelector('input').value)};f.appendChild(w);f.scrollLeft=f.scrollWidth;w.querySelector('input').focus()};
+const askGroup=()=>{const f=$('chips');if(f.querySelector('input'))return;const w=document.createElement('form');w.className='row';w.style.flex='1';w.style.minWidth='0';w.style.flexWrap='nowrap';w.style.alignItems='center';f.querySelectorAll('.chip').forEach(b=>b.hidden=true);w.innerHTML='<input placeholder="새 모임 이름" maxlength="30" style="flex:1;min-width:0;width:auto;min-height:40px;height:40px;padding:6px 12px;font-size:16px"><button class="btn solid" style="min-height:40px;height:40px;padding:6px 16px;white-space:nowrap;flex:none">추가</button><button type="button" class="btn" data-x="1" style="min-height:40px;height:40px;padding:6px 16px;white-space:nowrap;flex:none">취소</button>';w.onsubmit=ev=>{ev.preventDefault();addGroup(w.querySelector('input').value)};w.querySelector('[data-x]').onclick=()=>{w.remove();f.querySelectorAll('.chip').forEach(b=>b.hidden=false)};f.appendChild(w);f.scrollLeft=0;w.querySelector('input').focus()};
 $('chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;if(b.id==='addGroup'){askGroup();return}if(b.id==='delGroup'){askDelGroup();return}cur=b.dataset.id;LS('hoebi.cur',cur);resetForm();render()};
 /* 모임 이름 길게 눌러 바꾸기 */
 function askRename(id){const g=store.groups.find(x=>x.id===id);if(!g)return;dpClose();
