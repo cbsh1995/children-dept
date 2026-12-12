@@ -66,6 +66,13 @@ select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:
 .list{list-style:none;margin:0;padding:0}
 .list li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 4px;border-bottom:1px solid var(--line);cursor:pointer}
 .list li:hover{background:var(--panel)}
+.list li[data-id]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.list li.dragSrc{opacity:.25}
+.dragGhost{position:fixed;z-index:50;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 10px;background:var(--bg);border:2px solid var(--green);border-radius:12px;box-shadow:0 14px 30px -8px rgba(0,0,0,.4);pointer-events:none;transform:scale(1.03);list-style:none}
+.dropInd{position:fixed;z-index:49;height:4px;margin-top:-2px;border-radius:2px;background:var(--green);pointer-events:none}
+.dropInd::before{content:"";position:absolute;left:-5px;top:-4px;width:12px;height:12px;border-radius:50%;background:var(--green)}
+.dropTip.toast{top:auto;bottom:calc(28px + env(safe-area-inset-bottom));background:var(--green);color:#fff;white-space:normal;text-align:center;width:max-content;max-width:calc(100vw - 32px)}
+.dropTip{position:fixed;z-index:51;left:50%;transform:translateX(-50%);top:calc(14px + env(safe-area-inset-top));background:var(--ink);color:var(--bg);font-size:15px;font-weight:700;padding:10px 16px;border-radius:999px;pointer-events:none;white-space:nowrap}
 .dt{font-size:13px;color:var(--mute);white-space:nowrap;width:3.6em}
 .nm{font-weight:500}.memo{font-size:13px;color:var(--mute);display:block;overflow-wrap:anywhere}
 .money{font-weight:700;white-space:nowrap;text-align:right}
@@ -325,7 +332,7 @@ h1{font-size:clamp(20px,3.6vw,28px)}
   </section>
 
   <div class="foot" style="margin-top:24px">
-    <span>내역을 누르면 그 자리에서 바로 고치거나 지울 수 있어요. <span style="opacity:.7">(앱 버전 12.11-24)</span></span>
+    <span>내역을 누르면 바로 고치거나 지울 수 있고, 길게 누르면 끌어서 다른 시간·날짜로 옮길 수 있어요. <span style="opacity:.7">(앱 버전 12.11-25)</span></span>
     <span><button class="link" id="addGroup2">모임 추가</button> · <button class="link danger" id="delGroup">이 모임 삭제</button></span>
   </div>
 </div>
@@ -422,7 +429,7 @@ function render(){
   if(!holdList()){let html='',prev='';
     lr.forEach(e=>{if(e.date!==prev){prev=e.date;const ds=lr.filter(x=>x.date===e.date),dt=new Date(+e.date.slice(0,4),+e.date.slice(5,7)-1,+e.date.slice(8));
         const tot=listAll?`<span class="money in">+${won(sumT(ds,'in'))}</span> · <span class="money out">−${won(sumT(ds,'out'))}</span>`:`<span class="money ${type}">${won(ds.reduce((a,x)=>a+x.amount,0))}</span>`;
-        html+=`<li class="dhd"><b>${listPer!=='month'&&e.date.slice(0,4)!==today().slice(0,4)?String(dt.getFullYear()).slice(2)+'년 ':''}${dt.getMonth()+1}월 ${dt.getDate()}일 (${WD[dt.getDay()]})</b><span>${ds.length}건 · ${tot}</span></li>`}
+        html+=`<li class="dhd" data-d="${e.date}"><b>${listPer!=='month'&&e.date.slice(0,4)!==today().slice(0,4)?String(dt.getFullYear()).slice(2)+'년 ':''}${dt.getMonth()+1}월 ${dt.getDate()}일 (${WD[dt.getDay()]})</b><span>${ds.length}건 · ${tot}</span></li>`}
       html+=e.id===inl?edRow():`<li data-id="${esc(e.id)}"><span class="dt">${hm(e.at)}</span><span><span class="nm">${esc(e.name)}</span>${note(e)}</span><span class="money ${e.type}">${e.type==='in'?'+':'−'}${won(e.amount)}</span></li>`});
     $('list').innerHTML=lr.length?html:`<li class="empty" style="cursor:default">${listPer==='month'?(listDay===today()?'오늘':dayLbl(listDay)+'에'):listPer==='range'?'이 기간에':'아직'} ${listAll?'':tl+' '}내역이 없어요.${listPer==='month'&&stepDay(-1,lbase)?' ‹ 를 누르면 이전 내역으로 가요.':''}</li>`;}
   const names=[...new Set(r.filter(e=>e.type===type).map(e=>e.name))];
@@ -557,7 +564,7 @@ function edRow(){const d=draft,o=(v,l,s)=>`<option value="${v}"${s===v?' selecte
   return `<li class="edit"><div class="eg"><select data-f="type">${o('in','입금',d.type)}${o('out','지출',d.type)}</select><input type="text" class="dpick" readonly inputmode="none" data-f="date" aria-label="날짜" value="${esc(dpTxt(d.date))}"><input data-f="name" class="w2" value="${esc(d.name)}" placeholder="이름 / 항목"><select data-f="cur">${Object.keys(CURN).map(c=>o(c,CURN[c],d.cur)).join('')}</select><input data-f="famt" inputmode="decimal" class="amt" value="${esc(d.famt)}" placeholder="금액">${d.cur!=='KRW'?`<input data-f="rate" class="w2" inputmode="decimal" value="${esc(d.rate)}" placeholder="환율: 1${CUR[d.cur]}은 몇 원">`:''}<input data-f="memo" class="w2" value="${esc(d.memo)}" placeholder="메모"></div><p class="msg" data-m></p><div class="row" style="align-items:center"><button type="button" class="btn solid" data-act="save" style="flex:1">저장</button><button type="button" class="btn" data-act="cancel">취소</button><button type="button" class="link danger" data-act="del">${inlArm?'한 번 더 누르면 삭제':'삭제'}</button></div></li>`}
 function startInline(id){const x=entries.find(y=>y.id===id);if(!x)return;const xf=x.cur&&x.cur!=='KRW';
   draft={type:x.type,date:x.date,name:x.name,cur:xf?x.cur:'KRW',famt:String(xf?x.famt:x.amount),rate:xf?String(x.rate):'',memo:x.memo||''};inl=id;inlArm=false;render()}
-function listClick(e){const ed=e.target.closest('li.edit');
+function listClick(e){if(lpJust)return;const ed=e.target.closest('li.edit');
   if(ed){const a=e.target.closest('[data-act]')?.dataset.act;if(!a)return;const msg=ed.querySelector('[data-m]');
     if(a==='cancel'){inl=null;render();return}
     if(a==='del'){if(!inlArm){inlArm=true;e.target.textContent='한 번 더 누르면 삭제';return}const id=inl;inl=null;dropEntry(id);status('삭제했어요.');return}
@@ -810,6 +817,36 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 groups=[...store.groups];entries=[...store.entries];
 status('');render();
 window.addEventListener('load',()=>render());
+/* 길게 눌러 끌어서 다른 시간·날짜로 옮기기 */
+let lp=null,lpJust=false;
+function lpEls(){return [...$('list').children].filter(e=>e!==lp.li&&(e.dataset.id||e.classList.contains('dhd')))}
+function lpStart(li,x,y){lpEnd(true);lp={li,x,y,cy:y,active:false};lp.timer=setTimeout(lpActivate,450)}
+function lpActivate(){if(!lp)return;const li=lp.li,r=li.getBoundingClientRect();lp.active=true;try{navigator.vibrate&&navigator.vibrate(25)}catch(_){}
+  const g=document.createElement('div');g.className='dragGhost';g.innerHTML=li.innerHTML;g.style.left=r.left+'px';g.style.width=r.width+'px';document.body.appendChild(g);lp.g=g;lp.dy=lp.y-r.top;
+  const ind=document.createElement('div');ind.className='dropInd';document.body.appendChild(ind);lp.ind=ind;
+  const tip=document.createElement('div');tip.className='dropTip';document.body.appendChild(tip);lp.tip=tip;
+  li.classList.add('dragSrc');lpPos();const loop=()=>{if(!lp||!lp.active)return;const m=70,h=innerHeight;let v=0;if(!lp.moved);else if(lp.cy<m)v=-(m-lp.cy)/4;else if(lp.cy>h-m)v=(lp.cy-(h-m))/4;if(v){scrollBy(0,v);lpPos()}lp.raf=requestAnimationFrame(loop)};loop()}
+function lpCalc(){const els=lpEls();let i=els.findIndex(e=>{const r=e.getBoundingClientRect();return r.top+r.height/2>lp.cy});if(i<0)i=els.length;if(i===0&&els[0]&&els[0].classList.contains('dhd'))i=1;
+  let date='';for(let k=i-1;k>=0;k--)if(els[k].dataset.d){date=els[k].dataset.d;break}
+  const fe=el=>el&&el.dataset.id?entries.find(x=>x.id===el.dataset.id):null,A=fe(els[i-1]),B=fe(els[i]),x=entries.find(e=>e.id===lp.li.dataset.id);if(!date)date=x.date;
+  let ms=new Date(x.at).getTime();const ta=A&&new Date(A.at).getTime(),tb=B&&new Date(B.at).getTime();
+  if(A&&B)ms=Math.round((ta+tb)/2);else if(A)ms=ta-60000;else if(B)ms=tb+60000;
+  const same=els[i-1]===lp.li.previousElementSibling&&els[i]===nextSkip(lp.li);
+  return {els,i,date,ms,x,same}}
+function nextSkip(li){let n=li.nextElementSibling;return n}
+function lpPos(){if(!lp||!lp.active)return;lp.g.style.top=(lp.cy-lp.dy)+'px';const c=lpCalc(),lr=$('list').getBoundingClientRect(),el=c.els[c.i],pe=c.els[c.i-1];
+  const y=el?el.getBoundingClientRect().top:(pe?pe.getBoundingClientRect().bottom:lr.top);lp.ind.style.top=y+'px';lp.ind.style.left=(lr.left+6)+'px';lp.ind.style.width=(lr.width-12)+'px';
+  const dt=new Date(+c.date.slice(0,4),+c.date.slice(5,7)-1,+c.date.slice(8));lp.tip.textContent=c.same?'놓을 곳으로 끌어 주세요':`${dt.getMonth()+1}월 ${dt.getDate()}일 (${WD[dt.getDay()]}) ${hm(new Date(c.ms).toISOString())}로 옮기기`}
+function lpMove(x,y){if(!lp)return false;if(!lp.active){if(Math.hypot(x-lp.x,y-lp.y)>10)lpEnd(true);return false}if(Math.abs(y-lp.y)>8)lp.moved=true;lp.cy=y;lpPos();return true}
+function lpEnd(cancel){if(!lp)return;clearTimeout(lp.timer);const was=lp.active;let c=null;if(was){cancelAnimationFrame(lp.raf);if(!cancel)c=lpCalc();lp.g.remove();lp.ind.remove();lp.tip.remove();lp.li.classList.remove('dragSrc');lpJust=true;setTimeout(()=>lpJust=false,350)}lp=null;
+  if(c&&!c.same){const {x,date,ms}=c,{id,...rest}=x;putEntry({...rest,date,at:new Date(ms).toISOString()},id);const dt=new Date(+date.slice(0,4),+date.slice(5,7)-1,+date.slice(8));const m=`${x.name} → ${dt.getMonth()+1}월 ${dt.getDate()}일 ${hm(new Date(ms).toISOString())}로 옮겼어요.`;const t=document.createElement('div');t.className='dropTip toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2200)}}
+{const L=$('list');
+  L.addEventListener('touchstart',e=>{const li=e.target.closest('li[data-id]');if(!li||e.touches.length>1)return;const t=e.touches[0];lpStart(li,t.clientX,t.clientY)},{passive:true});
+  L.addEventListener('touchmove',e=>{const t=e.touches[0];if(lpMove(t.clientX,t.clientY))e.preventDefault()},{passive:false});
+  L.addEventListener('touchend',e=>{if(lp&&lp.active)e.preventDefault();lpEnd(false)});L.addEventListener('touchcancel',()=>lpEnd(true));
+  L.addEventListener('mousedown',e=>{if(e.button)return;const li=e.target.closest('li[data-id]');if(li)lpStart(li,e.clientX,e.clientY)});
+  document.addEventListener('mousemove',e=>{if(lpMove(e.clientX,e.clientY))e.preventDefault()});document.addEventListener('mouseup',()=>lpEnd(false));
+  L.addEventListener('contextmenu',e=>{if(e.target.closest('li[data-id]'))e.preventDefault()})}
 /* 날짜 고르기 창: 날짜를 누르면 바로 넣고 닫힘 (취소·설정만) */
 let dpEl=null;
 function dpClose(){if(dpEl){dpEl.remove();dpEl=null}}
