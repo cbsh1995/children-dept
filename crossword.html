@@ -137,8 +137,16 @@ a.tbtn{display:inline-flex; align-items:center; min-height:48px; text-decoration
 .bg-tname i{width:20px; height:20px; border-radius:50%; flex:none}
 .bg-tname input{flex:1; min-width:0; height:40px; border:2px solid var(--cell-line); border-radius:8px; padding:0 8px; font-family:var(--font-title); font-size:18px; color:#24384a; background:#fff}
 .bg-team{cursor:pointer}
-.bg-battle-btn{background:#24384a; border-color:#24384a; color:#fff}
-.bg-battle-btn.on{background:var(--panel); border-color:#24384a; color:#24384a}
+/* ⚔️ 전투 빙고 단추: 한 줄을 다 쓰는 크고 눈에 띄는 단추 */
+.bg-battle-btn{flex:1 1 100%; min-height:72px; font-family:var(--font-title); font-size:clamp(24px,2.6vw,32px); letter-spacing:2px; color:#fff;
+  background:linear-gradient(135deg,#1b2a3a 0%,#3a2a6e 45%,#c0392b 100%); border:3px solid #ffd54a; border-radius:20px;
+  box-shadow:0 6px 0 #0f1720, 0 10px 24px rgba(192,57,43,.35); text-shadow:0 2px 0 rgba(0,0,0,.35); position:relative; overflow:hidden}
+.bg-battle-btn::after{content:""; position:absolute; top:0; left:-60%; width:40%; height:100%; background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent); transform:skewX(-20deg); animation:shine 2.6s ease-in-out infinite}
+@keyframes shine{0%{left:-60%} 55%,100%{left:130%}}
+.bg-battle-btn:hover{filter:brightness(1.08)}
+.bg-battle-btn:active{transform:translateY(3px); box-shadow:0 3px 0 #0f1720}
+.bg-battle-btn.on{background:var(--panel); color:#c0392b; border-color:#c0392b; text-shadow:none; box-shadow:0 4px 0 rgba(192,57,43,.35)}
+.bg-battle-btn.on::after{display:none}
 .bg-battle{grid-column:1/-1; background:#24384a; color:#fff; border-radius:14px; padding:10px 14px; font-family:var(--font-title); font-size:18px; text-align:center}
 .bg-teams{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:8px}
 .bg-team{display:flex; align-items:center; gap:8px; background:var(--panel); border:3px solid var(--panel-line); border-radius:14px; padding:6px 10px; font-family:var(--font-title); font-size:19px; min-height:48px}
