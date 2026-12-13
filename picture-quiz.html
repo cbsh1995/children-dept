@@ -48,7 +48,8 @@ h1 span{color:var(--coral)}
 .prizes input{width:132px; min-height:48px; font-family:var(--font-title); font-size:18px; border:3px dashed #f3b13c; border-radius:14px; padding:0 10px; background:#fff8e1; color:var(--ink)}
 .prizes input:not(:placeholder-shown){border-style:solid; background:#ffe9a8}
 .prizes input::placeholder{color:#b8892c}
-@media (max-width:600px){ .prizes{flex:1 1 100%} .prizes input{flex:1; width:0} }
+@media (max-width:600px){ .prizes{flex:1 1 100%} .prizes input{flex:1; width:0; font-size:15px; padding:0 4px; text-align:center; border-width:2px} }
+@media (max-width:360px){ .prizes input{font-size:13px; padding:0 2px} }
 .tbtn{background:var(--panel); border:3px solid var(--panel-line); padding:0 14px; box-shadow:var(--shadow)}
 .tbtn.muted{background:var(--bg); color:var(--ink-soft); border-style:dashed}
 .tbtn.tnew{background:var(--coral); border-color:var(--coral); color:#fff; box-shadow:0 5px 0 #c94b3d}
