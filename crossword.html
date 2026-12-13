@@ -113,6 +113,10 @@ body.teacher-mode #tcList li .ans{font-size:23px}
 .su-level button small{font-family:var(--font-body); font-size:14px; color:var(--ink-soft)}
 .su-level button.on{background:var(--yellow); border-color:var(--yellow-strong); color:#5b4300}
 .su-level button.on small{color:#5b4300}
+.su-dict{background:var(--panel); border:3px solid var(--panel-line); border-radius:18px; padding:10px 16px}
+.su-dict summary{font-family:var(--font-title); font-size:21px; cursor:pointer; min-height:44px; display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+.su-dict summary small{font-family:var(--font-body); font-size:15px; color:var(--ink-soft)}
+.su-dict textarea{width:100%; min-height:130px; font-family:var(--font-body); font-size:19px; border:3px solid var(--cell-line); border-radius:12px; padding:8px 12px; color:#24384a; background:#fff; margin-top:6px}
 .su-base{background:var(--panel); border:3px dashed var(--panel-line); border-radius:18px; padding:12px 16px; font-size:17px; line-height:1.6}
 .su-base ul{margin:6px 0; padding-left:20px}
 .su-base span{color:var(--ink-soft); font-size:15px}
@@ -318,9 +322,15 @@ main{display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:st
       <li><b>성경 66권 이름</b> — 창세기부터 요한계시록까지, "○○ 다음, ○○ 앞" 문제로 나와요 (성경목록가 복습)</li>
       <li><b>성경 인물</b> — 노아, 아브라함, 모세, 다윗, 베드로, 바울 등 35명</li>
       <li><b>성경 주요 낱말</b> — 방주, 십계명, 오병이어, 부활, 은혜 등 약 50개</li>
+      <li><b>📒 내 낱말 사전</b> — 선생님이 아래에 더한 낱말 <span id="suDictCount"></span></li>
     </ul>
     <span>[🎲 새로운 낱말로 시작]을 누를 때마다 기본 낱말 중에서 다른 낱말을 골라 새 퍼즐을 만들어요.</span>
   </div>
+  <details class="su-dict" id="suDict">
+    <summary>📒 내 낱말 사전 <small>— 자주 쓰는 성경 낱말 더하기 (눌러서 열기)</small></summary>
+    <p class="su-note">한 줄에 하나씩 <b>"낱말 - 설명"</b>으로 써 두세요. 가사에서 낱말을 고를 때 이 낱말도 함께 찾아 주고, 설명을 쓴 낱말은 퍼즐의 기본 낱말로도 들어가요. 이 기기에만 저장되고, [모두 지우기]를 눌러도 지워지지 않아요.</p>
+    <textarea id="suDictText" placeholder="예:&#10;시온 - 하나님이 계신 거룩한 산이에요&#10;엘리사 - 엘리야의 뒤를 이은 예언자예요&#10;보좌 - 하나님이 앉으신 자리예요"></textarea>
+  </details>
   <div class="su-grid">
     <section class="su-card">
       <h3>📖 말씀</h3>
@@ -1217,6 +1227,19 @@ function verseClue(word){
   part = part.split(word).join("○".repeat(Array.from(word).length));
   return (setupData.ref ? setupData.ref + " " : "") + `“${part}”`;
 }
+// 📒 내 낱말 사전 (선생님이 더한 낱말, 이 기기에 따로 저장)
+const KEY_MYWORDS = "yunyeonbu-crossword-mywords";
+let myWordsText = ""; try{ myWordsText = localStorage.getItem(KEY_MYWORDS) || ""; }catch(e){}
+function parseWordLines(text){
+  return (text||"").split(/\n+/).map(l=>l.trim()).filter(Boolean).map(l=>{
+    const m = l.split(/\s+-\s+|\s*:\s*/); const w = m[0].replace(/\s/g,""); const hint = m.slice(1).join(" ").trim();
+    return {w, hint};
+  }).filter(x=>Array.from(x.w).length>=2 && Array.from(x.w).length<=7 && /^[가-힣]+$/.test(x.w));
+}
+function myWords(){ const seen = new Set(); return parseWordLines(myWordsText).filter(x=>!seen.has(x.w) && seen.add(x.w)); }
+function renderDictCount(){
+  const n = myWords().length; $("#suDictCount").textContent = n ? `(${n}개)` : "(아직 없음)";
+}
 function songWordList(){
   return (setupData.songWords||"").split(/\n+/).map(l=>l.trim()).filter(Boolean).map(l=>{
     const m = l.split(/\s+-\s+|\s*:\s*/); const w = m[0].replace(/\s/g,""); const hint = m.slice(1).join(" ").trim();
@@ -1236,6 +1259,8 @@ function buildBank(){
   const short = w => Array.from(w.answer).length <= maxLen;
   WORD_BANK.filter(short).forEach(w=>add(Object.assign({main:false}, w)));
   BASE_BANK.filter(short).forEach(w=>add(Object.assign({main:false}, w)));
+  // 내 낱말 사전: 설명이 있는 낱말만 퍼즐 문제로 써요
+  myWords().filter(x=>x.hint && Array.from(x.w).length<=maxLen).forEach(x=>add({src:"내 낱말", main:false, answer:x.w, clue:x.hint}));
   return bank;
 }
 function saveSetup(){ try{ localStorage.setItem(KEY_SETUP, JSON.stringify(setupData)); }catch(e){} }
@@ -1259,6 +1284,7 @@ document.querySelector(".su-level").addEventListener("click", ev=>{
 });
 function openSetup(){
   renderLevel();
+  $("#suDictText").value = myWordsText; renderDictCount();
   $("#suLeft").textContent = lastLeft.length ? `지난번 퍼즐에 못 넣은 낱말: ${lastLeft.join(", ")} (세 글자 이상 낱말을 더하면 잘 들어가요)` : "";
   $("#suRef").value = setupData.ref||""; $("#suText").value = setupData.text||"";
   $("#suSong").value = setupData.song||""; $("#suSongWords").value = setupData.songWords||"";
@@ -1271,6 +1297,11 @@ $("#suText").addEventListener("input", ()=>{ setupData.text = $("#suText").value
 $("#suRef").addEventListener("input", ()=>{ setupData.ref = $("#suRef").value.trim(); saveSetup(); });
 $("#suSong").addEventListener("input", ()=>{ setupData.song = $("#suSong").value.trim(); saveSetup(); });
 $("#suSongWords").addEventListener("input", ()=>{ setupData.songWords = $("#suSongWords").value; saveSetup(); });
+$("#suDictText").addEventListener("input", ()=>{
+  myWordsText = $("#suDictText").value.slice(0,20000);
+  try{ localStorage.setItem(KEY_MYWORDS, myWordsText); }catch(e){}
+  renderDictCount();
+});
 $("#suLyrics").addEventListener("input", ()=>{ setupData.lyrics = $("#suLyrics").value.slice(0,6000); setupData.seen = []; saveSetup(); });
 $("#suChips").addEventListener("click", ev=>{
   const b = ev.target.closest("[data-w]"); if(!b) return; const w = b.dataset.w;
@@ -1452,8 +1483,11 @@ $("#suTitleFind").addEventListener("click", findByTitle);
 // claude.ai 주소에서 Claude를 쓸 수 있으면 Claude가 고르고, 아니면 이 페이지 안의 성경 낱말 사전으로 골라요
 function localPick(text, again){
   // 설명은 낱말 뜻 설명을 먼저 써요 (주기도문·사도신경 빈칸 문제는 찬양 설명으로 맞지 않아서 빼요)
-  const dict = new Map(Object.entries(LYRIC_TERMS));
-  BASE_BANK.forEach(w=>{ const n = Array.from(w.answer).length; if(n>=2 && n<=5 && !dict.has(w.answer)) dict.set(w.answer, w.clue); });
+  const dict = new Map(myWords().filter(x=>x.hint).map(x=>[x.w, x.hint]));   // 내 낱말 사전(설명 있음)을 먼저 써요
+  Object.entries(LYRIC_TERMS).forEach(([k,v])=>{ if(!dict.has(k)) dict.set(k, v); });
+  // 두 글자 성경 책 이름(아가, 시편 등)은 "나아가"처럼 다른 말 속에 숨어 있을 때가 많아 빼요
+  BASE_BANK.forEach(w=>{ const n = Array.from(w.answer).length; if(n>=2 && n<=5 && !dict.has(w.answer) && !(w.src==="성경목록" && n<=2)) dict.set(w.answer, w.clue); });
+  myWords().forEach(x=>{ if(!dict.has(x.w)) dict.set(x.w, "선생님 낱말 사전에 있는 낱말이에요."); });
   WORD_BANK.forEach(w=>{ const n = Array.from(w.answer).length; if(n>=2 && n<=5 && !dict.has(w.answer) && !w.clue.includes("○")) dict.set(w.answer, w.clue); });
   const clean = text.replace(/\s+/g, " ");
   const found = [...dict.keys()].filter(k=>clean.includes(k))
@@ -1483,7 +1517,7 @@ async function pickFromLyrics(){
 이 가사에 실제로 나오는 낱말 중에서, 아이들이 가로세로 낱말 퍼즐로 풀기 좋은 성경·신앙 낱말을 골라 주세요.
 규칙:
 - 한글만, 띄어쓰기 없이 2~6글자인 명사나 짧은 명사구 (예: 십자가, 하나님, 사랑, 예수님)
-- 6~10개, 가사에 나오는 낱말만, 같은 낱말은 한 번만
+- 6~10개, 가사에 나오는 낱말만, 같은 낱말은 한 번만${myWords().length ? `\n- 선생님이 자주 쓰는 낱말(가사에 있으면 먼저 골라 주세요): ${myWords().map(x=>x.w).slice(0,60).join(", ")}` : ""}
 - 각 낱말에 1~3학년이 읽기 쉬운 짧은 설명(10~30자)을 붙이세요. 가사 문장을 옮겨 쓰지 말고 낱말의 뜻만 설명하세요.${avoidLine(again)}
 다른 말 없이 JSON 하나만 보내 주세요: {"words":[{"word":"십자가","hint":"예수님이 우리를 위해 달리신 나무"}]}
 
