@@ -124,6 +124,13 @@ a.tbtn{display:inline-flex; align-items:center; min-height:48px; text-decoration
 .bg-actions .btn-ok{padding:0 22px; font-size:22px}
 .bg-code-big{display:flex; flex-wrap:wrap; align-items:center; gap:6px 16px; background:var(--panel); border:3px dashed #7c5cff; border-radius:20px; padding:12px 18px; font-family:var(--font-title); font-size:26px}
 .bg-code-big b{font-weight:400; font-size:48px; letter-spacing:8px; color:#7c5cff}
+/* 🧒 아이 전용 화면 (#kid 주소로 열면 아이 빙고판만 보여요) */
+body.kid-only .apptab[data-app]{display:none}
+#bgKidEntry .bg-mode{max-width:520px; margin:10px auto; border-color:#7c5cff; text-align:center}
+#bgKidEntry .bg-code-row{justify-content:center}
+#bgKidEntry input{font-size:30px}
+.bg-link-btn{font-family:var(--font-body); font-size:16px; background:#fff; color:#5a3fd6; border:2px solid #7c5cff; border-radius:12px; padding:8px 12px; cursor:pointer}
+.bg-link-btn:hover{background:#f3f0ff}
 .bg-code-big span{font-family:var(--font-body); font-size:16px; color:var(--ink-soft)}
 .bg-clue-teacher .bg-clue{font-size:clamp(28px,3.4vw,44px)}
 .bg-qno{font-family:var(--font-title); font-size:22px; color:var(--coral)}
@@ -472,6 +479,7 @@ main{display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:st
               <h3><span class="bg-step">2</span>🧒 아이 화면 (내 빙고판)</h3>
               <p>선생님이 알려 준 게임 번호 4자리를 넣으세요. 친구들과 같은 낱말이 다른 자리에 놓인 내 빙고판이 나와요.</p>
               <div class="bg-code-row"><input id="bgCodeIn" type="text" inputmode="numeric" maxlength="4" placeholder="게임 번호" aria-label="게임 번호 4자리"><button class="btn-ok solo-btn" id="bgStartKid">내 판 받기</button></div>
+              <button class="bg-link-btn" id="bgKidLinkS" type="button" style="margin-top:10px">🔗 아이 화면만 따로 여는 링크 복사</button>
             </div>
           </div>
         </section>
@@ -499,7 +507,7 @@ main{display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:st
     <!-- 선생님 문제 내기 -->
     <div id="bgTeacher" hidden>
       <div class="bg-relay" id="bgTRelay"></div>
-      <div class="bg-code-big">게임 번호 <b id="bgCodeShow"></b><span>아이들은 [🎯 낱말 빙고] → [🧒 내 빙고판]에 이 번호를 넣어요</span></div>
+      <div class="bg-code-big">게임 번호 <b id="bgCodeShow"></b><span>아이들은 [🎯 낱말 빙고] → [🧒 내 빙고판]에 이 번호를 넣어요</span><button class="bg-link-btn" id="bgKidLinkT" type="button">🔗 아이용 링크 복사 (번호 포함)</button></div>
       <div class="bg-clue-card bg-clue-teacher">
         <div class="bg-qno" id="bgQno"></div>
         <div class="bg-clue-tags" id="bgTClueTags"></div>
@@ -514,6 +522,15 @@ main{display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:st
         <button class="bg-btn" id="bgTNewCode">🎲 새 게임 번호</button>
       </div>
       <details class="bg-called"><summary>📋 지금까지 낸 문제와 정답 (선생님용, 빙고 확인할 때)</summary><ol id="bgCalled"></ol></details>
+    </div>
+
+    <!-- 아이 전용 링크로 들어왔을 때: 게임 번호 넣기 -->
+    <div id="bgKidEntry" hidden>
+      <div class="bg-mode">
+        <h3>🧒 내 빙고판 받기</h3>
+        <p>선생님이 알려 준 <b>게임 번호 4자리</b>를 넣고 [내 판 받기]를 누르세요.</p>
+        <div class="bg-code-row"><input id="bgCodeIn2" type="text" inputmode="numeric" maxlength="4" placeholder="게임 번호" aria-label="게임 번호 4자리"><button class="btn-ok solo-btn" id="bgStartKid2">내 판 받기</button></div>
+      </div>
     </div>
 
     <!-- 아이용 내 빙고판 -->
@@ -1395,6 +1412,9 @@ function openTeacherWindow(hash, ev){
   }
   // claude.ai 주소: 여는 방법을 고르는 창을 보여 줘요 (링크가 막히면 주소를 복사해서 새 창에 붙여넣기)
   if(ev) ev.preventDefault();
+  $("#toTitle").textContent = "👩‍🏫 선생님 보기 창 열기"; $("#toLink").textContent = "새 탭으로 열기";
+  document.querySelector("#tcOpen .to-help").textContent = "“차단됨”이 뜨거나 열리지 않으면 이렇게 해 주세요:";
+  document.querySelector("#tcOpen .to-steps").hidden = false;
   $("#toLink").href = ARTIFACT_URL + "#" + hash;
   $("#toUrl").value = ARTIFACT_URL + "#" + hash;
   $("#tcOpen").hidden = false; $("#toLink").focus();
@@ -2087,7 +2107,8 @@ function countLines(marks, n){
   const done = L.filter(l=>l.every(i=>marks[i]));
   return {count: done.length, cells: new Set(done.flat())};
 }
-function bgShow(id){ ["bgStart","bgAll","bgTeacher","bgKid"].forEach(x=>{ $("#"+x).hidden = x!==id; }); $("#bgHome").hidden = id==="bgStart"; $("#bingo").scrollTop = 0; }
+const kidOnly = /^#kid/.test(location.hash);
+function bgShow(id){ if(kidOnly && id==="bgStart") id = "bgKidEntry"; ["bgStart","bgKidEntry","bgAll","bgTeacher","bgKid"].forEach(x=>{ $("#"+x).hidden = x!==id; }); $("#bgHome").hidden = id==="bgStart" || id==="bgKidEntry"; $("#bingo").scrollTop = 0; }
 function renderSize(){ document.querySelectorAll("#bingo [data-size]").forEach(b=>{ const on = +b.dataset.size===bingo.size; b.classList.toggle("on", on); b.setAttribute("aria-checked", on); }); }
 function openBingo(){ closeSetup(); $("#bingo").classList.add("show"); renderSize(); renderTeamSetup(); bgShow("bgStart"); }
 // 모둠 수와 이름 정하기 (모둠 점수판과 같은 모둠을 써요)
@@ -2399,7 +2420,7 @@ function applyRevealed(list){
 
 // --- 🧒 내 빙고판 ---
 function startKid(code){
-  if(!validCode(code)){ toast("게임 번호 4자리를 확인해 주세요 (예: 4381)", 3000); $("#bgCodeIn").focus(); return; }
+  if(!validCode(code)){ toast("게임 번호 4자리를 확인해 주세요 (예: 4381)", 3000); (kidOnly ? $("#bgCodeIn2") : $("#bgCodeIn")).focus(); return; }
   const g = poolFromCode(code), n = g.n;
   bingo.mode = "kid"; bingo.code = code; bingo.size = n;
   let saved = null; try{ saved = JSON.parse(localStorage.getItem(KEY_BINGO + "-k-" + code) || "null"); }catch(e){}
@@ -2420,6 +2441,24 @@ function kidNumGo(){
 function saveKid(){ try{ localStorage.setItem(KEY_BINGO + "-k-" + bingo.code, JSON.stringify({order:bingo.kidOrder, marks:bingo.marks})); }catch(e){} }
 function renderKid(){ const n = bingo.size, count = drawBoard($("#bgBoardKid"), n); $("#bgStatusKid").innerHTML = `게임 번호 ${bingo.code} · ` + statusText(count, n); }
 $("#bgStartKid").addEventListener("click", ()=>startKid(($("#bgCodeIn").value||"").replace(/\D/g,"")));
+$("#bgStartKid2").addEventListener("click", ()=>startKid(($("#bgCodeIn2").value||"").replace(/\D/g,"")));
+$("#bgCodeIn2").addEventListener("keydown", ev=>{ if(ev.key==="Enter"){ ev.preventDefault(); startKid(($("#bgCodeIn2").value||"").replace(/\D/g,"")); } });
+// 아이 화면만 여는 링크 (#kid 또는 #kid=게임번호)
+function kidLink(code){
+  const base = /^https?:$/.test(location.protocol) && /github\.io$|^localhost$/.test(location.hostname) ? location.href.split("#")[0] : (location.protocol === "file:" ? location.href.split("#")[0] : ARTIFACT_URL);
+  return base + "#kid" + (code ? "=" + code : "");
+}
+function copyKidLink(code){
+  const url = kidLink(code);
+  $("#toTitle").textContent = code ? `🔗 아이 화면 링크 (게임 번호 ${code})` : "🔗 아이 화면 링크";
+  $("#toLink").href = url; $("#toLink").textContent = "🧒 아이 화면 열어 보기";
+  document.querySelector("#tcOpen .to-help").textContent = code ? "이 주소를 단톡방에 보내 주세요. 아이들이 누르면 번호를 넣지 않아도 바로 자기 빙고판이 나와요." : "이 주소를 단톡방에 보내 주세요. 아이들이 누르면 퍼즐·모둠 빙고 없이 '내 빙고판' 화면만 나와요.";
+  document.querySelector("#tcOpen .to-steps").hidden = true;
+  $("#toUrl").value = url; $("#tcOpen").hidden = false;
+  try{ navigator.clipboard.writeText(url).then(()=>toast("링크를 복사했어요. 단톡방에 붙여 넣어 아이들에게 보내 주세요.", 4000), ()=>{}); }catch(e){}
+}
+$("#bgKidLinkS").addEventListener("click", ()=>copyKidLink(""));
+$("#bgKidLinkT").addEventListener("click", ()=>copyKidLink(bingo.code));
 $("#bgKNumGo").addEventListener("click", kidNumGo);
 $("#bgKNum").addEventListener("keydown", ev=>{ if(ev.key==="Enter"){ ev.preventDefault(); kidNumGo(); } });
 $("#bgCodeIn").addEventListener("keydown", ev=>{ if(ev.key==="Enter"){ ev.preventDefault(); startKid(($("#bgCodeIn").value||"").replace(/\D/g,"")); } });
@@ -2469,6 +2508,13 @@ if(teacherMode){
   };
   drawB();
   window.addEventListener("storage", drawB); window.addEventListener("focus", drawB); setInterval(drawB, 3000);
+}else if(kidOnly){
+  // 아이 전용 화면: 퍼즐·모둠 빙고·선생님 화면은 숨기고, 내 빙고판만 보여요
+  document.body.classList.add("kid-only"); document.title = "내 낱말 빙고 · 유년부";
+  $("#bgTitle").innerHTML = '🧒 내 낱말 빙고<span class="dot">!</span>';
+  openBingo();
+  const m = location.hash.match(/^#kid=(\d{4})/);
+  if(m){ $("#bgCodeIn2").value = m[1]; startKid(m[1]); }
 }else if(location.hash === "#bingo"){ openBingo(); }
 else if(!hasSaved) openSetup();
 window.addEventListener("hashchange", ()=>{ if(location.hash === "#bingo") openBingo(); });
