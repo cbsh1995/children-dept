@@ -23,7 +23,7 @@ body{background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-
 .band{padding-block:clamp(18px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));max-width:1240px;margin:0 auto}
 h1{font-size:clamp(28px,5vw,40px);font-weight:900;letter-spacing:-.02em;line-height:1.1;margin:0}
 h2{font-size:19px;font-weight:700;margin:0 0 12px}
-.topBtns{display:flex;gap:8px;align-items:center;margin-left:auto}.closeApp{color:var(--mute)}
+.topBtns{display:flex;gap:8px;align-items:center;margin-left:auto}
 .top{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between}
 .btn{font:inherit;font-size:15px;font-weight:700;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:10px;padding:10px 16px;min-height:44px;cursor:pointer}
 .btn:hover{background:var(--panel)}.btn:disabled{opacity:.4;cursor:default}
@@ -187,6 +187,7 @@ form[data-t=out] #saveBtn{background:var(--outBtn);border-color:var(--outBtn);co
 .mem{border-radius:var(--r)}
 h1{font-size:clamp(20px,3.6vw,28px)}
 #menuBtn,#closeApp{min-height:34px;padding:4px 12px;font-size:13px;border-radius:99px;border:1px solid var(--line);background:var(--panel)}
+#closeApp{background:light-dark(#fde4ec,#3a1322);border-color:light-dark(#f4b6c8,#6b2a40);color:var(--pinkInk);font-weight:700}
 #tabs{display:grid;grid-template-columns:1fr 1fr;width:100%;max-width:720px;margin-top:8px;padding:3px;border-radius:14px}
 #tabs button{min-height:32px;padding:4px 12px;font-size:14px;width:100%}
 #mainView{padding-top:10px!important}
@@ -357,7 +358,7 @@ h1{font-size:clamp(20px,3.6vw,28px)}
   </section>
 
   <div class="foot" style="margin-top:24px">
-    <span>내역을 누르면 바로 고치거나 지울 수 있고, 길게 누르면 끌어서 다른 시간·날짜로 옮길 수 있어요. 위쪽 모임 이름을 길게 누르면 이름·색을 바꾸고, 길게 누른 채 옆으로 끌면 순서를 바꿀 수 있어요. <span style="opacity:.7">(앱 버전 12.11-40)</span></span>
+    <span>내역을 누르면 바로 고치거나 지울 수 있고, 길게 누르면 끌어서 다른 시간·날짜로 옮길 수 있어요. 위쪽 모임 이름을 길게 누르면 이름·색을 바꾸고, 길게 누른 채 옆으로 끌면 순서를 바꿀 수 있어요. <span style="opacity:.7">(앱 버전 12.11-41)</span></span>
   </div>
 </div>
 
