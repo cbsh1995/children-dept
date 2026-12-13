@@ -376,7 +376,7 @@ h2.secT{font-size:21px;font-weight:900;margin:0 0 12px;letter-spacing:-.2px}
   </section>
 
   <div class="foot" style="margin-top:24px">
-    <span>내역을 누르면 바로 고치거나 지울 수 있고, 길게 눌렀다 떼면 삭제, 길게 누른 채 끌면 순서나 날짜를 옮길 수 있어요. 위쪽 모임 이름을 길게 누르면 이름·색을 바꾸고, 길게 누른 채 옆으로 끌면 순서를 바꿀 수 있어요. <span style="opacity:.7">(앱 버전 12.11-52)</span></span>
+    <span>내역을 누르면 바로 고치거나 지울 수 있고, 길게 눌렀다 떼면 삭제, 길게 누른 채 끌면 순서나 날짜를 옮길 수 있어요. 위쪽 모임 이름을 길게 누르면 이름·색을 바꾸고, 길게 누른 채 옆으로 끌면 순서를 바꿀 수 있어요. <span style="opacity:.7">(앱 버전 12.11-53)</span></span>
   </div>
 </div>
 
@@ -861,7 +861,7 @@ function listShareText(){const g=curGroup();if(!g)return'';const ym=today().slic
   const ldt=new Date(+listDay.slice(0,4),+listDay.slice(5,7)-1,+listDay.slice(8)),fd=s=>{const x=new Date(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8));return `${x.getMonth()+1}월 ${x.getDate()}일(${WD[x.getDay()]})`},per=listPer==='all'?'전체':listPer==='range'?`${rFrom.slice(0,4)}년 ${fd(rFrom)} ~ ${fd(rTo)}`:`${ldt.getFullYear()}년 ${ldt.getMonth()+1}월 ${ldt.getDate()}일(${WD[ldt.getDay()]})`,tl=listAll?'입출금':type==='in'?'입금(회비)':'지출';
   const L=[`[${g.name}] ${per} ${tl} 내역`,''];
   const line=(e,sq)=>`${sq.get(e.id)}. ${+e.date.slice(5,7)}/${+e.date.slice(8)} ${e.name} ${won(e.amount)}${fxs(e)}${e.memo?` (${e.memo})`:''}`;
-  const sec=(t,label)=>{const es=all.filter(e=>e.type===t);if(!es.length)return;if(listAll)L.push('■ '+label);const sq=sqMap(es);es.forEach(e=>L.push(line(e,sq)));L.push(`${label} 합계 ${won(sumT(es,t))} (${es.length}건)`,'')};
+  const sec=(t,label)=>{const es=all.filter(e=>e.type===t);if(!es.length)return;if(listAll)L.push('■ '+label);const sq=sqMap(es);let pd='';es.forEach(e=>{if(listPer!=='month'&&pd&&e.date!==pd)L.push('');pd=e.date;L.push(line(e,sq))});L.push(`${label} 합계 ${won(sumT(es,t))} (${es.length}건)`,'')};
   if(!all.length)L.push('내역이 없습니다.','');else if(listAll){sec('in','입금');sec('out','지출')}else sec(type,type==='in'?'입금':'지출');
   const r=rows();L.push(`현재 잔액 ${won(sumT(r,'in')-sumT(r,'out'))}`);return L.join('\n')}
 $('listShare').onclick=()=>openShare('list');
@@ -894,9 +894,9 @@ function kAlign(text){const FS=' ',PS=' ',L=text.split('\n'),out=[];
   const vw=t=>[...t].reduce((a,c)=>a+(/[가-힣ㄱ-ㅎ]/.test(c)?1:/\d/.test(c)?.56:c===' '?.28:.5),0);
   const padL=(t,w)=>{let d=w-vw(t),p='';while(d>=.95){p+='　';d-=1}while(d>=.45){p+=' ';d-=.5}while(d>=.15){p+=' ';d-=.2}return t+p};
   const IT=/^(\s*)([-·]|\d{1,3}\.)\s+(?:(\d{1,2})\/(\d{1,2})\s+)?(.+?)\s+([+−]?)([\d,]+)원(.*)$/,SM=/^(총 입금|총 지출|차액|지출 합계|입금 합계|현재 잔액|\d{1,2}월 지출 합계|\d{1,2}월 입금 합계)\s+([+−]?)([\d,]+)원(.*)$/;
-  for(let i=0;i<L.length;){let m=L[i].match(IT);if(m){let j=i;const blk=[];while(j<L.length&&(m=L[j].match(IT))){blk.push(m);j++}
+  for(let i=0;i<L.length;){let m=L[i].match(IT);if(m){let j=i;const blk=[],seq=[];while(j<L.length){if(L[j]===''&&j+1<L.length&&IT.test(L[j+1])){seq.push(null);j++;continue}if(!(m=L[j].match(IT)))break;blk.push(m);seq.push(m);j++}
       const mx=Math.max(...blk.map(b=>b[7].length)),sg=blk.some(b=>b[6]),bw=Math.max(...blk.map(b=>b[2].length));
-      blk.forEach(b=>out.push(`${b[1]}${b[2].padStart(bw,FS)} ${b[3]?b[3].padStart(2,FS)+'/'+b[4].padStart(2,FS)+'  ':''}${sN(sg,b[6],b[7],mx)}원  ${b[5]}${b[8]}`));i=j;continue}
+      seq.forEach(b=>out.push(b===null?'':`${b[1]}${b[2].padStart(bw,FS)} ${b[3]?b[3].padStart(2,FS)+'/'+b[4].padStart(2,FS)+'  ':''}${sN(sg,b[6],b[7],mx)}원  ${b[5]}${b[8]}`));i=j;continue}
     m=L[i].match(SM);if(m){let j=i;const blk=[];while(j<L.length&&(m=L[j].match(SM))){blk.push(m);j++}
       if(blk.length>1){const lw=Math.max(...blk.map(b=>vw(b[1]))),mx=Math.max(...blk.map(b=>b[3].length)),sg=blk.some(b=>b[2]);
         blk.forEach(b=>out.push(`${padL(b[1],lw)}  ${sN(sg,b[2],b[3],mx)}원${b[4]}`))}else out.push(L[i]);i=j;continue}
