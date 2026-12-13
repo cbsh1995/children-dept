@@ -379,7 +379,7 @@ input:focus,select:focus{outline-color:var(--gc);border-color:var(--gc)}
   </section>
 
   <div class="foot" style="margin-top:24px">
-    <span>내역을 누르면 바로 고치거나 지울 수 있고, 길게 눌렀다 떼면 삭제, 길게 누른 채 끌면 순서나 날짜를 옮길 수 있어요. 위쪽 모임 이름을 길게 누르면 이름·색을 바꾸고, 길게 누른 채 옆으로 끌면 순서를 바꿀 수 있어요. <span style="opacity:.7">(앱 버전 12.11-49)</span></span>
+    <span>내역을 누르면 바로 고치거나 지울 수 있고, 길게 눌렀다 떼면 삭제, 길게 누른 채 끌면 순서나 날짜를 옮길 수 있어요. 위쪽 모임 이름을 길게 누르면 이름·색을 바꾸고, 길게 누른 채 옆으로 끌면 순서를 바꿀 수 있어요. <span style="opacity:.7">(앱 버전 12.11-50)</span></span>
   </div>
 </div>
 
@@ -688,11 +688,13 @@ function askDelGroup(){const g=curGroup();if(!g)return;dpClose();const n=entries
 
 /* 파일 내려받기 */
 function saveBlob(blob,fn){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
+/* 날짜별 입력 순서 번호 (같은 날 안에서 먼저 입력한 것이 1) */
+function sqMap(es){const c={},m=new Map();[...es].sort((a,b)=>(a.date+a.at).localeCompare(b.date+b.at)).forEach(e=>{c[e.date]=(c[e.date]||0)+1;m.set(e.id,c[e.date])});return m}
 const gRows=g=>entries.filter(e=>e.g===g.id).sort((a,b)=>(a.date+a.at).localeCompare(b.date+b.at));
 const fmt=s=>{for(const k in s){if(k[0]!=='!'&&Number.isInteger(s[k].v))s[k].z='#,##0'}return s};
-const HEAD=['날짜','구분','이름/항목','입금','지출','잔액','메모','통화','현지금액','환율'];
-const COLS=[{wch:12},{wch:6},{wch:16},{wch:12},{wch:12},{wch:12},{wch:28},{wch:6},{wch:12},{wch:8}];
-const detailRows=list=>{let bal=0;return [HEAD].concat(list.map(e=>{bal+=e.type==='in'?e.amount:-e.amount;return[e.date,e.type==='in'?'입금':'지출',e.name,e.type==='in'?e.amount:'',e.type==='out'?e.amount:'',bal,e.memo||'',...(e.cur&&e.cur!=='KRW'?[e.cur,e.famt,e.rate]:['','',''])]}))};
+const HEAD=['날짜','순번','구분','이름/항목','입금','지출','잔액','메모','통화','현지금액','환율'];
+const COLS=[{wch:12},{wch:5},{wch:6},{wch:16},{wch:12},{wch:12},{wch:12},{wch:28},{wch:6},{wch:12},{wch:8}];
+const detailRows=list=>{let bal=0;const sq=sqMap(list);return [HEAD].concat(list.map(e=>{bal+=e.type==='in'?e.amount:-e.amount;return[e.date,sq.get(e.id),e.type==='in'?'입금':'지출',e.name,e.type==='in'?e.amount:'',e.type==='out'?e.amount:'',bal,e.memo||'',...(e.cur&&e.cur!=='KRW'?[e.cur,e.famt,e.rate]:['','',''])]}))};
 const detailSheet=g=>{const s=XLSX.utils.aoa_to_sheet(detailRows(gRows(g)));s['!cols']=COLS;return fmt(s)};
 const sheetName=(n,used)=>{let b=(n.replace(/[\[\]:*?\/\\]/g,'').slice(0,28)||'모임'),x=b,i=2;while(used.has(x))x=b+'('+i+++')';used.add(x);return x};
 function saveXls(wb,fn){try{const buf=XLSX.write(wb,{bookType:'xlsx',type:'array'});saveBlob(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),fn);status('')}catch(err){status('엑셀 파일을 만들지 못했어요.')}}
@@ -832,9 +834,9 @@ $('dF').addEventListener('change',e=>{if(e.target.value){dFrom=e.target.value;re
 $('dT').addEventListener('change',e=>{if(e.target.value){dTo=e.target.value;render()}});
 function drangeShareText(){const g=curGroup();if(!g)return'';const r=rows(),es=r.filter(e=>e.date>=dFrom&&e.date<=dTo&&(dfilter==='all'||e.type==='out')).sort((a,b)=>(a.date+a.at).localeCompare(b.date+b.at));
   const fd=s=>{const x=pDate(s);return `${x.getMonth()+1}/${x.getDate()}(${WD[x.getDay()]})`};
-  const L=[`[${g.name}] ${dFrom.slice(0,4)}년 ${fd(dFrom)} ~ ${fd(dTo)} ${dfilter==='all'?'입출금':'지출'} 내역`,''];let pd='';
+  const L=[`[${g.name}] ${dFrom.slice(0,4)}년 ${fd(dFrom)} ~ ${fd(dTo)} ${dfilter==='all'?'입출금':'지출'} 내역`,''],sq=sqMap(es);let pd='';
   es.forEach(e=>{if(e.date!==pd){pd=e.date;const ds=es.filter(x=>x.date===e.date);if(L.length>2)L.push('');L.push(`■ ${fd(e.date)} ${dfilter==='all'?'+'+won(sumT(ds,'in'))+' / −'+won(sumT(ds,'out')):won(sumT(ds,'out'))}`)}
-    L.push(`- ${e.name} ${e.type==='in'?'+':''}${won(e.amount)}${fxs(e)}${e.memo?` (${e.memo})`:''}`)});
+    L.push(`${sq.get(e.id)}. ${e.name} ${e.type==='in'?'+':''}${won(e.amount)}${fxs(e)}${e.memo?` (${e.memo})`:''}`)});
   if(!es.length)L.push('이 기간 내역이 없습니다.');
   L.push('',`지출 합계 ${won(sumT(es,'out'))}`);if(dfilter==='all')L.push(`입금 합계 ${won(sumT(es,'in'))}`);
   L.push(`현재 잔액 ${won(sumT(r,'in')-sumT(r,'out'))}`);return L.join('\n')}
@@ -843,13 +845,13 @@ let shK='day';
 function shareText(k){const g=curGroup();if(!g)return'';const r=rows(),L=[];
   if(k==='day'){const d=selDay,es=r.filter(e=>e.date===d).sort((a,b)=>a.at.localeCompare(b.at)),dt=new Date(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8)),os=es.filter(e=>e.type==='out'),is=es.filter(e=>e.type==='in');
     L.push(`[${g.name}] ${dt.getMonth()+1}월 ${dt.getDate()}일(${WD[dt.getDay()]}) 회비 내역`,'');
-    if(os.length){L.push('■ 지출');os.forEach(e=>L.push(`- ${e.name} ${won(e.amount)}${fxs(e)}${e.memo?` (${e.memo})`:''}`));L.push(`지출 합계 ${won(sumT(os,'out'))}`,'')}
-    if(is.length){L.push('■ 입금');is.forEach(e=>L.push(`- ${e.name} ${won(e.amount)}`));L.push(`입금 합계 ${won(sumT(is,'in'))}`,'')}
+    if(os.length){L.push('■ 지출');os.forEach((e,k)=>L.push(`${k+1}. ${e.name} ${won(e.amount)}${fxs(e)}${e.memo?` (${e.memo})`:''}`));L.push(`지출 합계 ${won(sumT(os,'out'))}`,'')}
+    if(is.length){L.push('■ 입금');is.forEach((e,k)=>L.push(`${k+1}. ${e.name} ${won(e.amount)}`));L.push(`입금 합계 ${won(sumT(is,'in'))}`,'')}
     if(!es.length)L.push('이 날은 입금·지출 내역이 없습니다.','');
   }else if(k==='month'){const [y,m]=vm.split('-').map(Number),mr=r.filter(e=>e.date.startsWith(vm));
     L.push(`[${g.name}] ${y}년 ${m}월 회비 현황`,'',`입금 합계 ${won(sumT(mr,'in'))}`,`지출 합계 ${won(sumT(mr,'out'))}`,'');
     const bd={};mr.filter(e=>e.type==='out').forEach(e=>(bd[e.date]??=[]).push(e));const ds=Object.keys(bd).sort();
-    if(ds.length){L.push('■ 날짜별 지출');ds.forEach(d=>{const dt=new Date(y,m-1,+d.slice(8));L.push(`${m}/${dt.getDate()}(${WD[dt.getDay()]}) ${won(sumT(bd[d],'out'))}`);bd[d].forEach(e=>L.push(`- ${e.name} ${won(e.amount)}`))});L.push('')}
+    if(ds.length){L.push('■ 날짜별 지출');ds.forEach(d=>{const dt=new Date(y,m-1,+d.slice(8));L.push(`${m}/${dt.getDate()}(${WD[dt.getDay()]}) ${won(sumT(bd[d],'out'))}`);bd[d].sort((a,b)=>a.at.localeCompare(b.at)).forEach((e,k)=>L.push(`${k+1}. ${e.name} ${won(e.amount)}`))});L.push('')}
     else L.push('이 달 지출 내역이 없습니다.','');
   }else{L.push(`[${g.name}] 회비 전체 현황 (${+today().slice(5,7)}/${+today().slice(8)} 기준)`,'',`총 입금 ${won(sumT(r,'in'))}`,`총 지출 ${won(sumT(r,'out'))}`,'');
     const mem={};r.filter(e=>e.type==='in').forEach(e=>{mem[e.name]=(mem[e.name]||0)+e.amount});const ml=Object.entries(mem).sort((a,b)=>b[1]-a[1]);
@@ -861,8 +863,8 @@ function listShareText(){const g=curGroup();if(!g)return'';const ym=today().slic
   const all=rows().filter(e=>(listAll||e.type===type)&&(listPer==='all'||(listPer==='range'?e.date>=rFrom&&e.date<=rTo:e.date===listDay))).slice().reverse();
   const ldt=new Date(+listDay.slice(0,4),+listDay.slice(5,7)-1,+listDay.slice(8)),fd=s=>{const x=new Date(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8));return `${x.getMonth()+1}월 ${x.getDate()}일(${WD[x.getDay()]})`},per=listPer==='all'?'전체':listPer==='range'?`${rFrom.slice(0,4)}년 ${fd(rFrom)} ~ ${fd(rTo)}`:`${ldt.getFullYear()}년 ${ldt.getMonth()+1}월 ${ldt.getDate()}일(${WD[ldt.getDay()]})`,tl=listAll?'입출금':type==='in'?'입금(회비)':'지출';
   const L=[`[${g.name}] ${per} ${tl} 내역`,''];
-  const line=e=>`- ${+e.date.slice(5,7)}/${+e.date.slice(8)} ${e.name} ${won(e.amount)}${fxs(e)}${e.memo?` (${e.memo})`:''}`;
-  const sec=(t,label)=>{const es=all.filter(e=>e.type===t);if(!es.length)return;if(listAll)L.push('■ '+label);es.forEach(e=>L.push(line(e)));L.push(`${label} 합계 ${won(sumT(es,t))} (${es.length}건)`,'')};
+  const line=(e,sq)=>`${sq.get(e.id)}. ${+e.date.slice(5,7)}/${+e.date.slice(8)} ${e.name} ${won(e.amount)}${fxs(e)}${e.memo?` (${e.memo})`:''}`;
+  const sec=(t,label)=>{const es=all.filter(e=>e.type===t);if(!es.length)return;if(listAll)L.push('■ '+label);const sq=sqMap(es);es.forEach(e=>L.push(line(e,sq)));L.push(`${label} 합계 ${won(sumT(es,t))} (${es.length}건)`,'')};
   if(!all.length)L.push('내역이 없습니다.','');else if(listAll){sec('in','입금');sec('out','지출')}else sec(type,type==='in'?'입금':'지출');
   const r=rows();L.push(`현재 잔액 ${won(sumT(r,'in')-sumT(r,'out'))}`);return L.join('\n')}
 $('listShare').onclick=()=>openShare('list');
@@ -874,7 +876,7 @@ function yearShareText(){const g=curGroup();if(!g)return'';const r=rows(),yr=r.f
     L.push('■ 월별 현황');
     for(let i=12;i>=1;i--){const m=yv+'-'+pad(i),es=yr.filter(e=>e.date.startsWith(m));if(!es.length)continue;const a=sumT(es,'in'),o=sumT(es,'out');
       L.push(`${i}월  입금 ${won(a)} / 지출 ${won(o)} (${sg(a-o)})`);
-      es.filter(e=>e.type==='out').sort((x,z)=>(x.date+x.at).localeCompare(z.date+z.at)).forEach(e=>L.push(`· ${+e.date.slice(5,7)}/${+e.date.slice(8)} ${e.name} ${won(e.amount)}${fxs(e)}${e.memo?` (${e.memo})`:''}`))}
+      const eo=es.filter(e=>e.type==='out').sort((x,z)=>(x.date+x.at).localeCompare(z.date+z.at)),sq=sqMap(eo);eo.forEach(e=>L.push(`${sq.get(e.id)}. ${+e.date.slice(5,7)}/${+e.date.slice(8)} ${e.name} ${won(e.amount)}${fxs(e)}${e.memo?` (${e.memo})`:''}`))}
     L.push('');
     const mem={};yr.filter(e=>e.type==='in').forEach(e=>{mem[e.name]=(mem[e.name]||0)+e.amount});const ml=Object.entries(mem).sort((a,b)=>b[1]-a[1]);
     if(ml.length){L.push('■ 회원별 입금');ml.forEach(([n,v])=>L.push(`- ${n} ${won(v)}`));L.push('')}
@@ -883,9 +885,9 @@ function yearShareText(){const g=curGroup();if(!g)return'';const r=rows(),yr=r.f
   L.push(`현재 잔액 ${won(sumT(r,'in')-sumT(r,'out'))}`);return L.join('\n')}
 $('yShare').onclick=()=>openShare('year');
 function monthShareText(m){const g=curGroup();if(!g)return'';const r=rows(),[y,mm]=m.split('-').map(Number),os=r.filter(e=>e.type==='out'&&e.date.startsWith(m)).sort((x,z)=>(x.date+x.at).localeCompare(z.date+z.at));
-  const L=[`[${g.name}] ${y}년 ${mm}월 지출 세부내역`,''];let pd='';
+  const L=[`[${g.name}] ${y}년 ${mm}월 지출 세부내역`,''],sq=sqMap(os);let pd='';
   os.forEach(e=>{if(e.date!==pd){pd=e.date;const dt=new Date(y,mm-1,+e.date.slice(8)),dsum=os.filter(x=>x.date===e.date);if(L.length>2)L.push('');L.push(`■ ${mm}/${dt.getDate()}(${WD[dt.getDay()]}) ${won(sumT(dsum,'out'))}`)}
-    L.push(`- ${e.name} ${won(e.amount)}${fxs(e)}${e.memo?` (${e.memo})`:''}`)});
+    L.push(`${sq.get(e.id)}. ${e.name} ${won(e.amount)}${fxs(e)}${e.memo?` (${e.memo})`:''}`)});
   if(!os.length)L.push('이 달 지출 내역이 없습니다.');
   L.push('',`${mm}월 지출 합계 ${won(sumT(os,'out'))} (${os.length}건)`,`${mm}월 입금 합계 ${won(sumT(r.filter(e=>e.date.startsWith(m)),'in'))}`,`현재 잔액 ${won(sumT(r,'in')-sumT(r,'out'))}`);return L.join('\n')}
 /* 카톡 공유 글 줄 맞춤: 금액 자리를 같은 폭 공백으로 채워 오른쪽 끝을 맞춤 */
@@ -894,10 +896,10 @@ function kAlign(text){const FS=' ',PS=' ',L=text.split('\n'),out=[];
   const sN=(sg,sign,n,mx)=>{const pd=padN(n,mx);if(!sg)return pd;if(!sign)return FS+pd;const lead=pd.match(/^[\u2007\u2008]*/)[0];return lead+sign+pd.slice(lead.length)};
   const vw=t=>[...t].reduce((a,c)=>a+(/[가-힣ㄱ-ㅎ]/.test(c)?1:/\d/.test(c)?.56:c===' '?.28:.5),0);
   const padL=(t,w)=>{let d=w-vw(t),p='';while(d>=.95){p+='　';d-=1}while(d>=.45){p+=' ';d-=.5}while(d>=.15){p+=' ';d-=.2}return t+p};
-  const IT=/^(\s*)([-·])\s+(?:(\d{1,2})\/(\d{1,2})\s+)?(.+?)\s+([+−]?)([\d,]+)원(.*)$/,SM=/^(총 입금|총 지출|차액|지출 합계|입금 합계|현재 잔액|\d{1,2}월 지출 합계|\d{1,2}월 입금 합계)\s+([+−]?)([\d,]+)원(.*)$/;
+  const IT=/^(\s*)([-·]|\d{1,3}\.)\s+(?:(\d{1,2})\/(\d{1,2})\s+)?(.+?)\s+([+−]?)([\d,]+)원(.*)$/,SM=/^(총 입금|총 지출|차액|지출 합계|입금 합계|현재 잔액|\d{1,2}월 지출 합계|\d{1,2}월 입금 합계)\s+([+−]?)([\d,]+)원(.*)$/;
   for(let i=0;i<L.length;){let m=L[i].match(IT);if(m){let j=i;const blk=[];while(j<L.length&&(m=L[j].match(IT))){blk.push(m);j++}
-      const mx=Math.max(...blk.map(b=>b[7].length)),sg=blk.some(b=>b[6]);
-      blk.forEach(b=>out.push(`${b[1]}${b[2]} ${b[3]?b[3].padStart(2,FS)+'/'+b[4].padStart(2,FS)+'  ':''}${sN(sg,b[6],b[7],mx)}원  ${b[5]}${b[8]}`));i=j;continue}
+      const mx=Math.max(...blk.map(b=>b[7].length)),sg=blk.some(b=>b[6]),bw=Math.max(...blk.map(b=>b[2].length));
+      blk.forEach(b=>out.push(`${b[1]}${b[2].padStart(bw,FS)} ${b[3]?b[3].padStart(2,FS)+'/'+b[4].padStart(2,FS)+'  ':''}${sN(sg,b[6],b[7],mx)}원  ${b[5]}${b[8]}`));i=j;continue}
     m=L[i].match(SM);if(m){let j=i;const blk=[];while(j<L.length&&(m=L[j].match(SM))){blk.push(m);j++}
       if(blk.length>1){const lw=Math.max(...blk.map(b=>vw(b[1]))),mx=Math.max(...blk.map(b=>b[3].length)),sg=blk.some(b=>b[2]);
         blk.forEach(b=>out.push(`${padL(b[1],lw)}  ${sN(sg,b[2],b[3],mx)}원${b[4]}`))}else out.push(L[i]);i=j;continue}
