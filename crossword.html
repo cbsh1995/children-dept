@@ -574,7 +574,7 @@ main{display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:st
 <div id="party" role="alert"><div class="pop-box">
   <div style="font-size:72px">🎉</div>
   <h2>모두 맞혔어요!</h2>
-  <p>정말 잘했어요! 하나님이 기뻐하세요 😊</p>
+  <p>정말 잘했어요!</p>
   <button class="btn-ok" id="partyClose">닫기</button>
 </div></div>
 
@@ -1211,8 +1211,11 @@ function check(){
 }
 
 // ===== 축하 =====
+let partyTimer = null;
+function closeParty(){ clearTimeout(partyTimer); $("#party").classList.remove("show"); $("#party h2").textContent = "모두 맞혔어요!"; }
 function party(){
   $("#party").classList.add("show"); sound("party");
+  clearTimeout(partyTimer); partyTimer = setTimeout(closeParty, 3000);   // 3초 뒤 저절로 닫혀요
   const em = ["🎉","⭐","💛","🌈","✨","🎈","💚"];
   for(let i=0;i<40;i++){
     const s = document.createElement("span"); s.className="conf"; s.textContent = em[i%em.length];
@@ -1220,7 +1223,8 @@ function party(){
     $("#party").appendChild(s); setTimeout(()=>s.remove(), 6500);
   }
 }
-$("#partyClose").addEventListener("click", ()=>{ $("#party").classList.remove("show"); $("#party h2").textContent = "모두 맞혔어요!"; });
+// [닫기]를 누르거나 축하 화면 아무 곳이나 누르면 바로 닫혀요
+$("#party").addEventListener("click", closeParty);
 
 // ===== 화면 속 확인 창 (confirm/prompt 대신) =====
 function ask(msg, value){
