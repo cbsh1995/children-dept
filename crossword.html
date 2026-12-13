@@ -2493,8 +2493,9 @@ $("#bgCodeIn2").addEventListener("keydown", ev=>{ if(ev.key==="Enter"){ ev.preve
 // claude.ai 주소는 # 뒤를 전달하지 않아서, 아이 전용 앱(따로 된 주소)을 써요
 const KID_ARTIFACT_URL = "https://claude.ai/artifact/W8QwK51iBA3W123z1HucmQ";
 const hashWorks = location.protocol === "file:" || /github\.io$|^localhost$/.test(location.hostname);
+const KID_PAGES_URL = "https://cbsh1995.github.io/children-dept/kid.html";   // 아이들에게 보내는 주소 (GitHub Pages)
 function kidLink(code){
-  if(!hashWorks) return KID_ARTIFACT_URL;
+  if(!hashWorks) return KID_PAGES_URL + (code ? "#kid=" + code : "");
   const base = location.href.split("#")[0];
   if(/github\.io$/.test(location.hostname)) return base.replace(/[^/]*$/, "kid.html") + (code ? "#kid=" + code : "");
   return base + "#kid" + (code ? "=" + code : "");
@@ -2505,7 +2506,7 @@ function copyKidLink(code){
   const url = kidLink(code);
   $("#toTitle").textContent = code ? `🔗 아이 화면 링크 (게임 번호 ${code})` : "🔗 아이 화면 링크";
   $("#toLink").href = url; $("#toLink").textContent = "🧒 아이 화면 열어 보기";
-  document.querySelector("#tcOpen .to-help").textContent = code && !hashWorks ? `이 주소를 단톡방에 보내 주시고, 게임 번호 ${code}도 함께 알려 주세요. 아이들이 누르면 '내 빙고판' 화면만 나와요.` : code ? "이 주소를 단톡방에 보내 주세요. 아이들이 누르면 번호를 넣지 않아도 바로 자기 빙고판이 나와요." : "이 주소를 단톡방에 보내 주세요. 아이들이 누르면 퍼즐·모둠 빙고 없이 '내 빙고판' 화면만 나와요.";
+  document.querySelector("#tcOpen .to-help").textContent = code ? "이 주소를 단톡방에 보내 주세요. 아이들이 누르면 번호를 넣지 않아도 바로 자기 빙고판이 나와요." : "이 주소를 단톡방에 보내 주세요. 아이들이 누르면 퍼즐·모둠 빙고 없이 '내 빙고판' 화면만 나와요.";
   document.querySelector("#tcOpen .to-steps").hidden = true;
   $("#toUrl").value = url; $("#tcOpen").hidden = false;
   try{ navigator.clipboard.writeText(url).then(()=>toast("링크를 복사했어요. 단톡방에 붙여 넣어 아이들에게 보내 주세요.", 4000), ()=>{}); }catch(e){}
