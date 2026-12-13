@@ -930,12 +930,13 @@ function renderCard(){
       if(ev.key==="Enter"){ if(ev.isComposing || ev.keyCode===229) return; ev.preventDefault(); check(); }
     });
     $("#ansOk").addEventListener("click", check);
+    if(shownAns) inp.value = e.answer;
     if(window.matchMedia("(pointer:fine)").matches) inp.focus();
   }
   const hb = $("#hintBtn");
   const sb = $("#showBtn");
-  if(sb) sb.addEventListener("click", async ()=>{
-    if(!(await ask("정답을 볼까요?"))) return;
+  // [정답 보기]: 누르면 바로 정답이 보이고, 입력란에도 정답 글씨가 들어가요
+  if(sb) sb.addEventListener("click", ()=>{
     state.shown = state.shown || {}; state.shown[e.id] = true; save(); paint(); renderCard();
   });
   if(hb) hb.addEventListener("click", ()=>{
