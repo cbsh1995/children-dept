@@ -154,8 +154,7 @@ body.teacher-mode #tcList li .ans{font-size:23px}
 .su-note{font-size:15px; color:var(--ink-soft); margin:6px 0 0}
 .su-row{display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap; padding-bottom:20px}
 .su-row button{min-width:120px; font-size:22px; padding:0 22px}
-#suClose, #suClear{background:var(--panel); border:3px solid var(--panel-line)}
-#suClear{margin-right:auto; font-size:18px; min-width:0}
+#suClose{background:var(--panel); border:3px solid var(--panel-line)}
 #suGo{font-size:26px; min-height:60px}
 #imgView{position:fixed; inset:0; display:none; align-items:center; justify-content:center; background:rgba(10,20,30,.85); z-index:90; padding:16px; cursor:zoom-out}
 #imgView.show{display:flex}
@@ -328,7 +327,7 @@ main{display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:st
   </div>
   <details class="su-dict" id="suDict">
     <summary>📒 내 낱말 사전 <small>— 자주 쓰는 성경 낱말 더하기 (눌러서 열기)</small></summary>
-    <p class="su-note">한 줄에 하나씩 <b>"낱말 - 설명"</b>으로 써 두세요. 가사에서 낱말을 고를 때 이 낱말도 함께 찾아 주고, 설명을 쓴 낱말은 퍼즐의 기본 낱말로도 들어가요. 이 기기에만 저장되고, [모두 지우기]를 눌러도 지워지지 않아요.</p>
+    <p class="su-note">한 줄에 하나씩 <b>"낱말 - 설명"</b>으로 써 두세요. 가사에서 낱말을 고를 때 이 낱말도 함께 찾아 주고, 설명을 쓴 낱말은 퍼즐의 기본 낱말로도 들어가요. 이 기기에만 저장되고, 다른 입력과 따로 보관돼요.</p>
     <textarea id="suDictText" placeholder="예:&#10;시온 - 하나님이 계신 거룩한 산이에요&#10;엘리사 - 엘리야의 뒤를 이은 예언자예요&#10;보좌 - 하나님이 앉으신 자리예요"></textarea>
   </details>
   <div class="su-grid">
@@ -361,7 +360,7 @@ main{display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:st
     </section>
   </div>
   <p class="su-note" id="suLeft"></p>
-  <div class="su-row"><button id="suClear">🗑️ 모두 지우기</button><button id="suClose">닫기</button><button class="btn-ok" id="suGo">🧩 퍼즐 만들기</button></div>
+  <div class="su-row"><button id="suClose">닫기</button><button class="btn-ok" id="suGo">🧩 퍼즐 만들기</button></div>
 </div></div>
 <input type="file" id="songFile" accept="image/*" hidden>
 <div id="ask" role="dialog" aria-modal="true" aria-labelledby="askMsg"><div class="pop-box">
@@ -1592,11 +1591,6 @@ $("#suImg").addEventListener("click", ()=>{ if(!songImg) return; $("#imgView img
 $("#imgView").addEventListener("click", ()=>$("#imgView").classList.remove("show"));
 
 $("#suClose").addEventListener("click", closeSetup);
-$("#suClear").addEventListener("click", async ()=>{
-  if(!(await ask("말씀·찬양 입력과 캡처 사진을 모두 지울까요?"))) return;
-  setupData = {ref:"", text:"", song:"", songWords:"", lyrics:"", removed:[], added:[], auto:[], seen:[], level:setupData.level||"normal"}; saveSetup(); setSongImg("");
-  openSetup(); $("#suRef").focus();
-});
 $("#suGo").addEventListener("click", ()=>makeAndStart());
 function makeAndStart(){
   const bank = buildBank();
