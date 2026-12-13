@@ -54,10 +54,13 @@ h1 .dot{color:var(--coral)}
 .progress b em{font-style:normal; color:var(--coral); font-size:30px}
 .bar{flex:1; height:16px; background:var(--bg); border-radius:999px; overflow:hidden; min-width:60px}
 .bar i{display:block; height:100%; width:0; background:linear-gradient(90deg,#5ed37f,var(--green)); border-radius:999px; transition:width .5s}
-.tools{display:flex; flex-wrap:wrap; gap:8px}
-.tbtn{background:var(--panel); border:3px solid var(--panel-line); padding:0 14px; box-shadow:var(--shadow)}
+.tools{display:flex; flex-wrap:wrap; gap:8px; width:100%; align-items:center}
+.tools .gap{flex:1}
+.tbtn{background:var(--panel); border:3px solid var(--panel-line); padding:0 14px; box-shadow:var(--shadow); transition:transform .12s, box-shadow .12s}
 a.tbtn{display:inline-flex; align-items:center; min-height:48px; text-decoration:none; color:var(--ink); font-family:var(--font-title); font-size:18px; border-radius:14px}
 .tbtn:active{transform:translateY(2px); box-shadow:none}
+.tbtn.quiet{background:transparent; border:2px dashed var(--panel-line); box-shadow:none; color:var(--ink-soft); font-size:16px; min-height:44px}
+@media (hover:hover){ .tbtn:not(.quiet):hover{transform:translateY(-2px)} .tbtn.quiet:hover{color:var(--ink); border-style:solid} }
 .tbtn.tsetup{background:var(--yellow); border-color:var(--yellow-strong); color:#5b4300; box-shadow:0 4px 0 #d4a900}
 .tbtn.tnew{background:var(--coral); border-color:var(--coral); color:#fff; box-shadow:0 4px 0 #c94b3d}
 #toast{position:fixed; left:50%; bottom:24px; transform:translateX(-50%); background:#24384a; color:#fff; font-family:var(--font-title); font-size:22px; padding:12px 22px; border-radius:999px; box-shadow:0 6px 20px rgba(0,0,0,.25); z-index:95; display:none; max-width:calc(100vw - 32px); text-align:center}
@@ -132,6 +135,11 @@ body.kid-only .apptab[data-app]{display:none}
 #bgKidEntry input{font-size:30px}
 .bg-link-btn{font-family:var(--font-body); font-size:16px; background:#fff; color:#5a3fd6; border:2px solid #7c5cff; border-radius:12px; padding:8px 12px; cursor:pointer}
 .bg-link-btn:hover{background:#f3f0ff}
+.bg-kid-share{margin-top:12px; background:#f3f0ff; border:2px dashed #7c5cff; border-radius:14px; padding:10px 12px; display:flex; flex-direction:column; gap:6px; text-align:left}
+.bg-kid-share b{font-size:16px; color:#5a3fd6}
+.bg-kid-share small{font-size:13px; color:#5a7184}
+.bg-share-row{display:flex; gap:6px}
+.bg-share-row input{flex:1; min-width:0; font-size:14px; padding:8px 10px; border:2px solid #b9a9ff; border-radius:10px; background:#fff; color:#24384a}
 .bg-code-big span{font-family:var(--font-body); font-size:16px; color:var(--ink-soft)}
 .bg-clue-teacher .bg-clue{font-size:clamp(28px,3.4vw,44px)}
 .bg-qno{font-family:var(--font-title); font-size:22px; color:var(--coral)}
@@ -323,18 +331,20 @@ main{display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:st
 .board-panel{background:var(--panel); border:3px solid var(--panel-line); border-radius:24px; padding:12px; box-shadow:var(--shadow); position:relative}
 .board-panel::before,.board-panel::after{content:""; position:absolute; top:-10px; width:22px; height:22px; border-radius:50%; background:var(--coral); box-shadow:inset -3px -3px 0 rgba(0,0,0,.18)}
 .board-panel::before{left:24px} .board-panel::after{right:24px}
-#board{display:grid; gap:3px; margin:0 auto; container-type:inline-size; width:100%}
-.cell{aspect-ratio:1/1; position:relative; border-radius:6px; user-select:none; -webkit-user-select:none}
+#board{display:grid; gap:2px; margin:0 auto; container-type:inline-size; width:100%}
+.cell{aspect-ratio:1/1; position:relative; border-radius:8px; user-select:none; -webkit-user-select:none}
 .cell.blank{background:transparent}
-.cell.on{background:var(--cell); border:2px solid var(--cell-line); cursor:pointer; color:#24384a}
-.cell.on.sel{background:var(--yellow)}
+.cell.on{background:var(--cell); border:3px solid var(--cell-line); cursor:pointer; color:#24384a; box-shadow:0 3px 0 rgba(36,56,74,.10); transition:transform .12s, background-color .2s}
+@media (hover:hover){ .cell.on:hover{transform:translateY(-2px)} }
+.cell.on.sel{background:var(--yellow); border-color:#e0b000; animation:pick .35s ease-out}
 .cell.on.focus{background:var(--yellow-strong); border-color:#b88700}
-.cell.on.ok{background:#e9f9ee}
+.cell.on.ok{background:#dff6e6; border-color:#7ccf95}
 .cell.on.ok.sel{background:var(--yellow)}
-.cell .n{position:absolute; left:3%; top:0; font-family:var(--font-title); color:var(--coral); line-height:1; font-size:var(--nfs,12px)}
+@keyframes pick{50%{transform:scale(1.08)}}
+.cell .n{position:absolute; left:-5px; top:-5px; box-shadow:0 0 0 2px var(--panel); font-family:var(--font-title); color:#fff; background:var(--coral); border-radius:999px; line-height:1; padding:1px 4px 0; min-width:1.2em; text-align:center; font-size:var(--nfs,12px); z-index:1}
 /* 퍼즐판 글씨 색은 맞힌 글자·힌트·정답 보기 모두 한 가지로 */
 .cell .ch.good, .cell .ch.hint, .cell .ch.teacher{color:#24384a}
-.cell .ch{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-family:var(--font-title); font-size:var(--cfs,22px); padding-top:6%}
+.cell .ch{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-family:var(--font-title); font-size:var(--cfs,22px); padding-top:12%}
 
 
 
@@ -347,9 +357,9 @@ main{display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:st
 .tag{display:inline-flex; align-items:center; gap:8px; background:var(--coral); color:#fff; font-family:var(--font-title); font-size:22px; padding:4px 14px; border-radius:999px}
 .src{display:inline-block; margin-left:8px; font-family:var(--font-title); font-size:18px; color:var(--ink); background:var(--bg2); border:2px solid var(--panel-line); padding:1px 12px; border-radius:999px}
 .len{display:inline-block; margin-left:8px; font-family:var(--font-title); font-size:20px; color:var(--coral); background:var(--coral-soft); padding:2px 12px; border-radius:999px}
-.clue{font-size:clamp(20px,2.2vw,26px); line-height:1.55; margin:14px 0; word-break:keep-all}
-.slots{display:flex; flex-wrap:wrap; gap:6px; margin:6px 0 14px}
-.slots span{width:48px; height:48px; display:flex; align-items:center; justify-content:center; border:3px solid var(--cell-line); border-radius:10px; background:var(--cell); color:#24384a; font-family:var(--font-title); font-size:28px}
+.clue{font-size:clamp(22px,2.3vw,32px); line-height:1.55; margin:16px 0; word-break:keep-all}
+.slots{display:flex; flex-wrap:wrap; gap:8px; margin:6px 0 16px}
+.slots span{width:56px; height:56px; display:flex; align-items:center; justify-content:center; border:3px solid var(--cell-line); border-radius:10px; background:var(--cell); color:#24384a; font-family:var(--font-title); font-size:28px}
 .slots span.empty{color:#b6c4cf}
 .slots span.ok{color:var(--green); border-color:var(--green)}
 .slots span.shown{color:var(--teacher); border-color:var(--coral)}
@@ -396,6 +406,32 @@ main{display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:st
 @keyframes fall{to{transform:translateY(115vh) rotate(540deg)}}
 .foot{color:var(--ink-soft); font-size:14px; text-align:center; margin-top:18px}
 @media (max-width:520px){ body{font-size:17px} .tbtn{font-size:16px; padding:0 10px} .slots span{width:42px;height:42px;font-size:24px} }
+/* TV 큰 글씨 */
+@media (min-width:1600px){
+  body.big header{flex-wrap:nowrap; margin-bottom:10px}
+  body.big h1{font-size:30px; white-space:nowrap}
+  body.big .progress{flex:1 1 160px; padding:4px 12px}
+  body.big .tools{width:auto; flex-wrap:nowrap}
+  body.big .tools .gap{display:none}
+  body.big .tbtn{white-space:nowrap}
+  body.big .tbtn.quiet{font-size:14px; padding:0 8px}
+}
+@media (min-width:900px){
+  body.big main{grid-template-columns:minmax(0,1.6fr) minmax(360px,1fr)}
+  body.big .foot{display:none}
+  body.big .wrap{max-width:1760px}
+}
+body.big .tag{font-size:30px; padding:6px 18px}
+body.big .len{font-size:26px}
+body.big .clue{font-size:clamp(28px,2.9vw,46px)}
+body.big .slots span{width:72px; height:72px; font-size:40px}
+body.big .answer-row input{height:76px; font-size:36px}
+body.big .btn-ok{font-size:30px; padding:0 28px}
+body.big .btn-hint{font-size:24px; min-height:60px}
+body.big .choose p{font-size:30px}
+body.big .choose button{font-size:32px; min-height:80px}
+body.big .card-empty p{font-size:34px}
+#btnBig[aria-pressed="true"]{background:var(--yellow); border-color:var(--yellow-strong)}
 @media (prefers-reduced-motion: reduce){ *{animation:none !important; transition:none !important} }
 </style>
 </head>
@@ -412,8 +448,10 @@ main{display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:st
       <button class="tbtn tsetup" id="btnSetup">📝 퍼즐 준비</button>
       <button class="tbtn tnew" id="btnNew">🎲 새로운 낱말로 시작</button>
       <button class="tbtn" id="btnTeams">🏆 모둠 점수판</button>
-      <a class="tbtn" id="btnReveal" href="https://claude.ai/artifact/3ej3pFR9Fh43wSZwS9dUon#teacher" target="_blank" rel="noopener">👩‍🏫 선생님 보기</a>
-      <button class="tbtn" id="btnReset">🔄 처음부터 다시</button>
+      <button class="tbtn" id="btnBig" aria-pressed="false">🔍 TV 큰 글씨</button>
+      <span class="gap"></span>
+      <a class="tbtn quiet" id="btnReveal" href="https://claude.ai/artifact/3ej3pFR9Fh43wSZwS9dUon#teacher" target="_blank" rel="noopener">👩‍🏫 선생님 보기</a>
+      <button class="tbtn quiet" id="btnReset">🔄 처음부터 다시</button>
     </div>
   </header>
 
@@ -480,7 +518,11 @@ main{display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:st
               <h3><span class="bg-step">2</span>🧒 아이 화면 (내 빙고판)</h3>
               <p>선생님이 알려 준 게임 번호 4자리를 넣으세요. 친구들과 같은 낱말이 다른 자리에 놓인 내 빙고판이 나와요.</p>
               <div class="bg-code-row"><input id="bgCodeIn" type="text" inputmode="numeric" maxlength="4" placeholder="게임 번호" aria-label="게임 번호 4자리"><button class="btn-ok solo-btn" id="bgStartKid">내 판 받기</button></div>
-              <button class="bg-link-btn" id="bgKidLinkS" type="button" style="margin-top:10px">🔗 아이 화면만 따로 여는 링크 복사</button>
+              <div class="bg-kid-share">
+                <b>🔗 아이들에게 보낼 주소</b>
+                <div class="bg-share-row"><input id="bgKidUrl" type="text" readonly aria-label="아이 화면 주소"><button class="bg-link-btn" id="bgKidLinkS" type="button">📋 복사</button></div>
+                <small>단톡방에 붙여 넣으면 아이들은 '내 빙고판' 화면만 봐요.</small>
+              </div>
             </div>
           </div>
         </section>
@@ -1046,7 +1088,7 @@ function usePuzzle(P){
 // ===== 저장 =====
 const KEY_TEAMS = "yunyeonbu-crossword-teams";
 const KEY_CURRENT = "yunyeonbu-crossword-current";
-const state = { solved:{}, hints:{}, revealed:false, sound:true };
+const state = { solved:{}, hints:{}, revealed:false, sound:true, big:false };
 let teams = { show:false, active:0, list:[{name:"1모둠",score:0},{name:"2모둠",score:0}] };
 function load(){
   state.solved = {}; state.hints = {}; state.shown = {}; state.revealed = false;
@@ -1140,8 +1182,8 @@ function buildBoard(){
 }
 function sizeFonts(){
   const w = board.clientWidth / C;
-  board.style.setProperty("--cfs", Math.max(12, w*0.56)+"px");
-  board.style.setProperty("--nfs", Math.max(9, w*0.3)+"px");
+  board.style.setProperty("--cfs", Math.max(12, w*0.46)+"px");
+  board.style.setProperty("--nfs", Math.max(10, w*0.27)+"px");
 }
 function fitBoard(){
   // 화면 높이에 맞게 퍼즐판 크기 조절 (교실 TV·가로 화면)
@@ -1179,6 +1221,9 @@ function paint(){
   $("#pBar").style.width = (done/E.length*100)+"%";
   if(!$("#teacher").hidden) renderTeacher();
   document.querySelectorAll(".snd-btn").forEach(b=>{ b.textContent = state.sound ? "🔊 소리 켜짐" : "🔈 소리 꺼짐"; b.setAttribute("aria-pressed", state.sound); });
+  document.body.classList.toggle("big", !!state.big);
+  $("#btnBig").textContent = state.big ? "🔍 큰 글씨 끄기" : "🔍 TV 큰 글씨";
+  $("#btnBig").setAttribute("aria-pressed", !!state.big);
 }
 
 // ===== 문제 카드 =====
@@ -1437,6 +1482,7 @@ $("#btnReset").addEventListener("click", async ()=>{
   save(); paint(); renderCard();
 });
 document.querySelectorAll(".snd-btn").forEach(b=>b.addEventListener("click", ()=>{ state.sound = !state.sound; save(); paint(); if(state.sound) sound("good"); }));
+$("#btnBig").addEventListener("click", ()=>{ state.big = !state.big; save(); paint(); fitBoard(); });
 
 // ===== 모둠 점수판 =====
 function renderTeams(){
@@ -2450,8 +2496,12 @@ const KID_ARTIFACT_URL = "https://claude.ai/artifact/W8QwK51iBA3W123z1HucmQ";
 const hashWorks = location.protocol === "file:" || /github\.io$|^localhost$/.test(location.hostname);
 function kidLink(code){
   if(!hashWorks) return KID_ARTIFACT_URL;
-  return location.href.split("#")[0] + "#kid" + (code ? "=" + code : "");
+  const base = location.href.split("#")[0];
+  if(/github\.io$/.test(location.hostname)) return base.replace(/[^/]*$/, "kid.html") + (code ? "#kid=" + code : "");
+  return base + "#kid" + (code ? "=" + code : "");
 }
+$("#bgKidUrl").value = kidLink("");
+$("#bgKidUrl").addEventListener("focus", ()=>$("#bgKidUrl").select());
 function copyKidLink(code){
   const url = kidLink(code);
   $("#toTitle").textContent = code ? `🔗 아이 화면 링크 (게임 번호 ${code})` : "🔗 아이 화면 링크";
@@ -2461,7 +2511,11 @@ function copyKidLink(code){
   $("#toUrl").value = url; $("#tcOpen").hidden = false;
   try{ navigator.clipboard.writeText(url).then(()=>toast("링크를 복사했어요. 단톡방에 붙여 넣어 아이들에게 보내 주세요.", 4000), ()=>{}); }catch(e){}
 }
-$("#bgKidLinkS").addEventListener("click", ()=>copyKidLink(""));
+$("#bgKidLinkS").addEventListener("click", ()=>{
+  const inp = $("#bgKidUrl");
+  try{ navigator.clipboard.writeText(inp.value).then(()=>toast("주소를 복사했어요. 단톡방에 붙여 넣어 아이들에게 보내 주세요.", 4000), ()=>{ inp.select(); toast("주소를 골라 두었어요. Ctrl+C로 복사해 주세요.", 4000); }); }
+  catch(e){ inp.select(); toast("주소를 골라 두었어요. Ctrl+C로 복사해 주세요.", 4000); }
+});
 $("#bgKidLinkT").addEventListener("click", ()=>copyKidLink(bingo.code));
 $("#bgKNumGo").addEventListener("click", kidNumGo);
 $("#bgKNum").addEventListener("keydown", ev=>{ if(ev.key==="Enter"){ ev.preventDefault(); kidNumGo(); } });

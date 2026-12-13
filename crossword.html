@@ -134,6 +134,11 @@ body.kid-only .apptab[data-app]{display:none}
 #bgKidEntry input{font-size:30px}
 .bg-link-btn{font-family:var(--font-body); font-size:16px; background:#fff; color:#5a3fd6; border:2px solid #7c5cff; border-radius:12px; padding:8px 12px; cursor:pointer}
 .bg-link-btn:hover{background:#f3f0ff}
+.bg-kid-share{margin-top:12px; background:#f3f0ff; border:2px dashed #7c5cff; border-radius:14px; padding:10px 12px; display:flex; flex-direction:column; gap:6px; text-align:left}
+.bg-kid-share b{font-size:16px; color:#5a3fd6}
+.bg-kid-share small{font-size:13px; color:#5a7184}
+.bg-share-row{display:flex; gap:6px}
+.bg-share-row input{flex:1; min-width:0; font-size:14px; padding:8px 10px; border:2px solid #b9a9ff; border-radius:10px; background:#fff; color:#24384a}
 .bg-code-big span{font-family:var(--font-body); font-size:16px; color:var(--ink-soft)}
 .bg-clue-teacher .bg-clue{font-size:clamp(28px,3.4vw,44px)}
 .bg-qno{font-family:var(--font-title); font-size:22px; color:var(--coral)}
@@ -512,7 +517,11 @@ body.big .card-empty p{font-size:34px}
               <h3><span class="bg-step">2</span>🧒 아이 화면 (내 빙고판)</h3>
               <p>선생님이 알려 준 게임 번호 4자리를 넣으세요. 친구들과 같은 낱말이 다른 자리에 놓인 내 빙고판이 나와요.</p>
               <div class="bg-code-row"><input id="bgCodeIn" type="text" inputmode="numeric" maxlength="4" placeholder="게임 번호" aria-label="게임 번호 4자리"><button class="btn-ok solo-btn" id="bgStartKid">내 판 받기</button></div>
-              <button class="bg-link-btn" id="bgKidLinkS" type="button" style="margin-top:10px">🔗 아이 화면만 따로 여는 링크 복사</button>
+              <div class="bg-kid-share">
+                <b>🔗 아이들에게 보낼 주소</b>
+                <div class="bg-share-row"><input id="bgKidUrl" type="text" readonly aria-label="아이 화면 주소"><button class="bg-link-btn" id="bgKidLinkS" type="button">📋 복사</button></div>
+                <small>단톡방에 붙여 넣으면 아이들은 '내 빙고판' 화면만 봐요.</small>
+              </div>
             </div>
           </div>
         </section>
@@ -2486,8 +2495,12 @@ const KID_ARTIFACT_URL = "https://claude.ai/artifact/W8QwK51iBA3W123z1HucmQ";
 const hashWorks = location.protocol === "file:" || /github\.io$|^localhost$/.test(location.hostname);
 function kidLink(code){
   if(!hashWorks) return KID_ARTIFACT_URL;
-  return location.href.split("#")[0] + "#kid" + (code ? "=" + code : "");
+  const base = location.href.split("#")[0];
+  if(/github\.io$/.test(location.hostname)) return base.replace(/[^/]*$/, "kid.html") + (code ? "#kid=" + code : "");
+  return base + "#kid" + (code ? "=" + code : "");
 }
+$("#bgKidUrl").value = kidLink("");
+$("#bgKidUrl").addEventListener("focus", ()=>$("#bgKidUrl").select());
 function copyKidLink(code){
   const url = kidLink(code);
   $("#toTitle").textContent = code ? `🔗 아이 화면 링크 (게임 번호 ${code})` : "🔗 아이 화면 링크";
@@ -2497,7 +2510,11 @@ function copyKidLink(code){
   $("#toUrl").value = url; $("#tcOpen").hidden = false;
   try{ navigator.clipboard.writeText(url).then(()=>toast("링크를 복사했어요. 단톡방에 붙여 넣어 아이들에게 보내 주세요.", 4000), ()=>{}); }catch(e){}
 }
-$("#bgKidLinkS").addEventListener("click", ()=>copyKidLink(""));
+$("#bgKidLinkS").addEventListener("click", ()=>{
+  const inp = $("#bgKidUrl");
+  try{ navigator.clipboard.writeText(inp.value).then(()=>toast("주소를 복사했어요. 단톡방에 붙여 넣어 아이들에게 보내 주세요.", 4000), ()=>{ inp.select(); toast("주소를 골라 두었어요. Ctrl+C로 복사해 주세요.", 4000); }); }
+  catch(e){ inp.select(); toast("주소를 골라 두었어요. Ctrl+C로 복사해 주세요.", 4000); }
+});
 $("#bgKidLinkT").addEventListener("click", ()=>copyKidLink(bingo.code));
 $("#bgKNumGo").addEventListener("click", kidNumGo);
 $("#bgKNum").addEventListener("keydown", ev=>{ if(ev.key==="Enter"){ ev.preventDefault(); kidNumGo(); } });
