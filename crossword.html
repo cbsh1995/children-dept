@@ -121,6 +121,7 @@ body.teacher-mode #tcList li .ans{font-size:23px}
 .su-base ul{margin:6px 0; padding-left:20px}
 .su-base span{color:var(--ink-soft); font-size:15px}
 .su-lead{font-size:19px; margin:0; color:var(--ink-soft); word-break:keep-all}
+.su-grid[hidden], .su-dict[hidden]{display:none !important}
 .su-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr)); gap:14px}
 .su-card{background:var(--panel); border:3px solid var(--panel-line); border-radius:22px; padding:16px 18px; box-shadow:var(--shadow); min-width:0}
 .su-card h3{font-family:var(--font-title); font-weight:400; font-size:26px; margin:0 0 4px}
@@ -261,7 +262,7 @@ main{display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:st
       <div class="bar"><i id="pBar"></i></div>
     </div>
     <div class="tools">
-      <button class="tbtn tsetup" id="btnSetup">📝 말씀·찬양 다시 입력</button>
+      <button class="tbtn tsetup" id="btnSetup">📝 퍼즐 준비</button>
       <button class="tbtn tnew" id="btnNew">🎲 새로운 낱말로 시작</button>
       <button class="tbtn" id="btnTeams">🏆 모둠 점수판</button>
       <button class="tbtn" id="btnSound" aria-pressed="true">🔊 소리 켜짐</button>
@@ -308,7 +309,7 @@ main{display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:st
 <div id="imgView" role="dialog" aria-label="찬양 캡처 크게 보기"><img alt="찬양 캡처"></div>
 <div id="setup" role="dialog" aria-modal="true" aria-labelledby="suTitle"><div class="su-box">
   <h2 id="suTitle">📝 퍼즐 준비</h2>
-  <p class="su-lead">말씀과 찬양을 넣고 [퍼즐 만들기]를 누르면, 아래 <b>기본 낱말</b>과 섞어서 퍼즐을 만들어요. 말씀·찬양 낱말이 먼저 들어가고, 남는 자리는 기본 낱말로 채워요. 퍼즐이 시작되면 이 화면은 사라져요.</p>
+  <p class="su-lead">난이도를 고르고 [🧩 퍼즐 만들기]를 누르면, 아래 <b>기본 낱말</b>에서 골라 퍼즐을 만들어요. 퍼즐이 시작되면 이 화면은 사라져요.</p>
   <div class="su-level" role="radiogroup" aria-label="난이도">
     <b>🎯 난이도</b>
     <button role="radio" data-level="easy">쉬움 <small>12문항 · 짧은 낱말</small></button>
@@ -320,18 +321,26 @@ main{display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:st
     <ul>
       <li><b>주기도문·사도신경</b> (새 번역) — "하늘에 계신", "천지의 창조주" 같은 구절</li>
       <li><b>성경 66권 이름</b> — 창세기부터 요한계시록까지, "○○ 다음, ○○ 앞" 문제로 나와요 (성경목록가 복습)</li>
-      <li><b>성경 인물</b> — 노아, 아브라함, 모세, 다윗, 베드로, 바울 등 35명</li>
-      <li><b>성경 주요 낱말</b> — 방주, 십계명, 오병이어, 부활, 은혜 등 약 50개</li>
-      <li><b>📒 내 낱말 사전</b> — 선생님이 아래에 더한 낱말 <span id="suDictCount"></span></li>
+      <li><b>성경 인물</b> — 노아, 아브라함, 모세, 다윗, 다니엘, 바울 등</li>
+      <li><b>성경 주요 낱말</b> — 방주, 십계명, 부활, 은혜, 할렐루야 등</li>
+      <li><b>예수님의 열두 제자</b> — 베드로, 안드레, 야고보, 요한, 빌립, 바돌로매, 도마, 마태, 다대오, 시몬, 가룟 유다</li>
+      <li><b>성령의 열매</b> — 사랑, 희락, 화평, 오래 참음, 자비, 양선, 충성, 온유, 절제 (갈라디아서 5장)</li>
+      <li><b>예수님의 기적과 비유</b> — 오병이어, 가나 혼인 잔치, 풍랑, 잃은 양, 탕자, 겨자씨, 선한 사마리아인, 달란트 등</li>
+      <li><b>성경 속 장소</b> — 요단강, 시내산, 갈멜산, 감람산, 겟세마네, 골고다, 다메섹 등</li>
+      <li><b>교회 절기</b> — 대림절, 성탄절, 종려주일, 고난주간, 부활절, 성령강림절, 추수감사절, 맥추감사절</li>
+      <li><b>성경 속 동물과 식물</b> — 비둘기, 까마귀, 큰 물고기, 사자, 나귀, 포도나무, 감람나무, 백합화 등</li>
+      <li><b>하나님의 이름</b> — 여호와 이레, 여호와 닛시, 여호와 샬롬, 여호와 라파, 엘샤다이, 임마누엘</li>
+      <li><b>예배와 교회 생활</b> — 주일, 헌금, 설교, 세례, 성찬, 축도, 찬양대, 주보, 전도</li>
     </ul>
+    <span id="suDictCount" hidden></span>
     <span>[🎲 새로운 낱말로 시작]을 누를 때마다 기본 낱말 중에서 다른 낱말을 골라 새 퍼즐을 만들어요.</span>
   </div>
-  <details class="su-dict" id="suDict">
+  <details class="su-dict" id="suDict" hidden>
     <summary>📒 내 낱말 사전 <small>— 자주 쓰는 성경 낱말 더하기 (눌러서 열기)</small></summary>
     <p class="su-note">한 줄에 하나씩 <b>"낱말 - 설명"</b>으로 써 두세요. 가사에서 낱말을 고를 때 이 낱말도 함께 찾아 주고, 설명을 쓴 낱말은 퍼즐의 기본 낱말로도 들어가요. 이 기기에만 저장되고, 다른 입력과 따로 보관돼요.</p>
     <textarea id="suDictText" placeholder="예:&#10;시온 - 하나님이 계신 거룩한 산이에요&#10;엘리사 - 엘리야의 뒤를 이은 예언자예요&#10;보좌 - 하나님이 앉으신 자리예요"></textarea>
   </details>
-  <div class="su-grid">
+  <div class="su-grid" hidden>   <!-- 직접 입력(말씀·찬양)은 쓰지 않아요 -->
     <section class="su-card">
       <h3>📖 말씀</h3>
       <label for="suRef">책 장:절</label><input id="suRef" type="text" placeholder="예: 요한복음 3장 16절">
@@ -600,9 +609,9 @@ const BASE_BANK = /*BASE_START*/[
  {"src": "성경 인물", "answer": "엘리야", "clue": "갈멜산에서 하늘의 불이 내려오게 기도한 예언자예요."},
  {"src": "성경 인물", "answer": "마리아", "clue": "예수님의 어머니예요."},
  {"src": "성경 인물", "answer": "세례요한", "clue": "예수님보다 먼저 와서 예수님 오실 길을 준비한 사람이에요."},
- {"src": "성경 인물", "answer": "베드로", "clue": "고기를 잡던 어부였다가 예수님의 제자가 되었어요. 물 위를 걷다가 빠질 뻔했어요."},
- {"src": "성경 인물", "answer": "안드레", "clue": "베드로의 동생이에요. 예수님의 제자예요."},
- {"src": "성경 인물", "answer": "도마", "clue": "예수님이 다시 살아나신 것을 처음엔 믿지 못했던 제자예요."},
+ {"src": "열두 제자", "answer": "베드로", "clue": "열두 제자 중 한 명이에요. 고기를 잡던 어부였고, 물 위를 걷다가 빠질 뻔했어요."},
+ {"src": "열두 제자", "answer": "안드레", "clue": "열두 제자 중 한 명이에요. 베드로의 형제예요."},
+ {"src": "열두 제자", "answer": "도마", "clue": "열두 제자 중 한 명이에요. 예수님이 다시 살아나신 것을 처음엔 믿지 못했어요."},
  {"src": "성경 인물", "answer": "삭개오", "clue": "키가 작아서 나무에 올라가 예수님을 본 세리예요."},
  {"src": "성경 인물", "answer": "마르다", "clue": "나사로의 누이예요. 예수님을 대접하느라 바빴어요."},
  {"src": "성경 인물", "answer": "나사로", "clue": "예수님이 다시 살리신 마르다와 마리아의 오빠예요."},
@@ -619,7 +628,7 @@ const BASE_BANK = /*BASE_START*/[
  {"src": "성경 낱말", "answer": "예배", "clue": "하나님께 감사하며 높여 드리는 시간이에요."},
  {"src": "성경 낱말", "answer": "믿음", "clue": "하나님을 믿고 따르는 마음이에요."},
  {"src": "성경 낱말", "answer": "소망", "clue": "하나님 안에서 바라는 기쁜 마음이에요."},
- {"src": "성경 낱말", "answer": "사랑", "clue": "하나님은 ○○이시라 (요한일서 4장 8절)"},
+ {"src": "성령의 열매", "answer": "사랑", "clue": "성령의 열매 아홉 가지예요 (갈라디아서 5장 22~23절): ○○ · 희락 · 화평 · 오래 참음 · 자비 · 양선 · 충성 · 온유 · 절제. 뜻: 아끼고 위하는 마음"},
  {"src": "성경 낱말", "answer": "은혜", "clue": "받을 자격이 없는데도 하나님이 거저 주시는 선물이에요."},
  {"src": "성경 낱말", "answer": "구원", "clue": "죄에서 건져 주시는 거예요."},
  {"src": "성경 낱말", "answer": "복음", "clue": "예수님이 우리를 구원하신 기쁜 소식이에요."},
@@ -633,15 +642,15 @@ const BASE_BANK = /*BASE_START*/[
  {"src": "성경 낱말", "answer": "홍해", "clue": "모세가 지팡이를 들자 갈라진 바다예요."},
  {"src": "성경 낱말", "answer": "광야", "clue": "이스라엘 백성이 40년 동안 걸었던 넓고 메마른 땅이에요."},
  {"src": "성경 낱말", "answer": "만나", "clue": "광야에서 하나님이 하늘에서 내려 주신 음식이에요."},
- {"src": "성경 낱말", "answer": "오병이어", "clue": "물고기 두 마리와 보리떡 다섯 개로 많은 사람을 먹이신 기적이에요."},
- {"src": "성경 낱말", "answer": "성탄절", "clue": "예수님이 태어나신 것을 기뻐하는 날, 12월 25일이에요."},
- {"src": "성경 낱말", "answer": "부활절", "clue": "예수님이 다시 살아나신 것을 기뻐하는 날이에요."},
+ {"src": "기적과 비유", "answer": "오병이어", "clue": "물고기 두 마리와 보리떡 다섯 개로 많은 사람을 먹이신 기적이에요."},
+ {"src": "교회 절기", "answer": "성탄절", "clue": "예수님이 태어나신 것을 기뻐하는 날, 12월 25일이에요."},
+ {"src": "교회 절기", "answer": "부활절", "clue": "예수님이 다시 살아나신 것을 기뻐하는 날이에요."},
  {"src": "성경 낱말", "answer": "감사", "clue": "고마운 마음을 하나님께 표현하는 거예요."},
  {"src": "성경 낱말", "answer": "말씀", "clue": "하나님이 성경으로 우리에게 하신 이야기예요."},
  {"src": "성경 낱말", "answer": "회개", "clue": "잘못을 뉘우치고 하나님께 돌아오는 거예요."},
  {"src": "성경 낱말", "answer": "순종", "clue": "하나님 말씀대로 따르는 거예요."},
  {"src": "성경 낱말", "answer": "할렐루야", "clue": "\"하나님을 찬양하라\"라는 뜻이에요."},
- {"src": "성경 낱말", "answer": "임마누엘", "clue": "\"하나님이 우리와 함께 계시다\"라는 뜻이에요 (마태복음 1장 23절)."},
+ {"src": "하나님의 이름", "answer": "임마누엘", "clue": "\"하나님이 우리와 함께 계시다\"라는 뜻이에요 (마태복음 1장 23절)."},
  {"src": "성경 낱말", "answer": "목자", "clue": "양을 돌보는 사람이에요. 시편 23편 \"여호와는 나의 ○○시니\""},
  {"src": "성경 낱말", "answer": "어린양", "clue": "예수님을 \"세상 죄를 지고 가는 하나님의 ○○○\"이라고 불렀어요 (요한복음 1장 29절)."},
  {"src": "성경 낱말", "answer": "구유", "clue": "아기 예수님이 누우셨던 소나 말의 밥그릇이에요."},
@@ -657,7 +666,69 @@ const BASE_BANK = /*BASE_START*/[
  {"src": "성경 낱말", "answer": "사자굴", "clue": "다니엘이 들어갔지만 하나님이 지켜 주신 곳이에요."},
  {"src": "성경 낱말", "answer": "여리고성", "clue": "여호수아와 백성이 돌며 나팔을 불자 무너진 성이에요."},
  {"src": "성경 낱말", "answer": "이스라엘", "clue": "하나님이 택하신 백성, 그리고 그 나라 이름이에요."},
- {"src": "성경 낱말", "answer": "동방박사", "clue": "별을 따라와 아기 예수님께 선물을 드린 사람들이에요."}
+ {"src": "성경 낱말", "answer": "동방박사", "clue": "별을 따라와 아기 예수님께 선물을 드린 사람들이에요."},
+ {"src": "열두 제자", "answer": "야고보", "clue": "열두 제자 중 한 명이에요. 요한의 형제예요. (열두 제자 중에 같은 이름이 한 명 더 있어요)"},
+ {"src": "열두 제자", "answer": "요한", "clue": "열두 제자 중 한 명이에요. 야고보의 형제예요."},
+ {"src": "열두 제자", "answer": "빌립", "clue": "열두 제자 중 한 명이에요. 친구 나다나엘을 예수님께 데려왔어요."},
+ {"src": "열두 제자", "answer": "바돌로매", "clue": "열두 제자 중 한 명이에요."},
+ {"src": "열두 제자", "answer": "마태", "clue": "열두 제자 중 한 명이에요. 세리였는데 예수님을 따랐어요. 같은 이름이 들어간 성경 책도 있어요."},
+ {"src": "열두 제자", "answer": "다대오", "clue": "열두 제자 중 한 명이에요."},
+ {"src": "열두 제자", "answer": "시몬", "clue": "열두 제자 중 한 명이에요. '가나안인 ○○'이라고 불렀어요."},
+ {"src": "열두 제자", "answer": "가룟유다", "clue": "열두 제자 중 한 명이에요. 은 삼십에 예수님을 팔았어요."},
+ {"src": "성령의 열매", "answer": "희락", "clue": "성령의 열매 아홉 가지예요 (갈라디아서 5장 22~23절): 사랑 · ○○ · 화평 · 오래 참음 · 자비 · 양선 · 충성 · 온유 · 절제. 뜻: 기쁨"},
+ {"src": "성령의 열매", "answer": "화평", "clue": "성령의 열매 아홉 가지예요 (갈라디아서 5장 22~23절): 사랑 · 희락 · ○○ · 오래 참음 · 자비 · 양선 · 충성 · 온유 · 절제. 뜻: 평화"},
+ {"src": "성령의 열매", "answer": "오래참음", "clue": "성령의 열매 아홉 가지예요 (갈라디아서 5장 22~23절): 사랑 · 희락 · 화평 · ○○○○ · 자비 · 양선 · 충성 · 온유 · 절제. 뜻: 끝까지 참는 것"},
+ {"src": "성령의 열매", "answer": "자비", "clue": "성령의 열매 아홉 가지예요 (갈라디아서 5장 22~23절): 사랑 · 희락 · 화평 · 오래 참음 · ○○ · 양선 · 충성 · 온유 · 절제. 뜻: 불쌍히 여기는 마음"},
+ {"src": "성령의 열매", "answer": "양선", "clue": "성령의 열매 아홉 가지예요 (갈라디아서 5장 22~23절): 사랑 · 희락 · 화평 · 오래 참음 · 자비 · ○○ · 충성 · 온유 · 절제. 뜻: 착하고 좋은 마음"},
+ {"src": "성령의 열매", "answer": "충성", "clue": "성령의 열매 아홉 가지예요 (갈라디아서 5장 22~23절): 사랑 · 희락 · 화평 · 오래 참음 · 자비 · 양선 · ○○ · 온유 · 절제. 뜻: 맡은 일을 끝까지 하는 것"},
+ {"src": "성령의 열매", "answer": "온유", "clue": "성령의 열매 아홉 가지예요 (갈라디아서 5장 22~23절): 사랑 · 희락 · 화평 · 오래 참음 · 자비 · 양선 · 충성 · ○○ · 절제. 뜻: 부드럽고 따뜻한 마음"},
+ {"src": "성령의 열매", "answer": "절제", "clue": "성령의 열매 아홉 가지예요 (갈라디아서 5장 22~23절): 사랑 · 희락 · 화평 · 오래 참음 · 자비 · 양선 · 충성 · 온유 · ○○. 뜻: 하고 싶어도 알맞게 참는 것"},
+ {"src": "기적과 비유", "answer": "가나", "clue": "예수님이 혼인 잔치에서 물로 포도주를 만드신 마을이에요 (요한복음 2장)."},
+ {"src": "기적과 비유", "answer": "풍랑", "clue": "예수님이 \"잠잠하라 고요하라\" 하시자 잔잔해진 거센 바람과 물결이에요."},
+ {"src": "기적과 비유", "answer": "바디매오", "clue": "길가에 앉아 있던, 예수님이 눈을 뜨게 해 주신 사람이에요 (마가복음 10장)."},
+ {"src": "기적과 비유", "answer": "잃은양", "clue": "목자가 아흔아홉 마리를 두고 찾아 나선 한 마리예요."},
+ {"src": "기적과 비유", "answer": "탕자", "clue": "집을 나갔다가 돌아온 둘째 아들이에요. 아버지가 달려가 안아 주셨어요."},
+ {"src": "기적과 비유", "answer": "겨자씨", "clue": "아주 작은 씨앗이지만 자라서 큰 나무가 돼요. 천국을 이것에 비유하셨어요."},
+ {"src": "기적과 비유", "answer": "선한사마리아인", "clue": "강도 만난 사람을 정성껏 도와준 좋은 이웃이에요."},
+ {"src": "기적과 비유", "answer": "달란트", "clue": "주인이 종들에게 맡긴 돈이에요. 받은 만큼 열심히 일한 종이 칭찬받았어요."},
+ {"src": "성경 속 장소", "answer": "요단강", "clue": "예수님이 세례 요한에게 세례를 받으신 강이에요."},
+ {"src": "성경 속 장소", "answer": "시내산", "clue": "모세가 하나님께 십계명을 받은 산이에요."},
+ {"src": "성경 속 장소", "answer": "갈멜산", "clue": "엘리야가 기도하자 하늘에서 불이 내려온 산이에요."},
+ {"src": "성경 속 장소", "answer": "감람산", "clue": "예수님이 하늘로 올라가신 산이에요 (사도행전 1장)."},
+ {"src": "성경 속 장소", "answer": "겟세마네", "clue": "예수님이 십자가를 지시기 전날 밤 기도하신 동산이에요."},
+ {"src": "성경 속 장소", "answer": "골고다", "clue": "예수님이 십자가에 못 박히신 곳이에요. '해골'이라는 뜻이에요."},
+ {"src": "성경 속 장소", "answer": "다메섹", "clue": "바울이 가는 길에 예수님을 만난 도시예요."},
+ {"src": "성경 속 장소", "answer": "가버나움", "clue": "예수님이 갈릴리 바닷가에서 많이 머무르신 마을이에요."},
+ {"src": "성경 속 장소", "answer": "바벨론", "clue": "다니엘이 포로로 끌려간 나라예요."},
+ {"src": "교회 절기", "answer": "대림절", "clue": "성탄절 전 4주 동안 예수님 오심을 기다리며 준비하는 때예요."},
+ {"src": "교회 절기", "answer": "종려주일", "clue": "예수님이 나귀를 타고 예루살렘에 들어가신 일을 기억하는 주일이에요."},
+ {"src": "교회 절기", "answer": "고난주간", "clue": "예수님이 고난받으신 일을 기억하는, 부활절 전 한 주간이에요."},
+ {"src": "교회 절기", "answer": "성령강림절", "clue": "성령님이 제자들에게 오신 날을 기억하는 절기예요. 오순절이라고도 해요."},
+ {"src": "교회 절기", "answer": "추수감사절", "clue": "한 해 동안 거둔 열매를 하나님께 감사하는 절기예요."},
+ {"src": "교회 절기", "answer": "맥추감사절", "clue": "여름에 첫 열매를 거둔 것을 하나님께 감사하는 절기예요."},
+ {"src": "동물과 식물", "answer": "비둘기", "clue": "노아가 방주에서 내보내자 감람나무 새 잎을 물고 돌아온 새예요."},
+ {"src": "동물과 식물", "answer": "까마귀", "clue": "엘리야에게 떡과 고기를 날라다 준 새예요."},
+ {"src": "동물과 식물", "answer": "큰물고기", "clue": "요나를 삼켜 사흘 동안 뱃속에 두었던 바다 생물이에요."},
+ {"src": "동물과 식물", "answer": "사자", "clue": "다니엘이 들어간 굴에 있었지만 하나님이 입을 막아 주신 동물이에요."},
+ {"src": "동물과 식물", "answer": "나귀", "clue": "예수님이 예루살렘에 들어가실 때 타신 동물이에요."},
+ {"src": "동물과 식물", "answer": "포도나무", "clue": "예수님이 \"나는 ○○○○요 너희는 가지라\"고 하셨어요 (요한복음 15장 5절)."},
+ {"src": "동물과 식물", "answer": "감람나무", "clue": "노아의 비둘기가 물고 온 잎의 나무예요. 올리브나무예요."},
+ {"src": "동물과 식물", "answer": "백합화", "clue": "예수님이 \"들의 ○○○가 어떻게 자라는가 생각하여 보라\"고 하셨어요 (마태복음 6장 28절)."},
+ {"src": "동물과 식물", "answer": "무화과나무", "clue": "예수님이 열매가 없다고 꾸짖으신 나무예요 (마가복음 11장)."},
+ {"src": "하나님의 이름", "answer": "여호와이레", "clue": "\"여호와께서 준비하신다\"라는 뜻이에요. 아브라함이 부른 이름이에요 (창세기 22장)."},
+ {"src": "하나님의 이름", "answer": "여호와닛시", "clue": "\"여호와는 나의 깃발\"이라는 뜻이에요. 모세가 부른 이름이에요 (출애굽기 17장)."},
+ {"src": "하나님의 이름", "answer": "여호와샬롬", "clue": "\"여호와는 평강\"이라는 뜻이에요. 기드온이 부른 이름이에요 (사사기 6장)."},
+ {"src": "하나님의 이름", "answer": "여호와라파", "clue": "\"치료하시는 여호와\"라는 뜻이에요 (출애굽기 15장)."},
+ {"src": "하나님의 이름", "answer": "엘샤다이", "clue": "\"전능하신 하나님\"이라는 뜻이에요."},
+ {"src": "예배와 교회 생활", "answer": "주일", "clue": "예수님이 다시 살아나신 날, 교회에 가서 예배드리는 날이에요."},
+ {"src": "예배와 교회 생활", "answer": "헌금", "clue": "하나님께 감사하며 드리는 돈이에요."},
+ {"src": "예배와 교회 생활", "answer": "설교", "clue": "목사님이 성경 말씀을 전해 주시는 시간이에요."},
+ {"src": "예배와 교회 생활", "answer": "세례", "clue": "예수님을 믿는다고 고백하고 물로 받는 예식이에요."},
+ {"src": "예배와 교회 생활", "answer": "성찬", "clue": "예수님의 몸과 피를 기억하며 떡과 잔을 나누는 예식이에요."},
+ {"src": "예배와 교회 생활", "answer": "축도", "clue": "예배를 마칠 때 목사님이 하나님의 복을 비는 기도예요."},
+ {"src": "예배와 교회 생활", "answer": "찬양대", "clue": "예배 때 앞에서 함께 찬양하는 사람들이에요."},
+ {"src": "예배와 교회 생활", "answer": "주보", "clue": "예배 순서와 교회 소식이 적힌 종이예요."},
+ {"src": "예배와 교회 생활", "answer": "전도", "clue": "예수님을 친구와 이웃에게 알려 주는 거예요."}
 ]/*BASE_END*/;
 
 /* ===== 언제나 들어가는 낱말: 주기도문·사도신경 (새 번역, 2004) ===== */
@@ -1250,21 +1321,25 @@ function songWordList(){
     return {w, hint};
   }).filter(x=>Array.from(x.w).length>=2 && /^[가-힣]+$/.test(x.w));
 }
+const MANUAL_INPUT = false;
 function buildBank(){
   const seen = new Set(), bank = [];
   const add = w => { if(!seen.has(w.answer)){ seen.add(w.answer); bank.push(w); } };
+  // 직접 입력(말씀·찬양·내 낱말 사전)은 쓰지 않고, 기본 낱말로만 퍼즐을 만들어요
+  if(MANUAL_INPUT){
   songWordList().forEach(x=>add({src:"찬양", main:true, answer:x.w,
     clue: "이번에 배운 찬양에 나오는 낱말이에요." + (x.hint?` ${x.hint}`:"")}));
   const book = ((setupData.ref||"").match(/^[\uAC00-\uD7A3]{2,6}/)||[])[0];
   if(book) add({src:"말씀", main:true, answer:book, clue:`말씀이 나오는 성경 책 이름이에요. ${(setupData.ref||"").replace(book, "○".repeat(Array.from(book).length))}`});
   verseWords().forEach(w=>add({src:"말씀", main:true, answer:w, clue:verseClue(w)}));
+  }
   // 쉬움에서는 기본 낱말 중 짧은(4글자 이하) 낱말만 써요
   const maxLen = (LEVELS[setupData.level] || LEVELS.normal).maxLen;
   const short = w => Array.from(w.answer).length <= maxLen;
   WORD_BANK.filter(short).forEach(w=>add(Object.assign({main:false}, w)));
   BASE_BANK.filter(short).forEach(w=>add(Object.assign({main:false}, w)));
   // 내 낱말 사전: 설명이 있는 낱말만 퍼즐 문제로 써요
-  myWords().filter(x=>x.hint && Array.from(x.w).length<=maxLen).forEach(x=>add({src:"내 낱말", main:false, answer:x.w, clue:x.hint}));
+  if(MANUAL_INPUT) myWords().filter(x=>x.hint && Array.from(x.w).length<=maxLen).forEach(x=>add({src:"내 낱말", main:false, answer:x.w, clue:x.hint}));
   return bank;
 }
 function saveSetup(){ try{ localStorage.setItem(KEY_SETUP, JSON.stringify(setupData)); }catch(e){} }
