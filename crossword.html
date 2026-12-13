@@ -1032,7 +1032,7 @@ function sound(kind){
     else if(kind==="sword"){ swordFx(); }
   }catch(e){}
 }
-// ⚔️ 칼싸움 효과음: 휙(바람) → 챙! → 챙! 챙~ (브라우저에서 직접 만들어요)
+// 효과음은 파일 없이 브라우저에서 직접 만들어요
 function noiseBuf(sec){
   const b = actx.createBuffer(1, Math.floor(actx.sampleRate*sec), actx.sampleRate), d = b.getChannelData(0);
   for(let i=0;i<d.length;i++) d[i] = Math.random()*2-1;
@@ -1046,24 +1046,29 @@ function whoosh(at, dur, vol){
   g.gain.exponentialRampToValueAtTime(vol, actx.currentTime+at+dur*0.6); g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime+at+dur);
   src.connect(f); f.connect(g); g.connect(actx.destination); src.start(actx.currentTime+at); src.stop(actx.currentTime+at+dur+0.05);
 }
-function clang(at, vol, ring, base){
-  // 칼날끼리 부딪히는 '창~' 소리: 짧은 '착' + 쇠가 울리는 어긋난 높은 음들
-  const t0 = actx.currentTime + at, out = actx.createGain(); out.gain.value = vol; out.connect(actx.destination);
-  const n = actx.createBufferSource(); n.buffer = noiseBuf(0.05);
-  const hf = actx.createBiquadFilter(); hf.type = "bandpass"; hf.frequency.value = 5200; hf.Q.value = 0.8;
-  const ng = actx.createGain(); ng.gain.setValueAtTime(1.2, t0); ng.gain.exponentialRampToValueAtTime(0.0001, t0+0.04);
-  n.connect(hf); hf.connect(ng); ng.connect(out); n.start(t0); n.stop(t0+0.06);
-  [[1,0.5],[2.76,0.38],[5.40,0.26],[8.93,0.16],[1.006,0.3],[2.79,0.2]].forEach(([r,v],q)=>{
-    const o = actx.createOscillator(), g = actx.createGain(); o.type = "sine";
-    o.frequency.setValueAtTime(base*r, t0); o.frequency.exponentialRampToValueAtTime(base*r*0.985, t0+ring);   // 살짝 내려가며 '창~'
-    const len = ring*(1 - Math.min(q,4)*0.15);
-    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(v, t0+0.003); g.gain.exponentialRampToValueAtTime(0.0001, t0+len);
-    o.connect(g); g.connect(out); o.start(t0); o.stop(t0+len+0.05);
+function swordFx(){ fanfareFx(); }   // 전투 빙고 시작 소리 = 빵빠레
+// 🎺 빵빠레: 나팔처럼 "빠-빠-빠-빠~ 빠바밤~!"
+function brass(freq, at, dur, vol){
+  const t0 = actx.currentTime + at, f = actx.createBiquadFilter(), g = actx.createGain();
+  f.type = "lowpass"; f.Q.value = 2;
+  f.frequency.setValueAtTime(freq*1.5, t0); f.frequency.linearRampToValueAtTime(freq*6, t0+0.05); f.frequency.exponentialRampToValueAtTime(freq*3, t0+dur);
+  g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0+0.03);
+  g.gain.setValueAtTime(vol*0.85, t0+Math.max(0.04, dur-0.08)); g.gain.exponentialRampToValueAtTime(0.0001, t0+dur);
+  f.connect(g); g.connect(actx.destination);
+  [["sawtooth",1,1],["square",1.003,0.5]].forEach(([type,det,v])=>{
+    const o = actx.createOscillator(), og = actx.createGain(); o.type = type; o.frequency.value = freq*det; og.gain.value = v;
+    // 살짝 떨리는 소리(비브라토)
+    const lfo = actx.createOscillator(), lg = actx.createGain(); lfo.frequency.value = 5.5; lg.gain.value = freq*0.006;
+    lfo.connect(lg); lg.connect(o.frequency); lfo.start(t0+0.12); lfo.stop(t0+dur);
+    o.connect(og); og.connect(f); o.start(t0); o.stop(t0+dur+0.05);
   });
 }
-function swordFx(){
-  clang(0.00, 0.6, 0.9, 1180);   // 창~
-  clang(0.42, 0.7, 1.3, 1320);   // 창~
+function fanfareFx(){
+  const G4=392, C5=523.25, E5=659.25, G5=783.99, C6=1046.5;
+  brass(G4, 0.00, 0.14, 0.16); brass(C5, 0.16, 0.14, 0.16); brass(E5, 0.32, 0.14, 0.16);
+  brass(G5, 0.48, 0.42, 0.18);
+  brass(E5, 0.94, 0.12, 0.15); brass(G5, 1.08, 0.12, 0.15);
+  [C5, E5, G5, C6].forEach(f=>brass(f, 1.24, 1.0, 0.1));   // 마지막 화음 빠밤~!
 }
 
 // ===== 퍼즐판 그리기 =====
