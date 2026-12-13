@@ -507,7 +507,7 @@ main{display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:st
     <!-- 선생님 문제 내기 -->
     <div id="bgTeacher" hidden>
       <div class="bg-relay" id="bgTRelay"></div>
-      <div class="bg-code-big">게임 번호 <b id="bgCodeShow"></b><span>아이들은 [🎯 낱말 빙고] → [🧒 내 빙고판]에 이 번호를 넣어요</span><button class="bg-link-btn" id="bgKidLinkT" type="button">🔗 아이용 링크 복사 (번호 포함)</button></div>
+      <div class="bg-code-big">게임 번호 <b id="bgCodeShow"></b><span>아이들은 [🎯 낱말 빙고] → [🧒 내 빙고판]에 이 번호를 넣어요</span><button class="bg-link-btn" id="bgKidLinkT" type="button">🔗 아이용 링크 복사</button></div>
       <div class="bg-clue-card bg-clue-teacher">
         <div class="bg-qno" id="bgQno"></div>
         <div class="bg-clue-tags" id="bgTClueTags"></div>
@@ -2107,7 +2107,7 @@ function countLines(marks, n){
   const done = L.filter(l=>l.every(i=>marks[i]));
   return {count: done.length, cells: new Set(done.flat())};
 }
-const kidOnly = /^#kid/.test(location.hash);
+const kidOnly = window.__KID_ONLY === true || /^#kid/.test(location.hash);   // 아이 전용 앱(따로 된 주소) 또는 #kid 주소
 function bgShow(id){ if(kidOnly && id==="bgStart") id = "bgKidEntry"; ["bgStart","bgKidEntry","bgAll","bgTeacher","bgKid"].forEach(x=>{ $("#"+x).hidden = x!==id; }); $("#bgHome").hidden = id==="bgStart" || id==="bgKidEntry"; $("#bingo").scrollTop = 0; }
 function renderSize(){ document.querySelectorAll("#bingo [data-size]").forEach(b=>{ const on = +b.dataset.size===bingo.size; b.classList.toggle("on", on); b.setAttribute("aria-checked", on); }); }
 function openBingo(){ closeSetup(); $("#bingo").classList.add("show"); renderSize(); renderTeamSetup(); bgShow("bgStart"); }
@@ -2444,15 +2444,18 @@ $("#bgStartKid").addEventListener("click", ()=>startKid(($("#bgCodeIn").value||"
 $("#bgStartKid2").addEventListener("click", ()=>startKid(($("#bgCodeIn2").value||"").replace(/\D/g,"")));
 $("#bgCodeIn2").addEventListener("keydown", ev=>{ if(ev.key==="Enter"){ ev.preventDefault(); startKid(($("#bgCodeIn2").value||"").replace(/\D/g,"")); } });
 // 아이 화면만 여는 링크 (#kid 또는 #kid=게임번호)
+// claude.ai 주소는 # 뒤를 전달하지 않아서, 아이 전용 앱(따로 된 주소)을 써요
+const KID_ARTIFACT_URL = "https://claude.ai/artifact/W8QwK51iBA3W123z1HucmQ";
+const hashWorks = location.protocol === "file:" || /github\.io$|^localhost$/.test(location.hostname);
 function kidLink(code){
-  const base = /^https?:$/.test(location.protocol) && /github\.io$|^localhost$/.test(location.hostname) ? location.href.split("#")[0] : (location.protocol === "file:" ? location.href.split("#")[0] : ARTIFACT_URL);
-  return base + "#kid" + (code ? "=" + code : "");
+  if(!hashWorks) return KID_ARTIFACT_URL;
+  return location.href.split("#")[0] + "#kid" + (code ? "=" + code : "");
 }
 function copyKidLink(code){
   const url = kidLink(code);
   $("#toTitle").textContent = code ? `🔗 아이 화면 링크 (게임 번호 ${code})` : "🔗 아이 화면 링크";
   $("#toLink").href = url; $("#toLink").textContent = "🧒 아이 화면 열어 보기";
-  document.querySelector("#tcOpen .to-help").textContent = code ? "이 주소를 단톡방에 보내 주세요. 아이들이 누르면 번호를 넣지 않아도 바로 자기 빙고판이 나와요." : "이 주소를 단톡방에 보내 주세요. 아이들이 누르면 퍼즐·모둠 빙고 없이 '내 빙고판' 화면만 나와요.";
+  document.querySelector("#tcOpen .to-help").textContent = code && !hashWorks ? `이 주소를 단톡방에 보내 주시고, 게임 번호 ${code}도 함께 알려 주세요. 아이들이 누르면 '내 빙고판' 화면만 나와요.` : code ? "이 주소를 단톡방에 보내 주세요. 아이들이 누르면 번호를 넣지 않아도 바로 자기 빙고판이 나와요." : "이 주소를 단톡방에 보내 주세요. 아이들이 누르면 퍼즐·모둠 빙고 없이 '내 빙고판' 화면만 나와요.";
   document.querySelector("#tcOpen .to-steps").hidden = true;
   $("#toUrl").value = url; $("#tcOpen").hidden = false;
   try{ navigator.clipboard.writeText(url).then(()=>toast("링크를 복사했어요. 단톡방에 붙여 넣어 아이들에게 보내 주세요.", 4000), ()=>{}); }catch(e){}
