@@ -360,7 +360,7 @@ h1{font-size:clamp(20px,3.6vw,28px)}
   </section>
 
   <div class="foot" style="margin-top:24px">
-    <span>내역을 누르면 바로 고치거나 지울 수 있고, 길게 눌렀다 떼면 삭제, 길게 누른 채 끌면 다른 시간·날짜로 옮길 수 있어요. 위쪽 모임 이름을 길게 누르면 이름·색을 바꾸고, 길게 누른 채 옆으로 끌면 순서를 바꿀 수 있어요. <span style="opacity:.7">(앱 버전 12.11-46)</span></span>
+    <span>내역을 누르면 바로 고치거나 지울 수 있고, 길게 눌렀다 떼면 삭제, 길게 누른 채 끌면 다른 시간·날짜로 옮길 수 있어요. 위쪽 모임 이름을 길게 누르면 이름·색을 바꾸고, 길게 누른 채 옆으로 끌면 순서를 바꿀 수 있어요. <span style="opacity:.7">(앱 버전 12.11-47)</span></span>
   </div>
 </div>
 
@@ -934,8 +934,8 @@ function lpMove(x,y){if(!lp)return false;if(!lp.active){if(Math.hypot(x-lp.x,y-l
 function lpEnd(cancel){if(!lp)return;clearTimeout(lp.timer);const was=lp.active;let c=null;if(was){cancelAnimationFrame(lp.raf);if(!cancel)c=lpCalc();lp.g.remove();lp.ind.remove();lp.tip.remove();lp.li.classList.remove('dragSrc');lpJust=true;setTimeout(()=>lpJust=false,350)}const hold=was&&!cancel&&!lp.moved?lp.li.dataset.id:null;lp=null;
   if(hold){askDelEntry(hold);return}
   if(c&&!c.same){const {x,date,ms}=c,{id,...rest}=x;putEntry({...rest,date,at:new Date(ms).toISOString()},id);const dt=new Date(+date.slice(0,4),+date.slice(5,7)-1,+date.slice(8));const m=`${x.name} → ${dt.getMonth()+1}월 ${dt.getDate()}일 ${hm(new Date(ms).toISOString())}로 옮겼어요.`;const t=document.createElement('div');t.className='dropTip toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2200)}}
-/* 앱을 보고 있는 동안 화면 꺼짐 막기 (Wake Lock) — 5분 동안 아무것도 안 누르면 풀기 */
-{let wl=null,idle=null;const IDLE=5*60*1000;
+/* 앱을 보고 있는 동안 화면 꺼짐 막기 (Wake Lock) — 3분 동안 아무것도 안 누르면 풀기 */
+{let wl=null,idle=null;const IDLE=3*60*1000;
   const drop=()=>{clearTimeout(idle);if(wl){const w=wl;wl=null;w.release().catch(()=>{})}};
   const keep=async()=>{clearTimeout(idle);if(document.visibilityState!=='visible')return;idle=setTimeout(drop,IDLE);if(!('wakeLock' in navigator)||wl)return;
     try{const w=await navigator.wakeLock.request('screen');if(wl||document.visibilityState!=='visible'){w.release().catch(()=>{});return}wl=w;w.addEventListener('release',()=>{if(wl===w)wl=null})}catch(_){}};
