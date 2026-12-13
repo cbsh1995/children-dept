@@ -23,6 +23,7 @@ body{background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-
 .band{padding-block:clamp(18px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));max-width:1240px;margin:0 auto}
 h1{font-size:clamp(28px,5vw,40px);font-weight:900;letter-spacing:-.02em;line-height:1.1;margin:0}
 h2{font-size:19px;font-weight:700;margin:0 0 12px}
+.topBtns{display:flex;gap:8px;align-items:center;margin-left:auto}.closeApp{color:var(--mute)}
 .top{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between}
 .btn{font:inherit;font-size:15px;font-weight:700;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:10px;padding:10px 16px;min-height:44px;cursor:pointer}
 .btn:hover{background:var(--panel)}.btn:disabled{opacity:.4;cursor:default}
@@ -185,7 +186,7 @@ form[data-t=out] #saveBtn{background:var(--outBtn);border-color:var(--outBtn);co
 .list li{padding:11px 4px}
 .mem{border-radius:var(--r)}
 h1{font-size:clamp(20px,3.6vw,28px)}
-#menuBtn{min-height:34px;padding:4px 12px;font-size:13px;border-radius:99px;border:1px solid var(--line);background:var(--panel)}
+#menuBtn,#closeApp{min-height:34px;padding:4px 12px;font-size:13px;border-radius:99px;border:1px solid var(--line);background:var(--panel)}
 #tabs{display:grid;grid-template-columns:1fr 1fr;width:100%;max-width:720px;margin-top:8px;padding:3px;border-radius:14px}
 #tabs button{min-height:32px;padding:4px 12px;font-size:14px;width:100%}
 #mainView{padding-top:10px!important}
@@ -277,7 +278,7 @@ h1{font-size:clamp(20px,3.6vw,28px)}
 <div class="band" style="padding-bottom:0">
   <div class="top" style="align-items:center">
     <h1 class="brand"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14c784"/><stop offset="1" stop-color="#00895a"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#lg)"/><rect x="15" y="13" width="28" height="35" rx="4" fill="#007a4e" transform="translate(2 2)"/><rect x="15" y="13" width="28" height="35" rx="4" fill="#fff"/><rect x="15" y="13" width="5" height="35" rx="2" fill="#d9f3e8"/><rect x="23" y="20" width="15" height="3" rx="1.5" fill="#00a86b"/><rect x="23" y="26" width="12" height="3" rx="1.5" fill="#9fdcc3"/><rect x="23" y="32" width="14" height="3" rx="1.5" fill="#9fdcc3"/><circle cx="43" cy="44" r="11" fill="#b9821a"/><circle cx="42" cy="43" r="11" fill="#ffc93c"/><circle cx="42" cy="43" r="8.3" fill="none" stroke="#e6a817" stroke-width="1.2"/><path d="M37.2 38.5l2 9 2.8-7 2.8 7 2-9M36.2 42h11.6M36.6 44.6h10.8" fill="none" stroke="#7a5200" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>머니로그</span></h1>
-    <button class="btn" id="menuBtn" aria-expanded="false">메뉴·현황 ▾</button>
+    <span class="topBtns"><button class="btn" id="menuBtn" aria-expanded="false">메뉴·현황 ▾</button><button type="button" class="btn closeApp" id="closeApp" aria-label="앱 닫기">✕ 닫기</button></span>
   </div>
   <div class="chips" id="chips"></div>
   <div class="tabs" id="tabs" hidden><button data-v="main" class="on">내역 입력</button><button data-v="daily">월별·날짜별 현황</button></div>
@@ -356,7 +357,7 @@ h1{font-size:clamp(20px,3.6vw,28px)}
   </section>
 
   <div class="foot" style="margin-top:24px">
-    <span>내역을 누르면 바로 고치거나 지울 수 있고, 길게 누르면 끌어서 다른 시간·날짜로 옮길 수 있어요. 위쪽 모임 이름을 길게 누르면 이름·색을 바꾸고, 길게 누른 채 옆으로 끌면 순서를 바꿀 수 있어요. <span style="opacity:.7">(앱 버전 12.11-39)</span></span>
+    <span>내역을 누르면 바로 고치거나 지울 수 있고, 길게 누르면 끌어서 다른 시간·날짜로 옮길 수 있어요. 위쪽 모임 이름을 길게 누르면 이름·색을 바꾸고, 길게 누른 채 옆으로 끌면 순서를 바꿀 수 있어요. <span style="opacity:.7">(앱 버전 12.11-40)</span></span>
   </div>
 </div>
 
@@ -704,6 +705,7 @@ const short=n=>n>=10000?(Math.round(n/1000)/10).toLocaleString('ko-KR')+'만':n.
 const WD=['일','월','화','수','목','금','토'];
 const sumT=(a,t)=>a.filter(e=>e.type===t).reduce((s,e)=>s+e.amount,0);
 function setView(v){view=v;[...$('tabs').children].forEach(b=>b.classList.toggle('on',b.dataset.v===v));render();window.scrollTo({top:0})}
+$('closeApp').onclick=()=>{try{window.close()}catch(_){}setTimeout(()=>{if(document.querySelector('.undoBar'))return;const t=document.createElement('div');t.className='dropTip toast';t.textContent='이 휴대폰에서는 앱이 스스로 닫히지 않아요. 아래 홈(○) 버튼으로 나가 주세요. 입력한 내용은 이미 저장돼 있어요.';document.body.appendChild(t);setTimeout(()=>t.remove(),3500)},350)};
 const updMenu=()=>{const o=!$('menuPanel').hidden;$('menuBtn').textContent=o?'메뉴·현황 ▴':'메뉴·현황 ▾';$('menuBtn').setAttribute('aria-expanded',o)};
 $('menuBtn').onclick=()=>{$('menuPanel').hidden=!$('menuPanel').hidden;updMenu()};
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('menuPanel').hidden=true;updMenu();setView(b.dataset.v)};
