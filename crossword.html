@@ -71,6 +71,10 @@ a.tbtn{display:inline-flex; align-items:center; min-height:48px; text-decoration
 .apptabs{display:flex; flex-wrap:wrap; gap:8px; margin:0 0 10px}
 .apptab{flex:0 0 auto; min-height:48px; min-width:0; padding:0 20px; font-family:var(--font-title); font-size:20px; letter-spacing:.5px; background:var(--panel); border:3px solid var(--panel-line); color:var(--ink); border-radius:999px; box-shadow:var(--shadow)}
 .apptab.fs-btn{font-size:17px; padding:0 16px; margin-left:4px}
+a.apptab{display:inline-flex; align-items:center; text-decoration:none}
+.apptab.applink{font-size:18px; padding:0 16px}
+body.kid-only .apptab.applink{display:none}
+body.no-pages .apptab.applink{display:none}   /* claude.ai 앱에는 사진 퀴즈·메뉴판 파일이 없어요 */
 .apptab.snd-btn{font-size:17px; padding:0 16px}
 .apptab.snd-btn[aria-pressed="false"]{color:var(--ink-soft)}
 .apptab[aria-current]{background:#24384a; border-color:#24384a; color:#fff; cursor:default}
@@ -467,7 +471,7 @@ body.big .card-empty p{font-size:34px}
 </head>
 <body>
 <div class="wrap">
-  <nav class="apptabs" aria-label="놀이 고르기"><button class="apptab" data-app="puzzle" aria-current="page">🧩 낱말 퍼즐</button><button class="apptab" data-app="bingo">🎯 낱말 빙고</button><button class="apptab fs-btn">⛶ 전체화면 (F11)</button><button class="apptab snd-btn" aria-pressed="true">🔊 소리 켜짐</button></nav>
+  <nav class="apptabs" aria-label="놀이 고르기"><button class="apptab" data-app="puzzle" aria-current="page">🧩 낱말 퍼즐</button><button class="apptab" data-app="bingo">🎯 낱말 빙고</button><a class="apptab applink" href="picture-quiz.html">📷 사진 퀴즈</a><a class="apptab applink home-link" href="./" title="처음 화면 (메뉴판)">🏠 처음 화면</a><button class="apptab fs-btn">⛶ 전체화면 (F11)</button><button class="apptab snd-btn" aria-pressed="true">🔊 소리 켜짐</button></nav>
   <header>
     <h1>✝ 유년부 낱말 퍼즐<span class="dot">!</span></h1>
     <div class="progress" aria-live="polite">
@@ -504,7 +508,7 @@ body.big .card-empty p{font-size:34px}
 
 <section id="bingo" role="dialog" aria-modal="true" aria-labelledby="bgTitle">
   <div class="bg-wrap">
-    <nav class="apptabs" aria-label="놀이 고르기"><button class="apptab" data-app="puzzle">🧩 낱말 퍼즐</button><button class="apptab" data-app="bingo" aria-current="page">🎯 낱말 빙고</button><button class="apptab fs-btn">⛶ 전체화면 (F11)</button><button class="apptab snd-btn" aria-pressed="true">🔊 소리 켜짐</button></nav>
+    <nav class="apptabs" aria-label="놀이 고르기"><button class="apptab" data-app="puzzle">🧩 낱말 퍼즐</button><button class="apptab" data-app="bingo" aria-current="page">🎯 낱말 빙고</button><a class="apptab applink" href="picture-quiz.html">📷 사진 퀴즈</a><a class="apptab applink home-link" href="./" title="처음 화면 (메뉴판)">🏠 처음 화면</a><button class="apptab fs-btn">⛶ 전체화면 (F11)</button><button class="apptab snd-btn" aria-pressed="true">🔊 소리 켜짐</button></nav>
     <div class="bg-top">
       <h2 id="bgTitle">🎯 유년부 낱말 빙고<span class="dot">!</span></h2>
       <div class="bg-top-btns">
@@ -2184,6 +2188,7 @@ function countLines(marks, n){
   const done = L.filter(l=>l.every(i=>marks[i]));
   return {count: done.length, cells: new Set(done.flat())};
 }
+if(!(location.protocol === "file:" || /github\.io$|^localhost$/.test(location.hostname))) document.body.classList.add("no-pages");
 const kidOnly = window.__KID_ONLY === true || /^#kid/.test(location.hash);   // 아이 전용 앱(따로 된 주소) 또는 #kid 주소
 function bgShow(id){ if(kidOnly && id==="bgStart") id = "bgKidEntry"; ["bgStart","bgKidEntry","bgAll","bgTeacher","bgKid"].forEach(x=>{ $("#"+x).hidden = x!==id; }); $("#bgHome").hidden = id==="bgStart" || id==="bgKidEntry"; $("#bingo").scrollTop = 0; }
 function renderSize(){ document.querySelectorAll("#bingo [data-size]").forEach(b=>{ const on = +b.dataset.size===bingo.size; b.classList.toggle("on", on); b.setAttribute("aria-checked", on); }); }
