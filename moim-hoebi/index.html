@@ -360,7 +360,7 @@ h1{font-size:clamp(20px,3.6vw,28px)}
   </section>
 
   <div class="foot" style="margin-top:24px">
-    <span>내역을 누르면 바로 고치거나 지울 수 있고, 길게 눌렀다 떼면 삭제, 길게 누른 채 끌면 다른 시간·날짜로 옮길 수 있어요. 위쪽 모임 이름을 길게 누르면 이름·색을 바꾸고, 길게 누른 채 옆으로 끌면 순서를 바꿀 수 있어요. <span style="opacity:.7">(앱 버전 12.11-43)</span></span>
+    <span>내역을 누르면 바로 고치거나 지울 수 있고, 길게 눌렀다 떼면 삭제, 길게 누른 채 끌면 다른 시간·날짜로 옮길 수 있어요. 위쪽 모임 이름을 길게 누르면 이름·색을 바꾸고, 길게 누른 채 옆으로 끌면 순서를 바꿀 수 있어요. <span style="opacity:.7">(앱 버전 12.11-44)</span></span>
   </div>
 </div>
 
@@ -415,7 +415,7 @@ const status=t=>{$('status').textContent=t||''};
 let store={groups:[],entries:[]};
 try{const s=JSON.parse(LS('hoebi.data')||'null');if(s&&Array.isArray(s.groups)&&Array.isArray(s.entries))store=s}catch(e){}
 const persist=()=>{try{localStorage.setItem('hoebi.data',JSON.stringify(store));return true}catch(e){status('저장 공간이 부족해 기록하지 못했어요. 백업 파일을 받아 두세요.');return false}};
-const sync=()=>{groups=[...store.groups];entries=[...store.entries];persist();render()};
+const sync=()=>{groups=[...store.groups];entries=[...store.entries];persist();try{localStorage.setItem('hoebi.mod',Date.now())}catch(_){}render()};
 const newId=p=>(p||'e')+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 
 function curGroup(){return groups.find(g=>g.id===cur)||groups[0]||null}
@@ -695,16 +695,17 @@ $('xlsBtn').onclick=()=>{const g=curGroup();if(!g||!window.XLSX)return;
   XLSX.utils.book_append_sheet(wb,s1,'요약');XLSX.utils.book_append_sheet(wb,s3,'날짜별');XLSX.utils.book_append_sheet(wb,detailSheet(g),'내역');
   saveXls(wb,(g.name.replace(/[^\p{L}\p{N} ._-]/gu,'')||'모임')+' 회비내역 '+today().replaceAll('-','')+'.xlsx')};
 
-/* 백업 / 불러오기 — 마지막 백업 7일 지나면 메뉴 버튼에 빨간 점 */
+/* 백업 / 불러오기 — 마지막 백업 뒤 바뀐 내용이 있고 7일 지나면 메뉴 버튼에 빨간 점 */
 function bakMark(){try{localStorage.setItem('hoebi.bak',Date.now())}catch(_){}bakDot()}
 function bakDot(){let t=+localStorage.getItem('hoebi.bak')||0;if(!t&&store.entries.length){t=Date.now();try{localStorage.setItem('hoebi.bak',t)}catch(_){}}
-  const on=!!store.entries.length&&Date.now()-t>7*864e5;['menuBtn','bakBtn'].forEach(id=>{const b=$(id);b.classList.toggle('needBak',on);b.title=on?'백업한 지 7일이 지났어요':''})}
+  let m=+localStorage.getItem('hoebi.mod')||0;if(!m){m=t;try{localStorage.setItem('hoebi.mod',m)}catch(_){}}
+  const on=!!store.entries.length&&m>=t&&Date.now()-t>7*864e5;['menuBtn','bakBtn'].forEach(id=>{const b=$(id);b.classList.toggle('needBak',on);b.title=on?'백업한 지 7일이 지났어요':''})}
 $('bakBtn').onclick=()=>{bakMark();saveBlob(new Blob([JSON.stringify({app:'hoebi',v:1,saved:new Date().toISOString(),...store},null,1)],{type:'application/json'}),'머니로그 백업 '+today().replaceAll('-','')+'.json');status('')};
 $('resBtn').onclick=()=>$('resFile').click();
 $('resFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
   try{const s=JSON.parse(await f.text());if(!Array.isArray(s.groups)||!Array.isArray(s.entries))throw 0;
     if(!confirm(`백업에 모임 ${s.groups.length}개, 내역 ${s.entries.length}건이 있어요.\n지금 이 기기의 장부를 이 백업으로 바꿀까요?`))return;
-    store={groups:s.groups,entries:s.entries.map(x=>({...x,amount:+x.amount||0,date:String(x.date||''),at:String(x.at||'')}))};cur=null;sync();status('')}
+    store={groups:s.groups,entries:s.entries.map(x=>({...x,amount:+x.amount||0,date:String(x.date||''),at:String(x.at||'')}))};cur=null;sync();bakMark();status('')}
   catch(err){status('백업 파일을 읽지 못했어요. 이 장부에서 받은 파일인지 확인해 주세요.')}};
 
 const short=n=>n>=10000?(Math.round(n/1000)/10).toLocaleString('ko-KR')+'만':n.toLocaleString('ko-KR');
