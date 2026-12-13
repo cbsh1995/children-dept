@@ -975,6 +975,9 @@ function tapCell(r,c){
   const ids = Object.values(g.words).map(w=>w.id);
   // 번호 칸을 누르면 그 번호로 시작하는 낱말을 바로 골라요 (가로·세로 둘 다 이 칸에서 시작할 때만 물어봐요)
   if(ids.length===2){
+    // 두 낱말 중 하나를 이미 맞혔으면, 아직 못 푼 낱말로 바로 넘어가요
+    const left = ids.filter(id=>!state.solved[id]);
+    if(left.length===1){ select(left[0], [r,c]); return; }
     const starts = ids.filter(id=>byId[id].row===r && byId[id].col===c);
     if(starts.length===1){ select(starts[0], [r,c]); return; }
   }
