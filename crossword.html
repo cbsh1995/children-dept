@@ -85,7 +85,17 @@ a.tbtn{display:inline-flex; align-items:center; min-height:48px; text-decoration
 .bg-size button small{font-family:var(--font-body); font-size:14px; color:var(--ink-soft)}
 .bg-size button.on{background:var(--yellow); border-color:var(--yellow-strong); color:#5b4300}
 .bg-size button.on small{color:#5b4300}
-.bg-modes{display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr)); gap:14px}
+.bg-modes{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,2fr); gap:16px; align-items:stretch}
+@media (max-width:899px){ .bg-modes{grid-template-columns:minmax(0,1fr)} }
+.bg-group{border-radius:24px; padding:14px; display:flex; flex-direction:column; gap:12px; min-width:0}
+.bg-group.team{background:linear-gradient(180deg, #ffe3dd, #fff1ec); border:3px solid var(--coral)}
+.bg-group.solo{background:linear-gradient(180deg, #e7e1ff, #f3f0ff); border:3px solid #7c5cff}
+.bg-gh{margin:0; font-family:var(--font-title); font-weight:400; font-size:clamp(22px,2.4vw,28px); color:#24384a; display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 12px}
+.bg-gh small{font-family:var(--font-body); font-size:15px; color:#5a7184}
+.bg-group .bg-mode{flex:1}
+.bg-pair{display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr)); gap:12px; flex:1}
+.bg-step{display:inline-flex; align-items:center; justify-content:center; width:30px; height:30px; border-radius:50%; background:#7c5cff; color:#fff; font-size:18px; margin-right:6px; vertical-align:middle}
+.solo-btn{background:#7c5cff !important; box-shadow:0 4px 0 #5a3fd6 !important}
 .bg-mode{background:var(--panel); border:3px solid var(--panel-line); border-radius:22px; padding:16px 18px; box-shadow:var(--shadow); display:flex; flex-direction:column; gap:10px}
 .bg-mode h3{font-family:var(--font-title); font-weight:400; font-size:26px; margin:0}
 .bg-mode p{margin:0; font-size:17px; line-height:1.55; color:var(--ink-soft); word-break:keep-all; flex:1}
@@ -436,25 +446,35 @@ main{display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:st
         <button role="radio" data-size="5">5×5<small>25칸</small></button>
       </div>
       <div class="bg-modes">
-        <div class="bg-mode">
-          <h3>📺 모둠 대항 (한 화면)</h3>
-          <p>빙고판에 번호만 보여요. 모둠이 번호를 부르면 그 칸을 눌러 문제를 내고, 맞힌 모둠을 누르면 그 모둠 색깔로 칠해져요. 같은 색으로 한 줄을 만들면 빙고!</p>
-          <div class="bg-teamset">
-            <div class="bg-tcount"><label for="bgTcIn"><b>모둠 수</b></label><input id="bgTcIn" type="number" inputmode="numeric" min="2" max="8" step="1"><span class="su-note" style="margin:0">(2~8)</span></div>
-            <div class="bg-tnames" id="bgTeamNames"></div>
+        <!-- 👥 모둠 대항 게임 -->
+        <section class="bg-group team" aria-labelledby="bgGTeam">
+          <h3 class="bg-gh" id="bgGTeam">👥 모둠 대항 게임<small>한 화면(TV)으로 모둠끼리 겨뤄요</small></h3>
+          <div class="bg-mode">
+            <h3>📺 모둠 빙고</h3>
+            <p>빙고판에 번호만 보여요. 모둠이 번호를 부르면 그 칸을 눌러 문제를 내고, 맞힌 모둠을 누르면 그 모둠 색깔로 칠해져요. 같은 색으로 한 줄을 만들면 빙고!</p>
+            <div class="bg-teamset">
+              <div class="bg-tcount"><label for="bgTcIn"><b>모둠 수</b></label><input id="bgTcIn" type="number" inputmode="numeric" min="2" max="8" step="1"><span class="su-note" style="margin:0">(2~8)</span></div>
+              <div class="bg-tnames" id="bgTeamNames"></div>
+            </div>
+            <button class="btn-ok" id="bgStartAll">시작하기</button>
           </div>
-          <button class="btn-ok" id="bgStartAll">시작하기</button>
-        </div>
-        <div class="bg-mode">
-          <h3>👩‍🏫 선생님 문제 내기</h3>
-          <p>게임 번호가 나와요. 아이들은 [🧒 내 빙고판]에 그 번호를 넣어요. 선생님이 문제를 하나씩 내면, 아이들은 자기 판에서 찾아 눌러요.</p>
-          <button class="btn-ok" id="bgStartTeacher">게임 번호 만들기</button>
-        </div>
-        <div class="bg-mode">
-          <h3>🧒 내 빙고판 (아이용)</h3>
-          <p>선생님이 알려 준 게임 번호 4자리를 넣으세요. 친구들과 같은 낱말이 다른 자리에 놓인 내 빙고판이 나와요.</p>
-          <div class="bg-code-row"><input id="bgCodeIn" type="text" inputmode="numeric" maxlength="4" placeholder="게임 번호" aria-label="게임 번호 4자리"><button class="btn-ok" id="bgStartKid">내 판 받기</button></div>
-        </div>
+        </section>
+        <!-- 🙋 개인 게임 -->
+        <section class="bg-group solo" aria-labelledby="bgGSolo">
+          <h3 class="bg-gh" id="bgGSolo">🙋 개인 게임<small>선생님이 문제를 내고, 아이들은 각자 휴대폰·태블릿으로</small></h3>
+          <div class="bg-pair">
+            <div class="bg-mode">
+              <h3><span class="bg-step">1</span>👩‍🏫 선생님 화면</h3>
+              <p>게임 번호가 나와요. 아이들에게 번호를 알려 주고, 문제를 하나씩 내요. [정답 보기]를 누르면 아이들 판에도 정답 칸이 칠해져요.</p>
+              <button class="btn-ok solo-btn" id="bgStartTeacher">게임 번호 만들기</button>
+            </div>
+            <div class="bg-mode">
+              <h3><span class="bg-step">2</span>🧒 아이 화면 (내 빙고판)</h3>
+              <p>선생님이 알려 준 게임 번호 4자리를 넣으세요. 친구들과 같은 낱말이 다른 자리에 놓인 내 빙고판이 나와요.</p>
+              <div class="bg-code-row"><input id="bgCodeIn" type="text" inputmode="numeric" maxlength="4" placeholder="게임 번호" aria-label="게임 번호 4자리"><button class="btn-ok solo-btn" id="bgStartKid">내 판 받기</button></div>
+            </div>
+          </div>
+        </section>
       </div>
     </div>
 
