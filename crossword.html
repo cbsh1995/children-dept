@@ -116,7 +116,8 @@ a.tbtn{display:inline-flex; align-items:center; min-height:48px; text-decoration
 .bg-cell.on.mine{background:#ffdcbf; border-color:#ff8a3d}
 .bg-cell.on.mine::after{content:"✋"; color:#e8620c}
 .bg-cell.line.mine{background:var(--yellow); border-color:#ff8a3d; border-style:dashed}
-.bg-key{display:inline-block; padding:1px 8px; border-radius:8px; font-weight:700; white-space:nowrap}
+.bg-legend{display:flex; justify-content:center; flex-wrap:wrap; gap:8px}
+.bg-key{display:inline-flex; align-items:center; gap:4px; padding:4px 12px; border-radius:999px; font-family:var(--font-title); font-size:16px; color:#24384a; white-space:nowrap}
 .bg-key.auto{background:#c9f0d4; border:2px solid var(--green)}
 .bg-key.mine{background:#ffdcbf; border:2px solid #ff8a3d}
 .bg-cell.peek{animation:peek 1s ease-in-out 3}
@@ -153,7 +154,34 @@ body.kid-only .apptab[data-app]{display:none}
 .bg-called{background:var(--panel); border:3px solid var(--panel-line); border-radius:18px; padding:10px 16px}
 .bg-called summary{font-family:var(--font-title); font-size:19px; cursor:pointer; min-height:44px; display:flex; align-items:center}
 .bg-called ol{margin:6px 0; padding-left:28px; font-size:18px; line-height:1.7}
-.bg-kid-tip{text-align:center}
+.bg-kid-tip{text-align:center; margin:0}
+/* 📱 아이 화면 휴대폰 다듬기 */
+@media (max-width:700px){
+  body.kid-only #bingo{padding:10px 12px 24px}
+  body.kid-only .bg-wrap{gap:10px}
+  body.kid-only .apptab.fs-btn{display:none}
+  body.kid-only .apptabs{position:absolute; top:12px; right:12px; margin:0}
+  /* 소리 버튼은 🔊 아이콘만 */
+  body.kid-only .apptab.snd-btn{width:46px; min-height:46px; padding:0 0 0 11px; font-size:20px; margin:0; overflow:hidden; white-space:nowrap; text-align:left; border-width:2px}
+  body.kid-only .bg-top{padding-right:56px; min-height:46px; gap:2px}
+  body.kid-only .bg-top h2{font-size:28px}
+  body.kid-only .bg-top-btns{width:100%}
+  #bgHome.kid-home{min-height:32px; padding:0 2px; font-size:15px; border:0; background:none; box-shadow:none; color:var(--ink-soft); text-decoration:underline; text-underline-offset:3px}
+  /* 게임 번호 넣는 칸: 위아래로 크게 */
+  #bgKidEntry .bg-mode{margin:6px 0; padding:18px 16px}
+  #bgKidEntry .bg-code-row{flex-direction:column; gap:10px}
+  #bgKidEntry input{width:100%; height:64px; font-size:32px; letter-spacing:8px; text-align:center}
+  #bgKidEntry input::placeholder{font-size:20px; letter-spacing:2px}
+  #bgKidEntry .btn-ok{width:100%; min-height:58px; font-size:22px}
+  #bgKid{display:flex; flex-direction:column; gap:8px}
+  #bgKid[hidden]{display:none}
+  #bgKid .bg-status{font-size:20px; padding:8px 12px; border-width:2px}
+  #bgKid .bg-relay{font-size:14px; padding:5px 10px; border-radius:999px}
+  #bgKid .bg-board{padding:8px; gap:6px; border-width:2px; border-radius:18px}
+  #bgKid .bg-cell{border-width:2.5px; border-radius:12px}
+  #bgKid .bg-key{font-size:14px; padding:3px 10px}
+  #bgKid .bg-kid-tip{font-size:14px}
+}
 .bg-relay{font-family:var(--font-title); font-size:17px; text-align:center; border-radius:12px; padding:6px 12px}
 .bg-relay:empty{display:none}
 .bg-relay.ok{background:#dcf5e3; color:#1c7a39}
@@ -583,7 +611,8 @@ body.big .card-empty p{font-size:34px}
       <div class="bg-status" id="bgStatusKid"></div>
       <div class="bg-relay" id="bgKRelay"></div>
       <div class="bg-board" id="bgBoardKid"></div>
-      <p class="su-note bg-kid-tip"><span class="bg-key auto">✔ 초록</span> 선생님이 정답을 보여 주면 저절로 칠해져요 &nbsp; <span class="bg-key mine">✋ 주황</span> 내가 눌러서 칠한 칸 (한 번 더 누르면 지워져요)</p>
+      <div class="bg-legend"><span class="bg-key auto">✔ 선생님 정답</span><span class="bg-key mine">✋ 내가 칠한 칸</span></div>
+      <p class="su-note bg-kid-tip">문제를 듣고 정답 낱말을 눌러요 · 한 번 더 누르면 지워져요</p>
     </div>
   </div>
 </section>
@@ -2439,8 +2468,8 @@ function mqttRelay(onMsg, onState){
 let relay = null, relayState = "wait";
 function relayStatus(){
   const t = $("#bgTRelay"), k = $("#bgKRelay");
-  const msg = relayState === "ok" ? ["ok", bingo.mode==="teacher" ? "📡 아이들 판과 연결됨 — [정답 보기]를 누르면 아이들 판에 정답 칸이 저절로 칠해져요" : "📡 선생님 화면과 연결됨 — 정답이 나오면 저절로 칠해져요"]
-    : relayState === "off" ? ["off", bingo.mode==="teacher" ? "📡 연결 안 됨 — 아이들에게 문제 번호를 알려 주세요 (아이들은 [정답 칸 칠하기]에 번호를 넣어요)" : "📡 연결 안 됨 — 선생님이 알려 주는 문제 번호를 아래에 넣어 칠하세요"]
+  const msg = relayState === "ok" ? ["ok", bingo.mode==="teacher" ? "📡 아이들 판과 연결됨 — [정답 보기]를 누르면 아이들 판에 정답 칸이 저절로 칠해져요" : "📡 선생님과 연결됨 · 정답은 저절로 칠해져요"]
+    : relayState === "off" ? ["off", bingo.mode==="teacher" ? "📡 연결 안 됨 — 인터넷 연결을 확인하고 화면을 새로 고쳐 주세요" : "📡 연결이 끊겼어요 — 화면을 새로 고쳐 주세요"]
     : ["wait", "📡 연결하는 중…"];
   [t, k].forEach(el=>{ if(el){ el.className = "bg-relay " + msg[0]; el.textContent = msg[1]; } });
 }
@@ -2563,6 +2592,7 @@ if(teacherMode){
 }else if(kidOnly){
   // 아이 전용 화면: 퍼즐·모둠 빙고·선생님 화면은 숨기고, 내 빙고판만 보여요
   document.body.classList.add("kid-only"); document.title = "내 낱말 빙고 · 유년부";
+  $("#bgHome").textContent = "↩ 게임 번호 바꾸기"; $("#bgHome").classList.add("kid-home");
   $("#bgTitle").innerHTML = '🧒 내 낱말 빙고<span class="dot">!</span>';
   openBingo();
   const m = location.hash.match(/^#kid=(\d{4})/);
