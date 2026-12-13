@@ -218,6 +218,11 @@ main{display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:st
 .slots span{width:48px; height:48px; display:flex; align-items:center; justify-content:center; border:3px solid var(--cell-line); border-radius:10px; background:var(--cell); color:#24384a; font-family:var(--font-title); font-size:28px}
 .slots span.empty{color:#b6c4cf}
 .slots span.ok{color:var(--green); border-color:var(--green)}
+.slots span.shown{color:var(--teacher); border-color:var(--coral)}
+.hint-row{display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:12px}
+.hint-row .btn-hint{margin-top:0}
+.btn-show{background:var(--panel); border:3px solid var(--coral); color:var(--coral); padding:0 18px; font-size:19px}
+.shown-msg{font-family:var(--font-title); font-size:22px; color:var(--teacher)}
 .answer-row{display:flex; gap:8px}
 .answer-row input{flex:1; min-width:0; height:58px; font-family:var(--font-title); font-size:26px; border:3px solid var(--cell-line); border-radius:14px; padding:0 14px; background:var(--cell); color:#24384a}
 .btn-ok{background:var(--coral); color:#fff; padding:0 22px; font-size:22px; box-shadow:0 4px 0 #c94b3d}
@@ -796,7 +801,7 @@ const KEY_CURRENT = "yunyeonbu-crossword-current";
 const state = { solved:{}, hints:{}, revealed:false, sound:true };
 let teams = { show:false, active:0, list:[{name:"1모둠",score:0},{name:"2모둠",score:0}] };
 function load(){
-  state.solved = {}; state.hints = {}; state.revealed = false;
+  state.solved = {}; state.hints = {}; state.shown = {}; state.revealed = false;
   try{ const s = JSON.parse(localStorage.getItem(KEY)||"null"); if(s) Object.assign(state, s); }catch(e){}
   state.revealed = false;   // 정답은 퍼즐판에 보이지 않고, 선생님 창에만 보여요
   try{ const t = JSON.parse(localStorage.getItem(KEY_TEAMS)||"null"); if(t && Array.isArray(t.list)) teams = t; }catch(e){}
@@ -864,6 +869,7 @@ function shownLetter(r,c){
   const g = grid[r][c];
   for(const d of ["A","D"]){ const w=g.words[d]; if(w && state.solved[w.id]) return {ch:g.ch, cls:"good"}; }
   if(state.revealed) return {ch:g.ch, cls:"teacher"};
+  for(const d of ["A","D"]){ const w=g.words[d]; if(w && state.shown && state.shown[w.id]) return {ch:g.ch, cls:"teacher"}; }
   for(const d of ["A","D"]){ const w=g.words[d]; if(w && (state.hints[w.id]||0) > w.idx) return {ch:g.ch, cls:"hint"}; }
   return null;
 }
@@ -901,7 +907,8 @@ function renderCard(){
     card.innerHTML = `<div class="card-empty"><div class="big">👆</div><p>번호 칸을 눌러<br>문제를 골라요!</p></div>`; return;
   }
   const e = byId[sel], h = state.hints[e.id]||0, solved = !!state.solved[e.id];
-  const slots = e.syl.map((s,i)=> solved ? `<span class="ok">${s}</span>` : (i<h ? `<span>${s}</span>` : `<span class="empty">○</span>`)).join("");
+  const shownAns = !solved && state.shown && state.shown[e.id];
+  const slots = e.syl.map((s,i)=> solved ? `<span class="ok">${s}</span>` : shownAns ? `<span class="shown">${s}</span>` : (i<h ? `<span>${s}</span>` : `<span class="empty">○</span>`)).join("");
   let html = `<div><span class="tag">${arrow(e.dir)} ${dirName(e.dir)} ${e.num}번</span><span class="len">${e.syl.length}글자</span>${e.src?`<span class="src">${esc(e.src)}</span>`:""}</div>
     <p class="clue">${esc(e.clue)}</p><div class="slots" aria-label="${e.syl.length}글자">${slots}</div>`;
   if(solved){
@@ -909,10 +916,11 @@ function renderCard(){
   } else {
     html += `<div class="answer-row"><input id="ans" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="정답 ${e.syl.length}글자" aria-label="정답 쓰기"><button class="btn-ok" id="ansOk">확인</button></div>`;
     const maxH = e.syl.length - 1;
-    if(maxH > 0){
-      html += `<button class="btn-hint" id="hintBtn" ${h>=maxH?"disabled":""}>💡 ${h===0?"첫 글자 힌트":(h>=maxH?"힌트를 다 봤어요":"다음 힌트")}</button>`;
-      if(h>=maxH) html += `<div class="hint-note">마지막 글자는 스스로 생각해 봐요!</div>`;
-    }
+    html += `<div class="hint-row">`;
+    if(maxH > 0 && !shownAns) html += `<button class="btn-hint" id="hintBtn" ${h>=maxH?"disabled":""}>💡 ${h===0?"첫 글자 힌트":(h>=maxH?"힌트를 다 봤어요":"다음 힌트")}</button>`;
+    html += shownAns ? `<div class="shown-msg">👀 정답: ${esc(e.answer)}</div>` : `<button class="btn-show" id="showBtn">👀 정답 보기</button>`;
+    html += `</div>`;
+    if(maxH > 0 && h>=maxH && !shownAns) html += `<div class="hint-note">마지막 글자는 스스로 생각해 봐요!</div>`;
   }
   html += `<div class="card-foot"><button class="btn-back" data-back="1">↩ 돌아가기</button></div>`;
   card.innerHTML = html;
@@ -925,6 +933,11 @@ function renderCard(){
     if(window.matchMedia("(pointer:fine)").matches) inp.focus();
   }
   const hb = $("#hintBtn");
+  const sb = $("#showBtn");
+  if(sb) sb.addEventListener("click", async ()=>{
+    if(!(await ask("정답을 볼까요?"))) return;
+    state.shown = state.shown || {}; state.shown[e.id] = true; save(); paint(); renderCard();
+  });
   if(hb) hb.addEventListener("click", ()=>{
     state.hints[e.id] = Math.min((state.hints[e.id]||0)+1, e.syl.length-1);
     save(); paint(); renderCard();
@@ -933,7 +946,7 @@ function renderCard(){
 // [돌아가기]: 문제 고르기 전 화면(퍼즐판에서 번호 칸 고르기)으로 돌아가요
 function goBack(){
   // 보던 문제의 힌트는 지워요 (다시 고르면 힌트 없이 처음부터)
-  if(sel && state.hints[sel]){ delete state.hints[sel]; save(); }
+  if(sel && (state.hints[sel] || (state.shown && state.shown[sel]))){ delete state.hints[sel]; if(state.shown) delete state.shown[sel]; save(); }
   sel = null; choosing = null; focusCell = null; paint(); renderCard();
   if(window.innerWidth < 900) $("#board").scrollIntoView({behavior:"smooth", block:"start"});
 }
@@ -1105,7 +1118,7 @@ $("#toClose").addEventListener("click", ()=>{ $("#tcOpen").hidden = true; });
 $("#tcOpen").addEventListener("click", ev=>{ if(ev.target.id==="tcOpen") $("#tcOpen").hidden = true; });
 $("#btnReset").addEventListener("click", async ()=>{
   if(!(await ask("맞힌 기록과 힌트를 모두 지우고\n처음부터 할까요?"))) return;
-  state.solved = {}; state.hints = {}; state.revealed = false; sel = null; choosing = null; focusCell = null;
+  state.solved = {}; state.hints = {}; state.shown = {}; state.revealed = false; sel = null; choosing = null; focusCell = null;
   save(); paint(); renderCard();
 });
 $("#btnSound").addEventListener("click", ()=>{ state.sound = !state.sound; save(); paint(); if(state.sound) sound("good"); });
