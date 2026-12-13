@@ -341,8 +341,8 @@ main{display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:st
     </section>
     <section class="su-card">
       <h3>🎵 찬양</h3>
-      <label for="suSong">찬양 제목</label>
-      <div class="su-add" style="margin-top:0"><input id="suSong" type="text" placeholder="예: 십자가"><button id="suTitleFind" hidden style="background:var(--yellow);border-color:var(--yellow-strong);color:#5b4300;font-size:17px;padding:0 12px;white-space:nowrap">🔎 제목으로 낱말 찾기</button></div>
+      <label for="suSong" style="display:none">찬양 제목</label>
+      <div class="su-add" style="margin-top:0;display:none"><input id="suSong" type="text" placeholder="예: 십자가"><button id="suTitleFind" hidden style="background:var(--yellow);border-color:var(--yellow-strong);color:#5b4300;font-size:17px;padding:0 12px;white-space:nowrap">🔎 제목으로 낱말 찾기</button></div>
       <div id="suCapWrap" hidden>
       <label>찬양 캡처 <small>(붙여넣으면 가사에서 낱말을 저절로 찾아요)</small></label>
       <div id="suPaste" contenteditable="true" role="textbox" aria-label="찬양 캡처를 붙여넣는 곳" spellcheck="false"></div>
@@ -1249,7 +1249,7 @@ function buildBank(){
   const seen = new Set(), bank = [];
   const add = w => { if(!seen.has(w.answer)){ seen.add(w.answer); bank.push(w); } };
   songWordList().forEach(x=>add({src:"찬양", main:true, answer:x.w,
-    clue: (setupData.song?`찬양 「${setupData.song}」에 나오는 낱말이에요.`:"이번에 배운 찬양에 나오는 낱말이에요.") + (x.hint?` ${x.hint}`:"")}));
+    clue: "이번에 배운 찬양에 나오는 낱말이에요." + (x.hint?` ${x.hint}`:"")}));
   const book = ((setupData.ref||"").match(/^[\uAC00-\uD7A3]{2,6}/)||[])[0];
   if(book) add({src:"말씀", main:true, answer:book, clue:`말씀이 나오는 성경 책 이름이에요. ${(setupData.ref||"").replace(book, "○".repeat(Array.from(book).length))}`});
   verseWords().forEach(w=>add({src:"말씀", main:true, answer:w, clue:verseClue(w)}));
@@ -1271,7 +1271,7 @@ function renderSongImg(){
   $("#suImg").innerHTML = songImg ? `<img src="${songImg}" alt="찬양 캡처">` : "";
   $("#suDel").hidden = !songImg; $("#suPick").textContent = songImg ? "📷 다른 사진" : "📷 사진 고르기";
   $("#suRead").hidden = !(songImg && typeof canSeeImages!=="undefined" && canSeeImages);
-  if(typeof sampler!=="undefined") $("#suTitleFind").hidden = !sampler;
+  $("#suTitleFind").hidden = true;   // 찬양 제목 칸은 쓰지 않아요
 }
 let lastLeft = [];
 function renderLevel(){
@@ -1505,7 +1505,7 @@ async function pickFromLyrics(){
   setupData.lyrics = text.slice(0,6000);
   const again = lyricAgain; lyricAgain = true;
   if(!again) setupData.seen = [];
-  const title = $("#suSong").value.trim().slice(0,40);
+  const title = "";   // 찬양 제목 칸은 쓰지 않아요
   let words = null, how = "";
   if(sampler){
     if(reading) reading.abort();
