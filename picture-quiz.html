@@ -43,6 +43,7 @@ header{display:flex; flex-wrap:wrap; align-items:center; gap:10px 18px; margin-b
 h1{font-family:var(--font-title); font-weight:400; font-size:clamp(30px,4.6vw,48px); margin:0; letter-spacing:1px}
 h1 span{color:var(--coral)}
 .tools{display:flex; flex-wrap:wrap; gap:8px; margin-left:auto}
+.home-btn{align-self:center; min-height:44px; font-size:17px}
 .prizes{display:flex; gap:6px}
 .prizes input{width:132px; min-height:48px; font-family:var(--font-title); font-size:18px; border:3px dashed #f3b13c; border-radius:14px; padding:0 10px; background:#fff8e1; color:var(--ink)}
 .prizes input:not(:placeholder-shown){border-style:solid; background:#ffe9a8}
@@ -255,6 +256,7 @@ html.big .foot{display:none}
 <div class="wrap">
   <header>
     <h1>🔍 사진 <span>퀴즈</span></h1>
+      <button class="tbtn home-btn" id="btnHome" type="button" title="처음 화면 (메뉴판)" onclick="location.href='./'">🏠 처음 화면</button>
     <div class="tools">
       <button class="tbtn tnew" id="btnShuffle">🎲 새판짜기</button>
       <div class="prizes" role="group" aria-label="상 적기 (분야마다 한 번호에 숨어요)">
