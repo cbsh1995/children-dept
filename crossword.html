@@ -128,8 +128,7 @@ a.tbtn{display:inline-flex; align-items:center; min-height:48px; text-decoration
 .bg-teamset{display:flex; flex-direction:column; gap:8px}
 .bg-tcount{display:flex; flex-wrap:wrap; align-items:center; gap:6px}
 .bg-tcount b{font-family:var(--font-title); font-weight:400; font-size:19px; margin-right:4px}
-.bg-tcount button{min-width:44px; min-height:44px; padding:0; background:var(--bg2); border:3px solid var(--panel-line); font-size:19px}
-.bg-tcount button.on{background:var(--yellow); border-color:var(--yellow-strong); color:#5b4300}
+.bg-tcount input{width:90px; height:50px; text-align:center; font-family:var(--font-title); font-size:26px; border:3px solid var(--cell-line); border-radius:12px; color:#24384a; background:#fff}
 .bg-tnames{display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:6px}
 .bg-tname{display:flex; align-items:center; gap:6px; background:var(--bg2); border-radius:12px; padding:4px 8px}
 .bg-tname i{width:20px; height:20px; border-radius:50%; flex:none}
@@ -416,7 +415,7 @@ main{display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:st
           <h3>📺 모둠 대항 (한 화면)</h3>
           <p>빙고판에 번호만 보여요. 모둠이 번호를 부르면 그 칸을 눌러 문제를 내고, 맞힌 모둠을 누르면 그 모둠 색깔로 칠해져요. 같은 색으로 한 줄을 만들면 빙고!</p>
           <div class="bg-teamset">
-            <div class="bg-tcount" role="radiogroup" aria-label="모둠 수"><b>모둠 수</b><button data-tc="2">2</button><button data-tc="3">3</button><button data-tc="4">4</button><button data-tc="5">5</button><button data-tc="6">6</button><button data-tc="7">7</button><button data-tc="8">8</button></div>
+            <div class="bg-tcount"><label for="bgTcIn"><b>모둠 수</b></label><input id="bgTcIn" type="number" inputmode="numeric" min="2" max="8" step="1"><span class="su-note" style="margin:0">(2~8)</span></div>
             <div class="bg-tnames" id="bgTeamNames"></div>
           </div>
           <button class="btn-ok" id="bgStartAll">시작하기</button>
@@ -2002,15 +2001,17 @@ function openBingo(){ closeSetup(); $("#bingo").classList.add("show"); renderSiz
 // 모둠 수와 이름 정하기 (모둠 점수판과 같은 모둠을 써요)
 function renderTeamSetup(){
   while(teams.list.length < 2) teams.list.push({name:(teams.list.length+1)+"모둠", score:0});
-  document.querySelectorAll("#bingo [data-tc]").forEach(b=>{ const on = +b.dataset.tc === teams.list.length; b.classList.toggle("on", on); b.setAttribute("aria-checked", on); });
+  if(document.activeElement !== $("#bgTcIn")) $("#bgTcIn").value = teams.list.length;
   $("#bgTeamNames").innerHTML = teams.list.map((t,k)=>`<label class="bg-tname"><i style="background:${TEAM_COLORS[k % TEAM_COLORS.length]}"></i><input data-tn="${k}" value="${esc(t.name)}" maxlength="10" aria-label="${k+1}번째 모둠 이름"></label>`).join("");
 }
-document.querySelector("#bingo .bg-tcount").addEventListener("click", ev=>{
-  const b = ev.target.closest("[data-tc]"); if(!b) return; const n = +b.dataset.tc;
+// 모둠 수는 숫자로 넣어요 (2~8)
+function setTeamCount(n){
   while(teams.list.length < n) teams.list.push({name:(teams.list.length+1)+"모둠", score:0});
   while(teams.list.length > n) teams.list.pop();
   save(); renderTeams(); renderTeamSetup();
-});
+}
+$("#bgTcIn").addEventListener("input", ()=>{ const n = parseInt($("#bgTcIn").value, 10); if(n >= 2 && n <= 8) setTeamCount(n); });
+$("#bgTcIn").addEventListener("change", ()=>{ let n = parseInt($("#bgTcIn").value, 10); if(!(n>=2)) n = 2; if(n > 8){ n = 8; toast("모둠은 8개까지 만들 수 있어요"); } $("#bgTcIn").value = n; setTeamCount(n); });
 $("#bgTeamNames").addEventListener("input", ev=>{
   const inp = ev.target.closest("[data-tn]"); if(!inp) return; const k = +inp.dataset.tn;
   if(teams.list[k]){ teams.list[k].name = inp.value.trim().slice(0,10) || `${k+1}모둠`; save(); renderTeams(); }
