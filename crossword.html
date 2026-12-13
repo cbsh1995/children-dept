@@ -1026,7 +1026,44 @@ function sound(kind){
     if(kind==="good"){ [523.25,659.25,783.99,1046.5].forEach((f,i)=>tone(f,i*0.11,0.28,"triangle",0.35)); }
     else if(kind==="bad"){ tone(220,0,0.22,"square",0.12); tone(185,0.24,0.32,"square",0.12); }
     else if(kind==="party"){ [523.25,659.25,783.99,659.25,783.99,1046.5].forEach((f,i)=>tone(f,i*0.13,0.3,"triangle",0.3)); }
+    else if(kind==="sword"){ swordFx(); }
   }catch(e){}
+}
+// ⚔️ 칼싸움 효과음: 휙(바람) → 챙! → 챙! 챙~ (브라우저에서 직접 만들어요)
+function noiseBuf(sec){
+  const b = actx.createBuffer(1, Math.floor(actx.sampleRate*sec), actx.sampleRate), d = b.getChannelData(0);
+  for(let i=0;i<d.length;i++) d[i] = Math.random()*2-1;
+  return b;
+}
+function whoosh(at, dur, vol){
+  const src = actx.createBufferSource(); src.buffer = noiseBuf(dur);
+  const f = actx.createBiquadFilter(); f.type = "bandpass"; f.Q.value = 1.2;
+  f.frequency.setValueAtTime(400, actx.currentTime+at); f.frequency.exponentialRampToValueAtTime(3500, actx.currentTime+at+dur);
+  const g = actx.createGain(); g.gain.setValueAtTime(0.0001, actx.currentTime+at);
+  g.gain.exponentialRampToValueAtTime(vol, actx.currentTime+at+dur*0.6); g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime+at+dur);
+  src.connect(f); f.connect(g); g.connect(actx.destination); src.start(actx.currentTime+at); src.stop(actx.currentTime+at+dur+0.05);
+}
+function clang(at, vol, ring){
+  const t0 = actx.currentTime + at, out = actx.createGain(); out.gain.value = vol; out.connect(actx.destination);
+  // 부딪히는 순간의 '착' 소리
+  const n = actx.createBufferSource(); n.buffer = noiseBuf(0.08);
+  const hf = actx.createBiquadFilter(); hf.type = "highpass"; hf.frequency.value = 2500;
+  const ng = actx.createGain(); ng.gain.setValueAtTime(0.9, t0); ng.gain.exponentialRampToValueAtTime(0.0001, t0+0.07);
+  n.connect(hf); hf.connect(ng); ng.connect(out); n.start(t0); n.stop(t0+0.09);
+  // 쇠가 울리는 '챙~' 소리 (서로 어긋난 높은 음 여러 개)
+  [1870, 2635, 3410, 4520, 5980].forEach((fq,k)=>{
+    const o = actx.createOscillator(), g = actx.createGain(); o.type = "sine"; o.frequency.setValueAtTime(fq*(1+Math.random()*0.01), t0);
+    const v = 0.35/(k+1), len = ring*(1 - k*0.12);
+    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(v, t0+0.004); g.gain.exponentialRampToValueAtTime(0.0001, t0+len);
+    o.connect(g); g.connect(out); o.start(t0); o.stop(t0+len+0.05);
+  });
+}
+function swordFx(){
+  whoosh(0, 0.22, 0.25);
+  clang(0.2, 0.55, 0.45);
+  whoosh(0.42, 0.16, 0.18);
+  clang(0.58, 0.5, 0.35);
+  clang(0.74, 0.6, 1.2);
 }
 
 // ===== 퍼즐판 그리기 =====
@@ -2142,6 +2179,7 @@ $("#bgTeach").addEventListener("click", ev=>openTeacherWindow("bingoteach", ev))
 // [⚔️ 전투 빙고]: 언제든 켜고 끌 수 있어요
 $("#bgBattle").addEventListener("click", ()=>{
   bingo.battle = !bingo.battle; bingo.bw = null; bingo.pick = -1; renderAll();
+  if(bingo.battle) sound("sword");   // 전투 시작: 칼싸움 효과음
   toast(bingo.battle ? "⚔️ 전투 빙고 시작! 칠해진 칸을 누르면 새 문제가 나오고, 맞힌 모둠이 그 칸을 가져가요" : "전투 빙고를 끝냈어요", 3500);
 });
 $("#bgNewAll").addEventListener("click", async ()=>{ if(await ask("새 빙고판으로 다시 할까요?\n칠한 칸이 모두 지워져요.")) startAll(); });
@@ -2186,7 +2224,7 @@ $("#bgCard").addEventListener("click", ev=>{
     renderAll();
     if(newLine >= 0){ $("#party h2").textContent = `${teams.list[newLine].name} 빙고!`; $("#party h2").style.color = teamColor(newLine); party(); }   // 빙고 글씨는 그 모둠 색깔로
     else sound("good");
-    if(full) setTimeout(()=>{ toast("⚔️ 모든 칸이 칠해졌어요! 이제 전투 빙고 — 칸을 누르면 새 문제, 맞힌 모둠이 칸을 가져가요", 5000); }, newLine>=0 ? 1600 : 200);
+    if(full) setTimeout(()=>{ sound("sword"); toast("⚔️ 모든 칸이 칠해졌어요! 이제 전투 빙고 — 칸을 누르면 새 문제, 맞힌 모둠이 칸을 가져가요", 5000); }, newLine>=0 ? 1600 : 200);
     return;
   }
   if(ev.target.closest("#bgHint")){ const len = Array.from(curWord(i).answer).length; bingo.hint = Math.min((bingo.hint||0)+1, len-1); renderAllCard(); return; }
