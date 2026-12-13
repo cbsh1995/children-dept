@@ -230,8 +230,11 @@ main{display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:st
 .answer-row input{flex:1; min-width:0; height:58px; font-family:var(--font-title); font-size:26px; border:3px solid var(--cell-line); border-radius:14px; padding:0 14px; background:var(--cell); color:#24384a}
 .btn-ok{background:var(--coral); color:#fff; padding:0 22px; font-size:22px; box-shadow:0 4px 0 #c94b3d}
 .btn-ok:active{transform:translateY(2px); box-shadow:none}
-.card-foot{display:flex; flex-direction:column; align-items:flex-end; gap:10px; margin-top:14px}
-.card-foot .btn-back{min-width:140px; font-size:19px; font-family:var(--font-title)}   /* 정답 보기·돌아가기 글씨 크기 같게 */
+.card-foot{display:flex; justify-content:flex-end; margin-top:14px}
+.act-row{display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:12px}
+.act-row .btn-hint{margin-top:0}
+.act-right{display:flex; gap:10px; margin-left:auto; flex-wrap:wrap; justify-content:flex-end}
+.act-row .btn-back, .card-foot .btn-back{min-width:130px; min-height:48px; font-size:19px; font-family:var(--font-title)}   /* 정답 보기·돌아가기 글씨 크기 같게 */
 .btn-back{background:var(--bg2); border:3px solid var(--panel-line); color:var(--ink); padding:0 18px; font-size:19px}
 .btn-hint{margin-top:12px; background:var(--yellow); color:#5b4300; padding:0 18px; box-shadow:0 4px 0 #d4a900}
 .btn-hint:disabled{opacity:.45; cursor:default}
@@ -920,14 +923,13 @@ function renderCard(){
   } else {
     html += `<div class="answer-row"><input id="ans" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="정답 ${e.syl.length}글자" aria-label="정답 쓰기"><button class="btn-ok" id="ansOk">확인</button></div>`;
     const maxH = e.syl.length - 1;
-    html += `<div class="hint-row">`;
-    if(maxH > 0 && !shownAns) html += `<button class="btn-hint" id="hintBtn" ${h>=maxH?"disabled":""}>💡 ${h===0?"첫 글자 힌트":(h>=maxH?"힌트를 다 봤어요":"다음 힌트")}</button>`;
-    html += `</div>`;
+    // 입력란 바로 아래 한 줄: 왼쪽 [힌트], 오른쪽 [정답 보기][돌아가기]
+    const hintBtn = (maxH > 0 && !shownAns) ? `<button class="btn-hint" id="hintBtn" ${h>=maxH?"disabled":""}>💡 ${h===0?"첫 글자 힌트":(h>=maxH?"힌트를 다 봤어요":"다음 힌트")}</button>` : "";
+    const showBtn = !shownAns ? `<button class="btn-back" id="showBtn">👀 정답 보기</button>` : "";
+    html += `<div class="act-row">${hintBtn}<div class="act-right">${showBtn}<button class="btn-back" data-back="1">↩ 돌아가기</button></div></div>`;
     if(maxH > 0 && h>=maxH && !shownAns) html += `<div class="hint-note">마지막 글자는 스스로 생각해 봐요!</div>`;
   }
-  // 오른쪽 아래: [정답 보기]를 [돌아가기] 바로 위에, 같은 모양으로 둬요
-  const showBtn = (!solved && !shownAns) ? `<button class="btn-back" id="showBtn">👀 정답 보기</button>` : "";
-  html += `<div class="card-foot">${showBtn}<button class="btn-back" data-back="1">↩ 돌아가기</button></div>`;
+  if(solved) html += `<div class="act-row"><div class="act-right"><button class="btn-back" data-back="1">↩ 돌아가기</button></div></div>`;
   card.innerHTML = html;
   const inp = $("#ans");
   if(inp){
