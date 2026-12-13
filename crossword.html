@@ -137,6 +137,8 @@ a.tbtn{display:inline-flex; align-items:center; min-height:48px; text-decoration
 .bg-tname i{width:20px; height:20px; border-radius:50%; flex:none}
 .bg-tname input{flex:1; min-width:0; height:40px; border:2px solid var(--cell-line); border-radius:8px; padding:0 8px; font-family:var(--font-title); font-size:18px; color:#24384a; background:#fff}
 .bg-team{cursor:pointer}
+.bg-battle-btn{background:#24384a; border-color:#24384a; color:#fff}
+.bg-battle-btn.on{background:var(--panel); border-color:#24384a; color:#24384a}
 .bg-battle{grid-column:1/-1; background:#24384a; color:#fff; border-radius:14px; padding:10px 14px; font-family:var(--font-title); font-size:18px; text-align:center}
 .bg-teams{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:8px}
 .bg-team{display:flex; align-items:center; gap:8px; background:var(--panel); border:3px solid var(--panel-line); border-radius:14px; padding:6px 10px; font-family:var(--font-title); font-size:19px; min-height:48px}
@@ -447,6 +449,7 @@ main{display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:st
             <button class="bg-btn" id="bgTeamDel">－ 모둠</button>
             <button class="bg-btn" id="bgNewAll">🎲 새 빙고판</button>
             <button class="bg-btn" id="bgTeach">👩‍🏫 선생님 보기</button>
+            <button class="bg-btn bg-battle-btn" id="bgBattle">⚔️ 전투 빙고</button>
           </div>
         </aside>
       </div>
@@ -2089,7 +2092,9 @@ function renderAll(){
   // 모둠 목록 (색깔 · 칸 수 · 빙고 줄)
   $("#bgTeams").innerHTML = teams.list.map((t,k)=>{ const cells = bingo.owner.filter(o=>o===k).length;
     return `<div class="bg-team" data-tk="${k}" title="눌러서 이름 바꾸기"><i style="background:${teamColor(k)}"></i>${esc(t.name)}<em>${cells}칸${tl.per[k]?` · 빙고 ${tl.per[k]}줄`:""}</em></div>`; }).join("");
-  if(bingo.battle) $("#bgTeams").insertAdjacentHTML("afterbegin", `<div class="bg-battle">⚔️ 전투 빙고 중 — 칸을 누르면 새 문제가 나와요. 맞힌 모둠이 그 칸을 가져가요!</div>`);
+  $("#bgBattle").textContent = bingo.battle ? "⚔️ 전투 빙고 끝내기" : "⚔️ 전투 빙고";
+  $("#bgBattle").classList.toggle("on", !!bingo.battle);
+  if(bingo.battle) $("#bgTeams").insertAdjacentHTML("afterbegin", `<div class="bg-battle">⚔️ 전투 빙고 중 — 칠해진 칸을 누르면 새 문제가 나와요. 맞힌 모둠이 그 칸을 가져가요!</div>`);
   $("#bgTeamDel").disabled = teams.list.length <= 2; $("#bgTeamAdd").disabled = teams.list.length >= TEAM_COLORS.length;
   renderAllCard();
 }
@@ -2126,6 +2131,11 @@ $("#bgTeams").addEventListener("click", async ev=>{
   const n = await ask("모둠 이름을 써 주세요", teams.list[k].name); if(n && n.trim()){ teams.list[k].name = n.trim().slice(0,10); save(); renderTeams(); renderAll(); }
 });
 $("#bgTeach").addEventListener("click", ev=>openTeacherWindow("bingoteach", ev));
+// [⚔️ 전투 빙고]: 언제든 켜고 끌 수 있어요
+$("#bgBattle").addEventListener("click", ()=>{
+  bingo.battle = !bingo.battle; bingo.bw = null; bingo.pick = -1; renderAll();
+  toast(bingo.battle ? "⚔️ 전투 빙고 시작! 칠해진 칸을 누르면 새 문제가 나오고, 맞힌 모둠이 그 칸을 가져가요" : "전투 빙고를 끝냈어요", 3500);
+});
 $("#bgNewAll").addEventListener("click", async ()=>{ if(await ask("새 빙고판으로 다시 할까요?\n칠한 칸이 모두 지워져요.")) startAll(); });
 $("#bgTeamAdd").addEventListener("click", ()=>{ if(teams.list.length >= TEAM_COLORS.length) return; teams.list.push({name:(teams.list.length+1)+"모둠", score:0}); save(); renderTeams(); bingo.teamLast.push(0); renderAll(); });
 $("#bgTeamDel").addEventListener("click", async ()=>{
@@ -2136,7 +2146,7 @@ $("#bgTeamDel").addEventListener("click", async ()=>{
 $("#bgBoardAll").addEventListener("click", ev=>{
   const c = ev.target.closest(".bg-cell"); if(!c) return;
   bingo.pick = +c.dataset.i; bingo.peek = false; bingo.hint = 0;
-  bingo.bw = bingo.battle ? pickBattleWord() : null;
+  bingo.bw = (bingo.battle && bingo.owner[bingo.pick] >= 0) ? pickBattleWord() : null;   // 전투 중에도 빈 칸은 원래 문제
   renderAll();
   if(window.innerWidth < 900) $("#bgCard").scrollIntoView({behavior:"smooth", block:"nearest"});
 });
