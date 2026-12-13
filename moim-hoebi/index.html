@@ -292,6 +292,7 @@ input:focus,select:focus{outline-color:var(--gc);border-color:var(--gc)}
 .list li.ptot,.list li.ptot:hover,.list li.ptot.in,.list li.ptot.in:hover{background:var(--panel)}
 .fseg{border-color:var(--gc)}.fseg button.on{background:var(--gc);color:#fff}
 #dayBox{display:none!important}
+.dt.sq{width:auto;min-width:26px;height:26px;padding:0 6px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;border-radius:99px;background:var(--panel);border:1px solid var(--line);color:var(--mute);font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -378,7 +379,7 @@ input:focus,select:focus{outline-color:var(--gc);border-color:var(--gc)}
   </section>
 
   <div class="foot" style="margin-top:24px">
-    <span>내역을 누르면 바로 고치거나 지울 수 있고, 길게 눌렀다 떼면 삭제, 길게 누른 채 끌면 다른 시간·날짜로 옮길 수 있어요. 위쪽 모임 이름을 길게 누르면 이름·색을 바꾸고, 길게 누른 채 옆으로 끌면 순서를 바꿀 수 있어요. <span style="opacity:.7">(앱 버전 12.11-48)</span></span>
+    <span>내역을 누르면 바로 고치거나 지울 수 있고, 길게 눌렀다 떼면 삭제, 길게 누른 채 끌면 순서나 날짜를 옮길 수 있어요. 위쪽 모임 이름을 길게 누르면 이름·색을 바꾸고, 길게 누른 채 옆으로 끌면 순서를 바꿀 수 있어요. <span style="opacity:.7">(앱 버전 12.11-49)</span></span>
   </div>
 </div>
 
@@ -463,7 +464,7 @@ function render(){
   const isIn=type==='in',tr=r.filter(e=>e.type===type),tl=isIn?'입금':'지출';
   $('tsec').dataset.t=type;
   const inPer=e=>listPer==='all'||(listPer==='range'?e.date>=rFrom&&e.date<=rTo:e.date===listDay);
-  const lbase=listAll?r:tr,lr=lbase.filter(inPer);
+  const lbase=listAll?r:tr,lr=lbase.filter(inPer).sort((a,b)=>b.date.localeCompare(a.date)||String(a.at).localeCompare(String(b.at)));
   [...$('pSeg').children].forEach(x=>x.classList.toggle('on',x.dataset.p==='today'?(listPer==='month'&&listDay===today()):x.dataset.p===(listPer==='range'?'month':listPer)));
   $('pMon').textContent=(listPer==='range'?rangeLbl():dayLbl(listDay))+' ▾';
   if(!$('mPick').hidden)drawPick();
@@ -474,7 +475,7 @@ function render(){
     lr.forEach(e=>{if(e.date!==prev){prev=e.date;const ds=lr.filter(x=>x.date===e.date),dt=new Date(+e.date.slice(0,4),+e.date.slice(5,7)-1,+e.date.slice(8));
         const tot=listAll?`<span class="money in">+${won(sumT(ds,'in'))}</span> · <span class="money out">−${won(sumT(ds,'out'))}</span>`:`<span class="money ${type}">${won(ds.reduce((a,x)=>a+x.amount,0))}</span>`;
         html+=`<li class="dhd" data-d="${e.date}"><b>${listPer!=='month'&&e.date.slice(0,4)!==today().slice(0,4)?String(dt.getFullYear()).slice(2)+'년 ':''}${dt.getMonth()+1}월 ${dt.getDate()}일 (${WD[dt.getDay()]})</b><span>${ds.length}건 · ${tot}</span></li>`}
-      html+=e.id===inl?edRow():`<li data-id="${esc(e.id)}"><span class="dt">${hm(e.at)}</span><span><span class="nm">${esc(e.name)}</span>${note(e)}</span><span class="money ${e.type}">${e.type==='in'?'+':'−'}${won(e.amount)}</span></li>`});
+      const dsq=lr.filter(x=>x.date===e.date);html+=e.id===inl?edRow():`<li data-id="${esc(e.id)}"><span class="dt sq">${dsq.indexOf(e)+1}</span><span><span class="nm">${esc(e.name)}</span>${note(e)}</span><span class="money ${e.type}">${e.type==='in'?'+':'−'}${won(e.amount)}</span></li>`});
     if((listPer==='range'||listPer==='all')&&lr.length){const tt=listAll?`<span class="money in">+${won(sumT(lr,'in'))}</span> · <span class="money out">−${won(sumT(lr,'out'))}</span>`:`<b class="money ${type}">${won(lr.reduce((a,x)=>a+x.amount,0))}</b>`;html=`<li class="ptot ${listAll?'all':type}"><span class="ptl">${listPer==='all'?'전체':rangeLbl()} 합계 <small>${lr.length}건</small></span><span>${tt}</span></li>`+html}
     $('list').innerHTML=lr.length?html:`<li class="empty" style="cursor:default">${listPer==='month'?(listDay===today()?'오늘':dayLbl(listDay)+'에'):listPer==='range'?'이 기간에':'아직'} ${listAll?'':tl+' '}내역이 없어요.${listPer==='month'&&stepDay(-1,lbase)?' ‹ 를 누르면 이전 내역으로 가요.':''}</li>`;}
   const names=[...new Set(r.filter(e=>e.type===type).map(e=>e.name))];
@@ -819,7 +820,7 @@ function renderDaily(r){
   const dd=pDate(selDay);
   $('dTitle').textContent=`${dd.getMonth()+1}월 ${dd.getDate()}일 (${WD[dd.getDay()]})`;
   $('dTot').innerHTML=`<span>지출 <b style="color:var(--pinkInk)">${won(sumT(all,'out'))}</b></span>`+(dfilter==='all'?`<span>입금 <b style="color:var(--greenInk)">${won(sumT(all,'in'))}</b></span>`:'')+`<span style="color:var(--mute)">${de.length}건</span>`;
-  if(!holdList())$('dList').innerHTML=de.length?de.map(e=>e.id===inl?edRow():`<li data-id="${esc(e.id)}"><span class="dt">${hm(e.at)}</span><span><span class="nm">${esc(e.name)}</span>${note(e)}</span><span class="money ${e.type}">${e.type==='in'?'+':'−'}${won(e.amount)}</span></li>`).join(''):`<li class="empty" style="cursor:default">이 날은 ${dfilter==='all'?'내역이':'지출이'} 없어요.</li>`;
+  if(!holdList())$('dList').innerHTML=de.length?de.map((e,k)=>e.id===inl?edRow():`<li data-id="${esc(e.id)}"><span class="dt sq">${k+1}</span><span><span class="nm">${esc(e.name)}</span>${note(e)}</span><span class="money ${e.type}">${e.type==='in'?'+':'−'}${won(e.amount)}</span></li>`).join(''):`<li class="empty" style="cursor:default">이 날은 ${dfilter==='all'?'내역이':'지출이'} 없어요.</li>`;
   const days=Object.keys(byDay).filter(d=>dfilter==='all'||sumT(byDay[d],'out')>0).sort().reverse();
   $('dTab').innerHTML=days.length?days.map(d=>{const es=byDay[d],dt=pDate(d),ii=sumT(es,'in');return`<tr data-d="${d}"${d===selDay?' class="sel"':''}><td>${R&&d.slice(0,4)!==t.slice(0,4)?d.slice(2,4)+'년 ':''}${dt.getMonth()+1}/${dt.getDate()} (${WD[dt.getDay()]})</td><td>${es.filter(e=>dfilter==='all'||e.type==='out').length}</td><td>${won(sumT(es,'out'))}</td><td>${ii?won(ii):'-'}</td></tr>`}).join('')+`<tr><td><b>합계</b></td><td></td><td><b>${won(mOut)}</b></td><td><b>${won(mIn)}</b></td></tr>`:`<tr><td colspan="4" class="empty">${R?'이 기간':'이 달'} 내역이 없어요.</td></tr>`;
   const cat={};mr.filter(e=>e.type==='out').forEach(e=>{cat[e.name]=(cat[e.name]||0)+e.amount});
@@ -928,7 +929,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 groups=[...store.groups];entries=[...store.entries];
 status('');render();
 window.addEventListener('load',()=>render());
-/* 길게 눌러 끌어서 다른 시간·날짜로 옮기기 */
+/* 길게 눌러 끌어서 순서·날짜 옮기기 (같은 날 안에서는 위가 먼저 입력한 것) */
 let lp=null,lpJust=false;
 function lpEls(){return [...$('list').children].filter(e=>e!==lp.li&&(e.dataset.id||e.classList.contains('dhd')))}
 function lpStart(li,x,y){lpEnd(true);lp={li,x,y,cy:y,active:false};lp.timer=setTimeout(lpActivate,450)}
@@ -941,17 +942,17 @@ function lpCalc(){const els=lpEls();let i=els.findIndex(e=>{const r=e.getBoundin
   let date='';for(let k=i-1;k>=0;k--)if(els[k].dataset.d){date=els[k].dataset.d;break}
   const fe=el=>el&&el.dataset.id?entries.find(x=>x.id===el.dataset.id):null,A=fe(els[i-1]),B=fe(els[i]),x=entries.find(e=>e.id===lp.li.dataset.id);if(!date)date=x.date;
   let ms=new Date(x.at).getTime();const ta=A&&new Date(A.at).getTime(),tb=B&&new Date(B.at).getTime();
-  if(A&&B)ms=Math.round((ta+tb)/2);else if(A)ms=ta-60000;else if(B)ms=tb+60000;
+  if(A&&B)ms=Math.round((ta+tb)/2);else if(A)ms=ta+60000;else if(B)ms=tb-60000;
   const same=els[i-1]===lp.li.previousElementSibling&&els[i]===nextSkip(lp.li);
   return {els,i,date,ms,x,same}}
 function nextSkip(li){let n=li.nextElementSibling;return n}
 function lpPos(){if(!lp||!lp.active)return;lp.g.style.top=(lp.cy-lp.dy)+'px';const c=lpCalc(),lr=$('list').getBoundingClientRect(),el=c.els[c.i],pe=c.els[c.i-1];
   const y=el?el.getBoundingClientRect().top:(pe?pe.getBoundingClientRect().bottom:lr.top);lp.ind.style.top=y+'px';lp.ind.style.left=(lr.left+6)+'px';lp.ind.style.width=(lr.width-12)+'px';
-  const dt=new Date(+c.date.slice(0,4),+c.date.slice(5,7)-1,+c.date.slice(8));lp.tip.textContent=c.same?(lp.moved?'놓을 곳으로 끌어 주세요':'손을 떼면 삭제 메뉴 · 끌면 옮기기'):`${dt.getMonth()+1}월 ${dt.getDate()}일 (${WD[dt.getDay()]}) ${hm(new Date(c.ms).toISOString())}로 옮기기`}
+  const dt=new Date(+c.date.slice(0,4),+c.date.slice(5,7)-1,+c.date.slice(8));lp.tip.textContent=c.same?(lp.moved?'놓을 곳으로 끌어 주세요':'손을 떼면 삭제 메뉴 · 끌면 옮기기'):(c.date===c.x.date?'여기로 순서 옮기기':`${dt.getMonth()+1}월 ${dt.getDate()}일 (${WD[dt.getDay()]})로 옮기기`)}
 function lpMove(x,y){if(!lp)return false;if(!lp.active){if(Math.hypot(x-lp.x,y-lp.y)>10)lpEnd(true);return false}if(Math.abs(y-lp.y)>8)lp.moved=true;lp.cy=y;lpPos();return true}
 function lpEnd(cancel){if(!lp)return;clearTimeout(lp.timer);const was=lp.active;let c=null;if(was){cancelAnimationFrame(lp.raf);if(!cancel)c=lpCalc();lp.g.remove();lp.ind.remove();lp.tip.remove();lp.li.classList.remove('dragSrc');lpJust=true;setTimeout(()=>lpJust=false,350)}const hold=was&&!cancel&&!lp.moved?lp.li.dataset.id:null;lp=null;
   if(hold){askDelEntry(hold);return}
-  if(c&&!c.same){const {x,date,ms}=c,{id,...rest}=x;putEntry({...rest,date,at:new Date(ms).toISOString()},id);const dt=new Date(+date.slice(0,4),+date.slice(5,7)-1,+date.slice(8));const m=`${x.name} → ${dt.getMonth()+1}월 ${dt.getDate()}일 ${hm(new Date(ms).toISOString())}로 옮겼어요.`;const t=document.createElement('div');t.className='dropTip toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2200)}}
+  if(c&&!c.same){const {x,date,ms}=c,{id,...rest}=x;putEntry({...rest,date,at:new Date(ms).toISOString()},id);const dt=new Date(+date.slice(0,4),+date.slice(5,7)-1,+date.slice(8));const m=date===x.date?`${x.name} 순서를 옮겼어요.`:`${x.name} → ${dt.getMonth()+1}월 ${dt.getDate()}일로 옮겼어요.`;const t=document.createElement('div');t.className='dropTip toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2200)}}
 /* 앱을 보고 있는 동안 화면 꺼짐 막기 (Wake Lock) — 3분 동안 아무것도 안 누르면 풀기 */
 {let wl=null,idle=null;const IDLE=3*60*1000;
   const drop=()=>{clearTimeout(idle);if(wl){const w=wl;wl=null;w.release().catch(()=>{})}};
@@ -959,7 +960,7 @@ function lpEnd(cancel){if(!lp)return;clearTimeout(lp.timer);const was=lp.active;
     try{const w=await navigator.wakeLock.request('screen');if(wl||document.visibilityState!=='visible'){w.release().catch(()=>{});return}wl=w;w.addEventListener('release',()=>{if(wl===w)wl=null})}catch(_){}};
   keep();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')keep();else drop()});['pointerdown','touchstart','keydown','scroll'].forEach(t=>(t==='scroll'?window:document).addEventListener(t,keep,{passive:true}))}
 function askDelEntry(id){const x=store.entries.find(e=>e.id===id);if(!x)return;dpClose();const d=x.date,dt=new Date(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8));
-  const bk=document.createElement('div');bk.className='dpBack';bk.innerHTML=`<div class="dpBox delBox" role="dialog" aria-label="내역 삭제"><p class="delT">이 내역을 지울까요?</p><div class="delName" style="border-color:var(--line)"><span>${dt.getMonth()+1}월 ${dt.getDate()}일 (${WD[dt.getDay()]}) ${hm(x.at)}</span><b style="color:var(--ink)">${esc(x.name)}</b><span class="money ${x.type}" style="display:block;text-align:center;font-size:20px;font-weight:800;margin-top:4px">${x.type==='in'?'+':'−'}${won(x.amount)}</span></div><p class="delD">지워도 잠깐 동안 <b>되돌리기</b> 할 수 있어요.</p><div class="dpBtns"><button type="button" data-a="x">취소</button><button type="button" data-a="del" class="delGo">삭제</button></div></div>`;
+  const bk=document.createElement('div');bk.className='dpBack';bk.innerHTML=`<div class="dpBox delBox" role="dialog" aria-label="내역 삭제"><p class="delT">이 내역을 지울까요?</p><div class="delName" style="border-color:var(--line)"><span>${dt.getMonth()+1}월 ${dt.getDate()}일 (${WD[dt.getDay()]})</span><b style="color:var(--ink)">${esc(x.name)}</b><span class="money ${x.type}" style="display:block;text-align:center;font-size:20px;font-weight:800;margin-top:4px">${x.type==='in'?'+':'−'}${won(x.amount)}</span></div><p class="delD">지워도 잠깐 동안 <b>되돌리기</b> 할 수 있어요.</p><div class="dpBtns"><button type="button" data-a="x">취소</button><button type="button" data-a="del" class="delGo">삭제</button></div></div>`;
   document.body.appendChild(bk);dpEl=bk;
   bk.onclick=e=>{e.stopPropagation();if(e.target===bk){dpClose();return}const b=e.target.closest('button');if(!b)return;dpClose();if(b.dataset.a==='del')dropEntry(id)}}
 {const L=$('list');
