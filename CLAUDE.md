@@ -35,5 +35,5 @@
 # 머니로그 앱 작업 방식
 - 고칠 때마다 미리보기 주소(https://claude.ai/artifact/CyJxL3AA5vPixEKohPjTjZ)를 같이 알려 주고, "마음에 들면 배포해줘라고 말해 주세요" 문구를 넣는다.
 - 실제 앱 주소: https://children-dept.win0302.workers.dev (Cloudflare Workers, GitHub 연결). 예전 Netlify는 크레딧 소진으로 사용 안 함.
-- 배포는 "배포해줘" 요청 때만 한다.
+- 배포는 "배포해줘" 요청 때만 한다: 작업 가지(claude/nice-mayer-mh6yf1)에 올린 뒤 `git push origin HEAD:moneylog-live`. Cloudflare는 moneylog-live 가지만 실제 앱에 반영한다.
 - 사용자에게 묻지 않고 새로운 메뉴·버튼·화면을 만들지 않는다. 요청한 것만 고치고, 새 기능은 제안만 한 뒤 허락받고 만든다.

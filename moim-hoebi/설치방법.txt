@@ -2,7 +2,7 @@
 
 [1] 앱 주소
  - https://children-dept.win0302.workers.dev
-   (Cloudflare 무료 서비스. GitHub에 올린 내용이 자동으로 반영됩니다)
+   (Cloudflare 무료 서비스. "배포해줘" 때만 새 내용이 반영됩니다)
  - 예전 Netlify 주소에서 쓰던 기록은 [백업 파일 받기] → 새 주소 앱에서 [백업 불러오기]로 옮기세요.
 
 [2] 휴대폰에 설치
