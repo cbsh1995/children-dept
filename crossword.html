@@ -200,10 +200,12 @@ main{display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:st
 .cell.on.ok{background:#e9f9ee}
 .cell.on.ok.sel{background:var(--yellow)}
 .cell .n{position:absolute; left:3%; top:0; font-family:var(--font-title); color:var(--coral); line-height:1; font-size:var(--nfs,12px)}
+/* 퍼즐판 글씨 색은 맞힌 글자·힌트·정답 보기 모두 한 가지로 */
+.cell .ch.good, .cell .ch.hint, .cell .ch.teacher{color:#24384a}
 .cell .ch{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-family:var(--font-title); font-size:var(--cfs,22px); padding-top:6%}
-.cell .ch.good{color:var(--green)}
-.cell .ch.hint{color:var(--hint)}
-.cell .ch.teacher{color:var(--teacher)}
+
+
+
 
 /* 문제 카드 */
 #card{background:var(--panel); border:3px solid var(--panel-line); border-radius:24px; padding:16px 18px 18px; box-shadow:var(--shadow); min-height:200px}
