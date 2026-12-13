@@ -1046,27 +1046,24 @@ function whoosh(at, dur, vol){
   g.gain.exponentialRampToValueAtTime(vol, actx.currentTime+at+dur*0.6); g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime+at+dur);
   src.connect(f); f.connect(g); g.connect(actx.destination); src.start(actx.currentTime+at); src.stop(actx.currentTime+at+dur+0.05);
 }
-function clang(at, vol, ring){
+function clang(at, vol, ring, base){
+  // 칼날끼리 부딪히는 '창~' 소리: 짧은 '착' + 쇠가 울리는 어긋난 높은 음들
   const t0 = actx.currentTime + at, out = actx.createGain(); out.gain.value = vol; out.connect(actx.destination);
-  // 부딪히는 순간의 '착' 소리
-  const n = actx.createBufferSource(); n.buffer = noiseBuf(0.08);
-  const hf = actx.createBiquadFilter(); hf.type = "highpass"; hf.frequency.value = 2500;
-  const ng = actx.createGain(); ng.gain.setValueAtTime(0.9, t0); ng.gain.exponentialRampToValueAtTime(0.0001, t0+0.07);
-  n.connect(hf); hf.connect(ng); ng.connect(out); n.start(t0); n.stop(t0+0.09);
-  // 쇠가 울리는 '챙~' 소리 (서로 어긋난 높은 음 여러 개)
-  [1870, 2635, 3410, 4520, 5980].forEach((fq,k)=>{
-    const o = actx.createOscillator(), g = actx.createGain(); o.type = "sine"; o.frequency.setValueAtTime(fq*(1+Math.random()*0.01), t0);
-    const v = 0.35/(k+1), len = ring*(1 - k*0.12);
-    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(v, t0+0.004); g.gain.exponentialRampToValueAtTime(0.0001, t0+len);
+  const n = actx.createBufferSource(); n.buffer = noiseBuf(0.05);
+  const hf = actx.createBiquadFilter(); hf.type = "bandpass"; hf.frequency.value = 5200; hf.Q.value = 0.8;
+  const ng = actx.createGain(); ng.gain.setValueAtTime(1.2, t0); ng.gain.exponentialRampToValueAtTime(0.0001, t0+0.04);
+  n.connect(hf); hf.connect(ng); ng.connect(out); n.start(t0); n.stop(t0+0.06);
+  [[1,0.5],[2.76,0.38],[5.40,0.26],[8.93,0.16],[1.006,0.3],[2.79,0.2]].forEach(([r,v],q)=>{
+    const o = actx.createOscillator(), g = actx.createGain(); o.type = "sine";
+    o.frequency.setValueAtTime(base*r, t0); o.frequency.exponentialRampToValueAtTime(base*r*0.985, t0+ring);   // 살짝 내려가며 '창~'
+    const len = ring*(1 - Math.min(q,4)*0.15);
+    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(v, t0+0.003); g.gain.exponentialRampToValueAtTime(0.0001, t0+len);
     o.connect(g); g.connect(out); o.start(t0); o.stop(t0+len+0.05);
   });
 }
 function swordFx(){
-  whoosh(0, 0.22, 0.25);
-  clang(0.2, 0.55, 0.45);
-  whoosh(0.42, 0.16, 0.18);
-  clang(0.58, 0.5, 0.35);
-  clang(0.74, 0.6, 1.2);
+  clang(0.00, 0.6, 0.9, 1180);   // 창~
+  clang(0.42, 0.7, 1.3, 1320);   // 창~
 }
 
 // ===== 퍼즐판 그리기 =====
