@@ -377,7 +377,7 @@ h2.secT{font-size:21px;font-weight:900;margin:0 0 12px;letter-spacing:-.2px}
   </section>
 
   <div class="foot" style="margin-top:24px">
-    <span>내역을 누르면 바로 고치거나 지울 수 있고, 길게 눌렀다 떼면 삭제, 길게 누른 채 끌면 순서나 날짜를 옮길 수 있어요. 위쪽 모임 이름을 길게 누르면 이름·색을 바꾸고, 길게 누른 채 옆으로 끌면 순서를 바꿀 수 있어요. <span style="opacity:.7">(앱 버전 12.11-57)</span></span>
+    <span>내역을 누르면 바로 고치거나 지울 수 있고, 길게 눌렀다 떼면 삭제, 길게 누른 채 끌면 순서나 날짜를 옮길 수 있어요. 위쪽 모임 이름을 길게 누르면 이름·색을 바꾸고, 길게 누른 채 옆으로 끌면 순서를 바꿀 수 있어요. <span style="opacity:.7">(앱 버전 12.11-58)</span></span>
   </div>
 </div>
 
@@ -862,7 +862,7 @@ function listShareText(){const g=curGroup();if(!g)return'';const ym=today().slic
   const ldt=new Date(+listDay.slice(0,4),+listDay.slice(5,7)-1,+listDay.slice(8)),fd=s=>{const x=new Date(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8));return `${x.getMonth()+1}월 ${x.getDate()}일(${WD[x.getDay()]})`},per=listPer==='all'?'전체':listPer==='range'?`${rFrom.slice(0,4)}년 ${fd(rFrom)} ~ ${fd(rTo)}`:`${ldt.getFullYear()}년 ${ldt.getMonth()+1}월 ${ldt.getDate()}일(${WD[ldt.getDay()]})`,tl=listAll?'입출금':type==='in'?'입금(회비)':'지출';
   const L=[`[${g.name}] ${per} ${tl} 내역`,''];
   const line=(e,sq)=>`${sq.get(e.id)}. ${+e.date.slice(5,7)}/${+e.date.slice(8)} ${e.name} ${won(e.amount)}${fxs(e)}${e.memo?` (${e.memo})`:''}`;
-  const multi=listPer!=='month',sd=s=>{const x=new Date(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8));return `${x.getMonth()+1}/${x.getDate()}(${WD[x.getDay()]})`};
+  const multi=true,sd=s=>{const x=new Date(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8));return `${x.getMonth()+1}/${x.getDate()}(${WD[x.getDay()]})`};
   const sec=(t,label)=>{const es=all.filter(e=>e.type===t);if(!es.length)return;if(listAll)L.push('■ '+label);const sq=sqMap(es);let pd='';es.forEach(e=>{if(multi&&e.date!==pd){if(pd)L.push('');L.push(`${listAll?'▸':'■'} ${sd(e.date)} ${won(sumT(es.filter(x=>x.date===e.date),t))}`)}pd=e.date;L.push(multi?`${sq.get(e.id)}. ${e.name} ${won(e.amount)}${fxs(e)}${e.memo?` (${e.memo})`:''}`:line(e,sq))});L.push('',`${label} 합계 ${won(sumT(es,t))} (${es.length}건)`,'')};
   if(!all.length)L.push('내역이 없습니다.','');else if(listAll){sec('in','입금');sec('out','지출')}else sec(type,type==='in'?'입금':'지출');
   const r=rows();L.push(`현재 잔액 ${won(sumT(r,'in')-sumT(r,'out'))}`);return L.join('\n')}
