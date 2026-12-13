@@ -376,7 +376,7 @@ h2.secT{font-size:21px;font-weight:900;margin:0 0 12px;letter-spacing:-.2px}
   </section>
 
   <div class="foot" style="margin-top:24px">
-    <span>내역을 누르면 바로 고치거나 지울 수 있고, 길게 눌렀다 떼면 삭제, 길게 누른 채 끌면 순서나 날짜를 옮길 수 있어요. 위쪽 모임 이름을 길게 누르면 이름·색을 바꾸고, 길게 누른 채 옆으로 끌면 순서를 바꿀 수 있어요. <span style="opacity:.7">(앱 버전 12.11-54)</span></span>
+    <span>내역을 누르면 바로 고치거나 지울 수 있고, 길게 눌렀다 떼면 삭제, 길게 누른 채 끌면 순서나 날짜를 옮길 수 있어요. 위쪽 모임 이름을 길게 누르면 이름·색을 바꾸고, 길게 누른 채 옆으로 끌면 순서를 바꿀 수 있어요. <span style="opacity:.7">(앱 버전 12.11-55)</span></span>
   </div>
 </div>
 
@@ -873,8 +873,8 @@ function yearShareText(){const g=curGroup();if(!g)return'';const r=rows(),yr=r.f
   if(!yr.length){L.push(yv+'년 내역이 없습니다.','')}else{
     L.push('■ 월별 현황');
     for(let i=12;i>=1;i--){const m=yv+'-'+pad(i),es=yr.filter(e=>e.date.startsWith(m));if(!es.length)continue;const a=sumT(es,'in'),o=sumT(es,'out');
-      L.push(`${i}월  입금 ${won(a)} / 지출 ${won(o)} (${sg(a-o)})`);
-      const eo=es.filter(e=>e.type==='out').sort((x,z)=>(x.date+x.at).localeCompare(z.date+z.at)),sq=sqMap(eo);let pd='';eo.forEach(e=>{if(pd&&e.date!==pd)L.push('');pd=e.date;L.push(`${sq.get(e.id)}. ${+e.date.slice(5,7)}/${+e.date.slice(8)} ${e.name} ${won(e.amount)}${fxs(e)}${e.memo?` (${e.memo})`:''}`)})}
+      if(L[L.length-1]!=='■ 월별 현황')L.push('');L.push(`${i}월  입금 ${won(a)} / 지출 ${won(o)} (${sg(a-o)})`);
+      const eo=es.filter(e=>e.type==='out').sort((x,z)=>(x.date+x.at).localeCompare(z.date+z.at)),sq=sqMap(eo);let pd='';eo.forEach(e=>{if(e.date!==pd){if(pd)L.push('');const x=pDate(e.date);L.push(`▸ ${x.getMonth()+1}/${x.getDate()}(${WD[x.getDay()]}) ${won(sumT(eo.filter(y=>y.date===e.date),'out'))}`)}pd=e.date;L.push(`${sq.get(e.id)}. ${e.name} ${won(e.amount)}${fxs(e)}${e.memo?` (${e.memo})`:''}`)})}
     L.push('');
     const mem={};yr.filter(e=>e.type==='in').forEach(e=>{mem[e.name]=(mem[e.name]||0)+e.amount});const ml=Object.entries(mem).sort((a,b)=>b[1]-a[1]);
     if(ml.length){L.push('■ 회원별 입금');ml.forEach(([n,v])=>L.push(`- ${n} ${won(v)}`));L.push('')}
