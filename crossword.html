@@ -966,6 +966,11 @@ function select(id, cell){
 function tapCell(r,c){
   const g = grid[r][c]; if(!g) return;
   const ids = Object.values(g.words).map(w=>w.id);
+  // 번호 칸을 누르면 그 번호로 시작하는 낱말을 바로 골라요 (가로·세로 둘 다 이 칸에서 시작할 때만 물어봐요)
+  if(ids.length===2){
+    const starts = ids.filter(id=>byId[id].row===r && byId[id].col===c);
+    if(starts.length===1){ select(starts[0], [r,c]); return; }
+  }
   if(ids.length===2){ choosing=[r,c]; sel=null; focusCell=[r,c]; paint(); renderCard();
     if(window.innerWidth < 900) card.scrollIntoView({behavior:"smooth", block:"nearest"}); }
   else select(ids[0], [r,c]);
