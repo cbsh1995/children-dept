@@ -222,6 +222,8 @@ main{display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:st
 .answer-row input{flex:1; min-width:0; height:58px; font-family:var(--font-title); font-size:26px; border:3px solid var(--cell-line); border-radius:14px; padding:0 14px; background:var(--cell); color:#24384a}
 .btn-ok{background:var(--coral); color:#fff; padding:0 22px; font-size:22px; box-shadow:0 4px 0 #c94b3d}
 .btn-ok:active{transform:translateY(2px); box-shadow:none}
+.card-foot{display:flex; justify-content:flex-end; margin-top:14px}
+.btn-back{background:var(--bg2); border:3px solid var(--panel-line); color:var(--ink); padding:0 18px; font-size:19px}
 .btn-hint{margin-top:12px; background:var(--yellow); color:#5b4300; padding:0 18px; box-shadow:0 4px 0 #d4a900}
 .btn-hint:disabled{opacity:.45; cursor:default}
 .hint-note{color:var(--ink-soft); font-size:15px; margin-top:6px}
@@ -892,7 +894,7 @@ function renderCard(){
   if(choosing){
     const [r,c] = choosing, g = grid[r][c];
     card.innerHTML = `<div class="choose"><p>어떤 문제를 풀까요?</p>` +
-      ["A","D"].map(d=>{ const e=byId[g.words[d].id]; return `<button data-pick="${e.id}">${arrow(d)} ${dirName(d)} ${e.num}번 <span class="len">${e.syl.length}글자</span>${state.solved[e.id]?" ✅":""}</button>`; }).join("") + `</div>`;
+      ["A","D"].map(d=>{ const e=byId[g.words[d].id]; return `<button data-pick="${e.id}">${arrow(d)} ${dirName(d)} ${e.num}번 <span class="len">${e.syl.length}글자</span>${state.solved[e.id]?" ✅":""}</button>`; }).join("") + `</div><div class="card-foot"><button class="btn-back" data-back="1">↩ 돌아가기</button></div>`;
     return;
   }
   if(!sel){
@@ -912,6 +914,7 @@ function renderCard(){
       if(h>=maxH) html += `<div class="hint-note">마지막 글자는 스스로 생각해 봐요!</div>`;
     }
   }
+  html += `<div class="card-foot"><button class="btn-back" data-back="1">↩ 돌아가기</button></div>`;
   card.innerHTML = html;
   const inp = $("#ans");
   if(inp){
@@ -927,7 +930,13 @@ function renderCard(){
     save(); paint(); renderCard();
   });
 }
+// [돌아가기]: 문제 고르기 전 화면(퍼즐판에서 번호 칸 고르기)으로 돌아가요
+function goBack(){
+  sel = null; choosing = null; focusCell = null; paint(); renderCard();
+  if(window.innerWidth < 900) $("#board").scrollIntoView({behavior:"smooth", block:"start"});
+}
 card.addEventListener("click", ev=>{
+  if(ev.target.closest("[data-back]")){ goBack(); return; }
   const b = ev.target.closest("[data-pick]"); if(!b) return;
   select(b.dataset.pick, choosing);
 });
@@ -954,6 +963,8 @@ board.addEventListener("keydown", ev=>{
   const el = ev.target.closest(".cell.on"); if(!el) return;
   ev.preventDefault(); tapCell(+el.dataset.r, +el.dataset.c);
 });
+
+document.addEventListener("keydown", ev=>{ if(ev.key==="Escape" && (sel || choosing) && !document.querySelector("#pop.show, #ask.show, #setup.show")) goBack(); });
 
 // ===== 정답 확인 =====
 let popTimer = null;
