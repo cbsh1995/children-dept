@@ -1215,7 +1215,7 @@ let partyTimer = null;
 function closeParty(){ clearTimeout(partyTimer); $("#party").classList.remove("show"); $("#party h2").textContent = "모두 맞혔어요!"; }
 function party(){
   $("#party").classList.add("show"); sound("party");
-  clearTimeout(partyTimer); partyTimer = setTimeout(closeParty, 3000);   // 3초 뒤 저절로 닫혀요
+  clearTimeout(partyTimer); partyTimer = setTimeout(closeParty, 1500);   // 1.5초 뒤 저절로 닫혀요
   const em = ["🎉","⭐","💛","🌈","✨","🎈","💚"];
   for(let i=0;i<40;i++){
     const s = document.createElement("span"); s.className="conf"; s.textContent = em[i%em.length];
