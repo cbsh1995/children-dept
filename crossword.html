@@ -130,7 +130,7 @@ a.tbtn{display:inline-flex; align-items:center; min-height:48px; text-decoration
 .bg-idle{font-family:var(--font-title); font-size:clamp(22px,2.4vw,30px); text-align:center; padding:18px 6px; color:var(--ink)}
 .bg-answer-big{font-family:var(--font-title); font-size:32px; color:var(--teacher); margin-top:6px}
 
-#tcOpen{position:fixed; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(15,34,50,.45); z-index:85; padding:16px}
+#tcOpen{position:fixed; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(15,34,50,.45); z-index:96; padding:16px}
 #tcOpen[hidden]{display:none}
 #tcOpen .pop-box{max-width:520px; width:100%; text-align:left; padding:22px; color:#24384a}
 .to-title{font-family:var(--font-title); font-size:26px; margin-bottom:12px}
@@ -153,6 +153,9 @@ body.teacher-mode #tcGrid span{font-size:clamp(13px,3.4vw,24px)}
 body.teacher-mode #tcGrid span i{font-size:10px}
 body.teacher-mode #tcList li{font-size:20px}
 body.teacher-mode #tcList li .ans{font-size:23px}
+#tcGrid.bg-tc{max-width:620px; gap:6px}
+#tcGrid.bg-tc span{aspect-ratio:auto; min-height:64px; padding:16px 4px 6px; font-size:clamp(14px,2.6vw,22px); line-height:1.2; text-align:center; word-break:keep-all; border-radius:10px}
+#tcGrid.bg-tc span i{font-size:12px; top:3px; left:6px}
 .tc-head{display:flex; align-items:center; gap:8px; background:var(--coral); color:#fff; padding:6px 6px 6px 12px; cursor:move; touch-action:none; user-select:none; -webkit-user-select:none}
 .tc-head strong{flex:1; font-family:var(--font-title); font-weight:400; font-size:21px}
 .tc-grip{font-size:20px; opacity:.85}
@@ -421,6 +424,7 @@ main{display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:st
             <button class="bg-btn" id="bgTeamAdd">＋ 모둠</button>
             <button class="bg-btn" id="bgTeamDel">－ 모둠</button>
             <button class="bg-btn" id="bgNewAll">🎲 새 빙고판</button>
+            <button class="bg-btn" id="bgTeach">👩‍🏫 선생님 보기</button>
           </div>
         </aside>
       </div>
@@ -1268,18 +1272,21 @@ const ARTIFACT_URL = "https://claude.ai/artifact/3ej3pFR9Fh43wSZwS9dUon";
 // claude.ai 주소에서는 진짜 링크(새 탭)로 열어요. 팝업 창은 claude.ai가 막아요.
 // 내려받은 파일로 열었을 때만 작은 새 창(팝업)으로 열어요.
 if(location.protocol === "file:") $("#btnReveal").href = location.href.split("#")[0] + "#teacher";
-$("#btnReveal").addEventListener("click", ev=>{
+// 선생님 보기를 새 인터넷 창으로 열어요 (hash: "teacher" 퍼즐 정답, "bingoteach" 빙고 정답)
+function openTeacherWindow(hash, ev){
   if(location.protocol === "file:"){
     let w = null;
-    try{ w = window.open($("#btnReveal").href, "yunyeonbu-teacher", "popup,width=520,height=820"); }catch(e){ w = null; }
-    if(w){ ev.preventDefault(); toast("👩‍🏫 선생님 보기가 새 창으로 열렸어요.", 3000); }
+    try{ w = window.open(location.href.split("#")[0] + "#" + hash, "yunyeonbu-" + hash, "popup,width=560,height=820"); }catch(e){ w = null; }
+    if(w){ if(ev) ev.preventDefault(); toast("👩‍🏫 선생님 보기가 새 창으로 열렸어요.", 3000); }
     return;
   }
   // claude.ai 주소: 여는 방법을 고르는 창을 보여 줘요 (링크가 막히면 주소를 복사해서 새 창에 붙여넣기)
-  ev.preventDefault();
-  $("#toUrl").value = ARTIFACT_URL + "#teacher";
+  if(ev) ev.preventDefault();
+  $("#toLink").href = ARTIFACT_URL + "#" + hash;
+  $("#toUrl").value = ARTIFACT_URL + "#" + hash;
   $("#tcOpen").hidden = false; $("#toLink").focus();
-});
+}
+$("#btnReveal").addEventListener("click", ev=>openTeacherWindow("teacher", ev));
 $("#toLink").addEventListener("click", ()=>{ toast("새 탭이 열려요. 탭을 끌어내면 따로 된 창이 돼요.", 3500); });
 $("#toCopy").addEventListener("click", ()=>{
   const inp = $("#toUrl");
@@ -2009,7 +2016,10 @@ function startAll(){
   bingo.pick = -1; bingo.peek = false; bingo.teamLast = teams.list.map(()=>0);
   bgShow("bgAll"); renderAll();
 }
+const KEY_BALL = "yunyeonbu-bingo-all";
+function saveAll(){ try{ localStorage.setItem(KEY_BALL, JSON.stringify({size:bingo.size, words:bingo.words.map(w=>({answer:w.answer, clue:w.clue, src:w.src||""})), owner:bingo.owner, teams:teams.list.map(t=>t.name)})); }catch(e){} }
 function renderAll(){
+  saveAll();
   const n = bingo.size, el = $("#bgBoardAll"), tl = teamLines(n);
   el.style.gridTemplateColumns = `repeat(${n}, minmax(0,1fr))`;
   el.innerHTML = bingo.words.map((w,i)=>{
@@ -2044,6 +2054,7 @@ function renderAllCard(){
   card.innerHTML = h;
 }
 $("#bgStartAll").addEventListener("click", startAll);
+$("#bgTeach").addEventListener("click", ev=>openTeacherWindow("bingoteach", ev));
 $("#bgNewAll").addEventListener("click", async ()=>{ if(await ask("새 빙고판으로 다시 할까요?\n칠한 칸이 모두 지워져요.")) startAll(); });
 $("#bgTeamAdd").addEventListener("click", ()=>{ if(teams.list.length >= TEAM_COLORS.length) return; teams.list.push({name:(teams.list.length+1)+"모둠", score:0}); save(); renderTeams(); bingo.teamLast.push(0); renderAll(); });
 $("#bgTeamDel").addEventListener("click", async ()=>{
@@ -2157,6 +2168,24 @@ if(teacherMode){
   window.addEventListener("storage", refresh);
   window.addEventListener("focus", refresh);
   setInterval(refresh, 4000);   // storage 알림이 오지 않는 브라우저를 위해
+}else if(location.hash === "#bingoteach"){
+  // 빙고 선생님 보기: 번호마다 정답 낱말을 보여 주고, 빙고 화면에서 칠하면 저절로 바뀌어요
+  document.body.classList.add("teacher-mode"); document.title = "빙고 선생님 보기 · 유년부 낱말 퍼즐";
+  $("#teacher").hidden = false; $("#tcTitle").textContent = "👩‍🏫 빙고 선생님 보기 · 정답";
+  const tip = document.querySelector("#teacher .tc-tip");
+  const drawB = ()=>{
+    let d = null; try{ d = JSON.parse(localStorage.getItem(KEY_BALL)||"null"); }catch(e){}
+    const g = $("#tcGrid"), list = $("#tcList");
+    if(!d || !d.words || !d.words.length){ tip.textContent = "아직 빙고판이 없어요. 빙고 화면에서 [모둠 대항] → [시작하기]를 눌러 주세요."; g.innerHTML = ""; list.innerHTML = ""; return; }
+    tip.textContent = "번호마다 정답 낱말이에요. 빙고 화면에서 칠하면 여기에도 바로 표시돼요.";
+    const n = d.size; g.style.gridTemplateColumns = `repeat(${n}, minmax(0,1fr))`; g.classList.add("bg-tc");
+    g.innerHTML = d.words.map((w,i)=>{ const t = d.owner ? d.owner[i] : -1;
+      return `<span class="on" style="${t>=0?`background:${teamColor(t)};color:#fff;border-color:${teamColor(t)}`:""}"><i>${i+1}</i>${esc(w.answer)}</span>`; }).join("");
+    list.innerHTML = `<h4>번호별 정답</h4><ol>` + d.words.map((w,i)=>{ const t = d.owner ? d.owner[i] : -1;
+      return `<li class="${t>=0?"done":""}"><b>${i+1}번</b><span class="ans">${esc(w.answer)}${t>=0&&d.teams&&d.teams[t]?` <small style="color:${teamColor(t)}">● ${esc(d.teams[t])}</small>`:""}</span>${w.src?`<span class="src">${esc(w.src)}</span>`:""}</li>`; }).join("") + `</ol>`;
+  };
+  drawB();
+  window.addEventListener("storage", drawB); window.addEventListener("focus", drawB); setInterval(drawB, 3000);
 }else if(location.hash === "#bingo"){ openBingo(); }
 else if(!hasSaved) openSetup();
 if(document.fonts && document.fonts.ready) document.fonts.ready.then(fitBoard);
