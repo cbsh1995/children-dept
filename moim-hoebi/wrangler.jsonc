@@ -1,0 +1,8 @@
+{
+  // Cloudflare Workers 배포 설정: 이 폴더의 파일을 그대로 웹앱으로 올림
+  "name": "children-dept",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "."
+  }
+}
