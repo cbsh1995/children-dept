@@ -59,8 +59,61 @@ a.tbtn{display:inline-flex; align-items:center; min-height:48px; text-decoration
 .tbtn:active{transform:translateY(2px); box-shadow:none}
 .tbtn.tsetup{background:var(--yellow); border-color:var(--yellow-strong); color:#5b4300; box-shadow:0 4px 0 #d4a900}
 .tbtn.tnew{background:var(--coral); border-color:var(--coral); color:#fff; box-shadow:0 4px 0 #c94b3d}
-#toast{position:fixed; left:50%; bottom:24px; transform:translateX(-50%); background:#24384a; color:#fff; font-family:var(--font-title); font-size:22px; padding:12px 22px; border-radius:999px; box-shadow:0 6px 20px rgba(0,0,0,.25); z-index:70; display:none; max-width:calc(100vw - 32px); text-align:center}
+#toast{position:fixed; left:50%; bottom:24px; transform:translateX(-50%); background:#24384a; color:#fff; font-family:var(--font-title); font-size:22px; padding:12px 22px; border-radius:999px; box-shadow:0 6px 20px rgba(0,0,0,.25); z-index:95; display:none; max-width:calc(100vw - 32px); text-align:center}
 #toast.show{display:block}
+/* ===== 낱말 빙고 ===== */
+.tbtn.tbingo{background:#7c5cff; border-color:#7c5cff; color:#fff; box-shadow:0 4px 0 #5a3fd6}
+#bingo{position:fixed; inset:0; display:none; background:var(--bg); z-index:72; overflow-y:auto; padding:12px 16px 30px}
+#bingo.show{display:block}
+.bg-wrap{max-width:1280px; margin:0 auto; display:flex; flex-direction:column; gap:14px}
+.bg-top{display:flex; flex-wrap:wrap; align-items:center; gap:10px}
+.bg-top h2{font-family:var(--font-title); font-weight:400; font-size:clamp(30px,4vw,44px); margin:0; margin-right:auto}
+.bg-top-btns{display:flex; gap:8px; flex-wrap:wrap}
+.bg-btn{background:var(--panel); border:3px solid var(--panel-line); color:var(--ink); padding:0 16px; font-size:19px; box-shadow:var(--shadow)}
+.bg-btn:disabled{opacity:.45}
+.bg-size{display:flex; flex-wrap:wrap; align-items:center; gap:10px; background:var(--panel); border:3px solid var(--panel-line); border-radius:18px; padding:12px 16px}
+.bg-size b{font-family:var(--font-title); font-weight:400; font-size:22px; margin-right:6px}
+.bg-size button{display:flex; flex-direction:column; align-items:center; min-width:120px; min-height:64px; padding:4px 16px; background:var(--bg2); border:3px solid var(--panel-line); font-size:26px; line-height:1.15}
+.bg-size button small{font-family:var(--font-body); font-size:14px; color:var(--ink-soft)}
+.bg-size button.on{background:var(--yellow); border-color:var(--yellow-strong); color:#5b4300}
+.bg-size button.on small{color:#5b4300}
+.bg-modes{display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr)); gap:14px}
+.bg-mode{background:var(--panel); border:3px solid var(--panel-line); border-radius:22px; padding:16px 18px; box-shadow:var(--shadow); display:flex; flex-direction:column; gap:10px}
+.bg-mode h3{font-family:var(--font-title); font-weight:400; font-size:26px; margin:0}
+.bg-mode p{margin:0; font-size:17px; line-height:1.55; color:var(--ink-soft); word-break:keep-all; flex:1}
+.bg-mode .btn-ok{min-height:56px; font-size:22px}
+.bg-code-row{display:flex; gap:8px}
+.bg-code-row input{flex:1; min-width:0; height:56px; font-family:var(--font-title); font-size:28px; letter-spacing:6px; text-align:center; border:3px solid var(--cell-line); border-radius:14px; color:#24384a; background:#fff}
+.bg-play{display:grid; grid-template-columns:minmax(0,1.3fr) minmax(300px,1fr); gap:16px; align-items:start}
+@media (max-width:899px){ .bg-play{grid-template-columns:minmax(0,1fr)} }
+.bg-board{display:grid; gap:8px; background:var(--panel); border:3px solid var(--panel-line); border-radius:22px; padding:12px; box-shadow:var(--shadow); width:100%; max-width:min(100%, calc(100vh - 150px)); margin:0 auto}
+.bg-cell{aspect-ratio:1/1; display:flex; align-items:center; justify-content:center; text-align:center; background:var(--cell); border:3px solid var(--cell-line); border-radius:14px; font-family:var(--font-title); color:#24384a; padding:4px; line-height:1.15; word-break:keep-all; position:relative; min-width:0; min-height:0; cursor:pointer; overflow:hidden}
+.bg-cell.on{background:#c9f0d4; border-color:var(--green)}
+.bg-cell.on::after{content:"✔"; position:absolute; right:6%; top:2%; color:var(--green); font-size:.7em}
+.bg-cell.line{background:var(--yellow); border-color:var(--yellow-strong)}
+.bg-cell.peek{animation:peek 1s ease-in-out 3}
+@keyframes peek{50%{background:var(--coral-soft); border-color:var(--coral); transform:scale(1.05)}}
+.bg-side{display:flex; flex-direction:column; gap:12px}
+.bg-status{font-family:var(--font-title); font-size:24px; background:var(--panel); border:3px solid var(--panel-line); border-radius:18px; padding:10px 16px; text-align:center}
+.bg-status em{font-style:normal; color:var(--coral)}
+.bg-clue-card{background:var(--panel); border:3px solid var(--coral); border-radius:22px; padding:16px 18px; box-shadow:var(--shadow)}
+.bg-clue-tags{display:flex; gap:8px; flex-wrap:wrap; align-items:center}
+.bg-clue{font-size:clamp(22px,2.4vw,30px); line-height:1.5; margin:10px 0; word-break:keep-all}
+.bg-len{display:flex; gap:6px}
+.bg-len span{width:40px; height:40px; border:3px solid var(--cell-line); border-radius:10px; background:var(--cell); display:flex; align-items:center; justify-content:center; color:#b6c4cf; font-family:var(--font-title)}
+.bg-actions{display:flex; flex-wrap:wrap; gap:10px}
+.bg-actions .btn-ok{padding:0 22px; font-size:22px}
+.bg-code-big{display:flex; flex-wrap:wrap; align-items:center; gap:6px 16px; background:var(--panel); border:3px dashed #7c5cff; border-radius:20px; padding:12px 18px; font-family:var(--font-title); font-size:26px}
+.bg-code-big b{font-weight:400; font-size:48px; letter-spacing:8px; color:#7c5cff}
+.bg-code-big span{font-family:var(--font-body); font-size:16px; color:var(--ink-soft)}
+.bg-clue-teacher .bg-clue{font-size:clamp(28px,3.4vw,44px)}
+.bg-qno{font-family:var(--font-title); font-size:22px; color:var(--coral)}
+.bg-answer{margin-top:12px; font-family:var(--font-title); font-size:32px; color:var(--teacher)}
+.bg-called{background:var(--panel); border:3px solid var(--panel-line); border-radius:18px; padding:10px 16px}
+.bg-called summary{font-family:var(--font-title); font-size:19px; cursor:pointer; min-height:44px; display:flex; align-items:center}
+.bg-called ol{margin:6px 0; padding-left:28px; font-size:18px; line-height:1.7}
+.bg-kid-tip{text-align:center}
+
 #tcOpen{position:fixed; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(15,34,50,.45); z-index:85; padding:16px}
 #tcOpen[hidden]{display:none}
 #tcOpen .pop-box{max-width:520px; width:100%; text-align:left; padding:22px; color:#24384a}
@@ -245,7 +298,7 @@ main{display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:st
 .solved-msg{font-family:var(--font-title); font-size:24px; color:var(--green); margin-top:4px}
 
 /* O / X 팝업 */
-#pop{position:fixed; inset:0; display:none; align-items:center; justify-content:center; background:rgba(15,34,50,.35); z-index:50}
+#pop{position:fixed; inset:0; display:none; align-items:center; justify-content:center; background:rgba(15,34,50,.35); z-index:90}
 #pop.show{display:flex}
 .pop-box{background:#fff; border-radius:32px; padding:24px 44px 30px; text-align:center; box-shadow:0 12px 40px rgba(0,0,0,.25); animation:popin .25s ease-out}
 .pop-mark{font-family:var(--font-title); font-size:min(42vw,240px); line-height:1}
@@ -254,7 +307,7 @@ main{display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:st
 @keyframes popin{from{transform:scale(.6); opacity:0} to{transform:scale(1); opacity:1}}
 
 /* 축하 */
-#party{position:fixed; inset:0; display:none; align-items:center; justify-content:center; background:rgba(15,34,50,.45); z-index:60; overflow:hidden}
+#party{position:fixed; inset:0; display:none; align-items:center; justify-content:center; background:rgba(15,34,50,.45); z-index:91; overflow:hidden}
 #party.show{display:flex}
 #party .pop-box{padding:30px 40px}
 #party h2{font-family:var(--font-title); font-weight:400; font-size:clamp(32px,7vw,60px); margin:6px 0; color:var(--coral)}
@@ -278,6 +331,7 @@ main{display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:st
     <div class="tools">
       <button class="tbtn tsetup" id="btnSetup">📝 퍼즐 준비</button>
       <button class="tbtn tnew" id="btnNew">🎲 새로운 낱말로 시작</button>
+      <button class="tbtn tbingo" id="btnBingo">🎯 낱말 빙고</button>
       <button class="tbtn" id="btnTeams">🏆 모둠 점수판</button>
       <button class="tbtn" id="btnSound" aria-pressed="true">🔊 소리 켜짐</button>
       <a class="tbtn" id="btnReveal" href="https://claude.ai/artifact/3ej3pFR9Fh43wSZwS9dUon#teacher" target="_blank" rel="noopener">👩‍🏫 선생님 보기</a>
@@ -303,6 +357,90 @@ main{display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:st
   <p class="foot">번호가 있는 칸이나 하얀 칸을 누르면 문제가 나와요.</p>
 </div>
 
+<section id="bingo" role="dialog" aria-modal="true" aria-labelledby="bgTitle">
+  <div class="bg-wrap">
+    <div class="bg-top">
+      <h2 id="bgTitle">🎯 낱말 빙고</h2>
+      <div class="bg-top-btns">
+        <button class="bg-btn" id="bgHome" hidden>↩ 빙고 처음으로</button>
+        <button class="bg-btn" id="bgClose">🧩 퍼즐로 돌아가기</button>
+      </div>
+    </div>
+
+    <!-- 처음 화면: 판 크기와 놀이 방식 고르기 -->
+    <div id="bgStart">
+      <div class="bg-size" role="radiogroup" aria-label="빙고판 크기">
+        <b>빙고판 크기</b>
+        <button role="radio" data-size="3">3×3<small>9칸 · 1줄 빙고</small></button>
+        <button role="radio" data-size="4">4×4<small>16칸 · 2줄 빙고</small></button>
+        <button role="radio" data-size="5">5×5<small>25칸 · 3줄 빙고</small></button>
+      </div>
+      <div class="bg-modes">
+        <div class="bg-mode">
+          <h3>📺 다 같이 한 화면</h3>
+          <p>TV에 빙고판과 문제가 나와요. 문제를 읽고 맞는 낱말 칸을 누르면 칠해져요. 가로·세로·대각선 한 줄이 다 칠해지면 빙고!</p>
+          <button class="btn-ok" id="bgStartAll">시작하기</button>
+        </div>
+        <div class="bg-mode">
+          <h3>👩‍🏫 선생님 문제 내기</h3>
+          <p>게임 번호가 나와요. 아이들은 [🧒 내 빙고판]에 그 번호를 넣어요. 선생님이 문제를 하나씩 내면, 아이들은 자기 판에서 찾아 눌러요.</p>
+          <button class="btn-ok" id="bgStartTeacher">게임 번호 만들기</button>
+        </div>
+        <div class="bg-mode">
+          <h3>🧒 내 빙고판 (아이용)</h3>
+          <p>선생님이 알려 준 게임 번호 4자리를 넣으세요. 친구들과 같은 낱말이 다른 자리에 놓인 내 빙고판이 나와요.</p>
+          <div class="bg-code-row"><input id="bgCodeIn" type="text" inputmode="numeric" maxlength="4" placeholder="게임 번호" aria-label="게임 번호 4자리"><button class="btn-ok" id="bgStartKid">내 판 받기</button></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 다 같이 한 화면 -->
+    <div id="bgAll" hidden>
+      <div class="bg-play">
+        <div class="bg-board" id="bgBoardAll"></div>
+        <aside class="bg-side">
+          <div class="bg-status" id="bgStatusAll"></div>
+          <div class="bg-clue-card">
+            <div class="bg-clue-tags" id="bgClueTags"></div>
+            <p class="bg-clue" id="bgClue"></p>
+            <div class="bg-len" id="bgLen"></div>
+          </div>
+          <div class="bg-actions">
+            <button class="bg-btn" id="bgSkip">⏭ 다음 문제</button>
+            <button class="bg-btn" id="bgPeek">👀 정답 보기</button>
+            <button class="bg-btn" id="bgNewAll">🎲 새 빙고판</button>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <!-- 선생님 문제 내기 -->
+    <div id="bgTeacher" hidden>
+      <div class="bg-code-big">게임 번호 <b id="bgCodeShow"></b><span>아이들은 [🎯 낱말 빙고] → [🧒 내 빙고판]에 이 번호를 넣어요</span></div>
+      <div class="bg-clue-card bg-clue-teacher">
+        <div class="bg-qno" id="bgQno"></div>
+        <div class="bg-clue-tags" id="bgTClueTags"></div>
+        <p class="bg-clue" id="bgTClue"></p>
+        <div class="bg-len" id="bgTLen"></div>
+        <div class="bg-answer" id="bgTAnswer" hidden></div>
+      </div>
+      <div class="bg-actions">
+        <button class="bg-btn" id="bgTPrev">◀ 이전 문제</button>
+        <button class="btn-ok" id="bgTNext">다음 문제 ▶</button>
+        <button class="bg-btn" id="bgTPeek">👀 정답 보기</button>
+        <button class="bg-btn" id="bgTNewCode">🎲 새 게임 번호</button>
+      </div>
+      <details class="bg-called"><summary>📋 지금까지 낸 문제와 정답 (선생님용, 빙고 확인할 때)</summary><ol id="bgCalled"></ol></details>
+    </div>
+
+    <!-- 아이용 내 빙고판 -->
+    <div id="bgKid" hidden>
+      <div class="bg-status" id="bgStatusKid"></div>
+      <div class="bg-board" id="bgBoardKid"></div>
+      <p class="su-note bg-kid-tip">선생님이 내는 문제를 듣고, 정답 낱말을 찾아 누르세요. 잘못 눌렀으면 한 번 더 누르면 지워져요.</p>
+    </div>
+  </div>
+</section>
 <div id="toast" role="status"></div>
 <div id="tcOpen" role="dialog" aria-modal="true" aria-labelledby="toTitle" hidden><div class="pop-box">
   <div id="toTitle" class="to-title">👩‍🏫 선생님 보기 창 열기</div>
@@ -943,8 +1081,10 @@ function renderCard(){
   const hb = $("#hintBtn");
   const sb = $("#showBtn");
   // [정답 보기]: 누르면 바로 정답이 보이고, 입력란에도 정답 글씨가 들어가요
+  // [정답 보기]: 정답 글씨를 넣고 [확인]까지 바로 눌러요 (정답 창 없이 조용히 맞힌 것으로 해요)
   if(sb) sb.addEventListener("click", ()=>{
     state.shown = state.shown || {}; state.shown[e.id] = true; save(); paint(); renderCard();
+    check();
   });
   if(hb) hb.addEventListener("click", ()=>{
     state.hints[e.id] = Math.min((state.hints[e.id]||0)+1, e.syl.length-1);
@@ -1042,7 +1182,7 @@ function party(){
     $("#party").appendChild(s); setTimeout(()=>s.remove(), 6500);
   }
 }
-$("#partyClose").addEventListener("click", ()=>$("#party").classList.remove("show"));
+$("#partyClose").addEventListener("click", ()=>{ $("#party").classList.remove("show"); $("#party h2").textContent = "모두 맞혔어요!"; });
 
 // ===== 화면 속 확인 창 (confirm/prompt 대신) =====
 function ask(msg, value){
@@ -1788,6 +1928,169 @@ function makeAndStart(){
   toast(`🧩 퍼즐 시작! ${(LEVELS[setupData.level]||LEVELS.normal).name} · 낱말 ${P.entries.length}개`);
 }
 
+// ===== 낱말 빙고 =====
+// 낱말은 퍼즐의 기본 낱말(2~5글자)에서 골라요. 게임 번호 4자리: 첫 자리 = 판 크기(3·4·5), 나머지 = 낱말 고르기 번호
+const KEY_BINGO = "yunyeonbu-bingo";
+let bingo = { size:4, mode:"", code:"", words:[], marks:[], queue:[], qi:0, lastLines:0 };
+try{ const b = JSON.parse(localStorage.getItem(KEY_BINGO)||"null"); if(b && b.size) bingo.size = b.size; }catch(e){}
+function saveBingo(){ try{ localStorage.setItem(KEY_BINGO, JSON.stringify({size:bingo.size})); }catch(e){} }
+function rngFrom(seed){ let a = seed >>> 0; return ()=>{ a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function shuffleWith(arr, rnd){ const a = arr.slice(); for(let i=a.length-1;i>0;i--){ const j = Math.floor(rnd()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; }
+function bingoPool(){
+  const seen = new Set(), out = [];
+  [...BASE_BANK, ...WORD_BANK].forEach(w=>{ const n = Array.from(w.answer).length; if(n>=2 && n<=5 && !seen.has(w.answer)){ seen.add(w.answer); out.push(w); } });
+  return out;
+}
+// 여러 묶음에서 골고루 골라요 (성경목록만 잔뜩 나오지 않게)
+function pickWords(n, rnd){
+  const groups = {}; bingoPool().forEach(w=>{ (groups[w.src] = groups[w.src] || []).push(w); });
+  const lists = shuffleWith(Object.values(groups).map(g=>shuffleWith(g, rnd)), rnd);
+  const out = []; let k = 0;
+  while(out.length < n && lists.some(l=>l.length)){ const l = lists[k % lists.length]; if(l.length) out.push(l.pop()); k++; }
+  return out;
+}
+const goalLines = n => n===3 ? 1 : n===4 ? 2 : 3;
+function countLines(marks, n){
+  const L = []; for(let i=0;i<n;i++){ L.push([...Array(n)].map((_,j)=>i*n+j)); L.push([...Array(n)].map((_,j)=>j*n+i)); }
+  L.push([...Array(n)].map((_,j)=>j*n+j)); L.push([...Array(n)].map((_,j)=>j*n+(n-1-j)));
+  const done = L.filter(l=>l.every(i=>marks[i]));
+  return {count: done.length, cells: new Set(done.flat())};
+}
+function bgShow(id){ ["bgStart","bgAll","bgTeacher","bgKid"].forEach(x=>{ $("#"+x).hidden = x!==id; }); $("#bgHome").hidden = id==="bgStart"; $("#bingo").scrollTop = 0; }
+function renderSize(){ document.querySelectorAll("#bingo [data-size]").forEach(b=>{ const on = +b.dataset.size===bingo.size; b.classList.toggle("on", on); b.setAttribute("aria-checked", on); }); }
+function openBingo(){ $("#bingo").classList.add("show"); renderSize(); bgShow("bgStart"); }
+function closeBingo(){ $("#bingo").classList.remove("show"); if(location.hash==="#bingo") history.replaceState(null, "", location.pathname + location.search); }
+$("#btnBingo").addEventListener("click", openBingo);
+$("#bgClose").addEventListener("click", closeBingo);
+$("#bgHome").addEventListener("click", ()=>bgShow("bgStart"));
+document.querySelector("#bingo .bg-size").addEventListener("click", ev=>{ const b = ev.target.closest("[data-size]"); if(!b) return; bingo.size = +b.dataset.size; saveBingo(); renderSize(); });
+
+function drawBoard(el, n){
+  el.style.gridTemplateColumns = `repeat(${n}, minmax(0,1fr))`;
+  const lines = countLines(bingo.marks, n);
+  el.innerHTML = bingo.words.map((w,i)=>`<button class="bg-cell${bingo.marks[i]?" on":""}${lines.cells.has(i)?" line":""}" data-i="${i}" aria-pressed="${!!bingo.marks[i]}">${esc(w.answer)}</button>`).join("");
+  // 칸마다 낱말 길이에 맞춰 글씨 크기를 정해요 (긴 낱말도 칸 안에 들어가게)
+  const W = (el.clientWidth - 24 - 8*(n-1)) / n;
+  el.querySelectorAll(".bg-cell").forEach((c,i)=>{ const len = Math.max(2, Array.from(bingo.words[i].answer).length); c.style.fontSize = Math.max(11, Math.min(W*0.3, (W*0.8)/len)) + "px"; });
+  return lines.count;
+}
+function statusText(count, n){
+  const goal = goalLines(n);
+  return count >= goal ? `🎉 <em>빙고 ${count}줄!</em> (목표 ${goal}줄 완성)` : `빙고 <em>${count}</em> / ${goal}줄`;
+}
+function bingoCheer(count, n){
+  if(count > bingo.lastLines){
+    const before = bingo.lastLines; bingo.lastLines = count;
+    // 목표 줄 수를 처음 채웠을 때만 큰 축하 화면, 그 밖에는 짧은 알림
+    if(before < goalLines(n) && count >= goalLines(n)){ setTimeout(()=>{ $("#party h2").textContent = "빙고!"; party(); }, 350); }
+    else { sound("good"); toast(`🎯 빙고 ${count}줄!`, 2200); }
+  }
+}
+
+// --- 📺 다 같이 한 화면 ---
+function startAll(){
+  const n = bingo.size, rnd = Math.random;
+  bingo.mode = "all"; bingo.words = pickWords(n*n, rnd); bingo.marks = Array(n*n).fill(false);
+  bingo.queue = shuffleWith(bingo.words.map((_,i)=>i), rnd); bingo.qi = 0; bingo.lastLines = 0;
+  bgShow("bgAll"); renderAll();
+}
+function curIndex(){ return bingo.queue.find(i=>!bingo.marks[i]); }
+function renderAll(){
+  const n = bingo.size, count = drawBoard($("#bgBoardAll"), n);
+  $("#bgStatusAll").innerHTML = statusText(count, n);
+  const ci = curIndex();
+  if(ci === undefined){ $("#bgClue").textContent = "모든 칸을 다 맞혔어요! 🎉"; $("#bgClueTags").innerHTML = ""; $("#bgLen").innerHTML = ""; return; }
+  const w = bingo.words[ci];
+  $("#bgClueTags").innerHTML = `<span class="tag">문제</span>${w.src?`<span class="src">${esc(w.src)}</span>`:""}`;
+  $("#bgClue").textContent = w.clue;
+  $("#bgLen").innerHTML = Array.from(w.answer).map(()=>"<span>○</span>").join("");
+}
+$("#bgStartAll").addEventListener("click", startAll);
+$("#bgNewAll").addEventListener("click", async ()=>{ if(await ask("새 빙고판으로 다시 할까요?")) startAll(); });
+$("#bgSkip").addEventListener("click", ()=>{
+  const ci = curIndex(); if(ci === undefined) return;
+  bingo.queue = bingo.queue.filter(i=>i!==ci).concat([ci]); renderAll();
+});
+$("#bgPeek").addEventListener("click", ()=>{
+  const ci = curIndex(); if(ci === undefined) return;
+  const c = $("#bgBoardAll").querySelector(`[data-i="${ci}"]`); if(c){ c.classList.remove("peek"); void c.offsetWidth; c.classList.add("peek"); }
+});
+$("#bgBoardAll").addEventListener("click", ev=>{
+  const c = ev.target.closest(".bg-cell"); if(!c) return; const i = +c.dataset.i;
+  if(bingo.marks[i]) return;
+  const ci = curIndex();
+  if(i === ci){
+    bingo.marks[i] = true;
+    if(teams.show && teams.list[teams.active]){ teams.list[teams.active].score++; save(); renderTeams(); }
+    sound("good"); renderAll();
+    bingoCheer(countLines(bingo.marks, bingo.size).count, bingo.size);
+  }else{ sound("bad"); showPop(false); }
+});
+
+// --- 👩‍🏫 선생님 문제 내기 ---
+function poolFromCode(code){
+  const n = +String(code)[0], seed = parseInt(code, 10) * 7919 + 13;
+  const words = pickWords(n*n, rngFrom(seed));
+  const order = shuffleWith(words.map((_,i)=>i), rngFrom(seed + 1));
+  return {n, words, order};
+}
+function validCode(code){ return /^[345]\d{3}$/.test(code); }
+function startTeacher(code){
+  code = code || (String(bingo.size) + String(Math.floor(Math.random()*900) + 100));
+  const g = poolFromCode(code);
+  bingo.mode = "teacher"; bingo.code = code; bingo.words = g.words; bingo.queue = g.order;
+  let qi = 0; try{ qi = +(localStorage.getItem(KEY_BINGO + "-t-" + code) || 0); }catch(e){}
+  bingo.qi = Math.min(Math.max(0, qi), g.order.length - 1);
+  try{ localStorage.setItem(KEY_BINGO + "-last-teacher", code); }catch(e){}
+  bgShow("bgTeacher"); renderTeacher_();
+}
+function renderTeacher_(){
+  const total = bingo.queue.length, w = bingo.words[bingo.queue[bingo.qi]];
+  $("#bgCodeShow").textContent = bingo.code;
+  $("#bgQno").textContent = `문제 ${bingo.qi + 1} / ${total}`;
+  $("#bgTClueTags").innerHTML = w.src ? `<span class="src">${esc(w.src)}</span>` : "";
+  $("#bgTClue").textContent = w.clue;
+  $("#bgTLen").innerHTML = Array.from(w.answer).map(()=>"<span>○</span>").join("");
+  $("#bgTAnswer").hidden = true; $("#bgTAnswer").textContent = "정답: " + w.answer;
+  $("#bgTPeek").textContent = "👀 정답 보기";
+  $("#bgTPrev").disabled = bingo.qi === 0; $("#bgTNext").disabled = bingo.qi >= total - 1;
+  $("#bgCalled").innerHTML = bingo.queue.slice(0, bingo.qi + 1).map((i,k)=>`<li>${esc(bingo.words[i].answer)} <small style="color:var(--ink-soft)">— ${esc(bingo.words[i].clue.slice(0,40))}${bingo.words[i].clue.length>40?"…":""}</small></li>`).join("");
+  try{ localStorage.setItem(KEY_BINGO + "-t-" + bingo.code, String(bingo.qi)); }catch(e){}
+}
+$("#bgStartTeacher").addEventListener("click", ()=>{
+  let last = ""; try{ last = localStorage.getItem(KEY_BINGO + "-last-teacher") || ""; }catch(e){}
+  if(validCode(last) && +last[0] === bingo.size){ startTeacher(last); toast(`이어서 할게요 (게임 번호 ${last}). 새로 하려면 [🎲 새 게임 번호]를 누르세요.`, 3500); }
+  else startTeacher();
+});
+$("#bgTNext").addEventListener("click", ()=>{ if(bingo.qi < bingo.queue.length - 1){ bingo.qi++; renderTeacher_(); } });
+$("#bgTPrev").addEventListener("click", ()=>{ if(bingo.qi > 0){ bingo.qi--; renderTeacher_(); } });
+$("#bgTPeek").addEventListener("click", ()=>{ const a = $("#bgTAnswer"); a.hidden = !a.hidden; $("#bgTPeek").textContent = a.hidden ? "👀 정답 보기" : "🙈 정답 숨기기"; });
+$("#bgTNewCode").addEventListener("click", async ()=>{ if(!(await ask("새 게임 번호를 만들까요?\n아이들도 새 번호를 다시 넣어야 해요."))) return; startTeacher(); });
+
+// --- 🧒 내 빙고판 ---
+function startKid(code){
+  if(!validCode(code)){ toast("게임 번호 4자리를 확인해 주세요 (예: 4381)", 3000); $("#bgCodeIn").focus(); return; }
+  const g = poolFromCode(code), n = g.n;
+  bingo.mode = "kid"; bingo.code = code; bingo.size = n;
+  let saved = null; try{ saved = JSON.parse(localStorage.getItem(KEY_BINGO + "-k-" + code) || "null"); }catch(e){}
+  if(saved && saved.order && saved.order.length === n*n){ bingo.words = saved.order.map(i=>g.words[i]); bingo.marks = saved.marks; bingo.kidOrder = saved.order; }
+  else { bingo.kidOrder = shuffleWith(g.words.map((_,i)=>i), Math.random); bingo.words = bingo.kidOrder.map(i=>g.words[i]); bingo.marks = Array(n*n).fill(false); }
+  bingo.lastLines = countLines(bingo.marks, n).count;
+  bgShow("bgKid"); renderKid();
+}
+function saveKid(){ try{ localStorage.setItem(KEY_BINGO + "-k-" + bingo.code, JSON.stringify({order:bingo.kidOrder, marks:bingo.marks})); }catch(e){} }
+function renderKid(){ const n = bingo.size, count = drawBoard($("#bgBoardKid"), n); $("#bgStatusKid").innerHTML = `게임 번호 ${bingo.code} · ` + statusText(count, n); }
+$("#bgStartKid").addEventListener("click", ()=>startKid(($("#bgCodeIn").value||"").replace(/\D/g,"")));
+$("#bgCodeIn").addEventListener("keydown", ev=>{ if(ev.key==="Enter"){ ev.preventDefault(); startKid(($("#bgCodeIn").value||"").replace(/\D/g,"")); } });
+$("#bgBoardKid").addEventListener("click", ev=>{
+  const c = ev.target.closest(".bg-cell"); if(!c) return; const i = +c.dataset.i;
+  bingo.marks[i] = !bingo.marks[i]; saveKid();
+  const count = countLines(bingo.marks, bingo.size).count;
+  if(count < bingo.lastLines) bingo.lastLines = count;
+  renderKid(); if(bingo.marks[i]) bingoCheer(count, bingo.size);
+});
+window.addEventListener("resize", ()=>{ if(!$("#bingo").classList.contains("show")) return; if(bingo.mode==="all" && !$("#bgAll").hidden) renderAll(); if(bingo.mode==="kid" && !$("#bgKid").hidden) renderKid(); });
+
 // ===== 시작 =====
 let first = PUZZLE;
 let hasSaved = false;
@@ -1805,7 +2108,8 @@ if(teacherMode){
   window.addEventListener("storage", refresh);
   window.addEventListener("focus", refresh);
   setInterval(refresh, 4000);   // storage 알림이 오지 않는 브라우저를 위해
-}else if(!hasSaved) openSetup();
+}else if(location.hash === "#bingo"){ openBingo(); }
+else if(!hasSaved) openSetup();
 if(document.fonts && document.fonts.ready) document.fonts.ready.then(fitBoard);
 })();
 </script>
