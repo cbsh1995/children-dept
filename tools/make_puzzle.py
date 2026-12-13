@@ -56,7 +56,9 @@ def attempt(words, rng):
     dirs = [[set() for _ in range(SIZE)] for _ in range(SIZE)]
     placed = []
     pending = order[:]
-    first = pending.pop(0)
+    # 첫 낱말은 다른 낱말과 이어질 수 있는 것으로 고름
+    fi = next((i for i, w in enumerate(pending) if w["_links"] > 2), 0)
+    first = pending.pop(fi)
     d0 = rng.choice("AD")
     if d0 == "A": r0, c0 = SIZE//2, (SIZE-len(first["s"]))//2
     else: r0, c0 = (SIZE-len(first["s"]))//2, SIZE//2
@@ -159,7 +161,7 @@ def main():
             best = (score, placed, pending, (r0, r1, c0, c1))
     _, placed, pending, (r0, r1, c0, c1) = best
     rows, cols = r1-r0+1, c1-c0+1
-    entries = [dict(answer=wd["answer"], syl=wd["s"], clue=wd["clue"], dir=d, row=r-r0, col=c-c0)
+    entries = [dict(answer=wd["answer"], syl=wd["s"], clue=wd["clue"], src=wd.get("src", ""), dir=d, row=r-r0, col=c-c0)
                for wd, r, c, d in placed]
     # 번호 매기기 (위→아래, 왼→오른)
     starts = sorted({(e["row"], e["col"]) for e in entries})
@@ -174,7 +176,7 @@ def main():
     if errs:
         print("검사 실패!"); [print(" -", e) for e in errs]; sys.exit(1)
     print("검사 통과: 글자 충돌 없음 / 의도치 않은 붙음 없음 / 모두 하나로 이어짐")
-    out = dict(rows=rows, cols=cols, entries=[{k: e[k] for k in ("num", "dir", "row", "col", "answer", "clue")} for e in entries],
+    out = dict(rows=rows, cols=cols, entries=[{k: e[k] for k in ("num", "dir", "row", "col", "answer", "clue", "src")} for e in entries],
                notPlaced=[w["answer"] for w in pending])
     if os.path.exists(html_path):
         html = open(html_path, encoding="utf-8").read()
