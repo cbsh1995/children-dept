@@ -231,7 +231,7 @@ main{display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:st
 .btn-ok{background:var(--coral); color:#fff; padding:0 22px; font-size:22px; box-shadow:0 4px 0 #c94b3d}
 .btn-ok:active{transform:translateY(2px); box-shadow:none}
 .card-foot{display:flex; flex-direction:column; align-items:flex-end; gap:10px; margin-top:14px}
-.card-foot .btn-back{min-width:130px}
+.card-foot .btn-back{min-width:140px; font-size:19px; font-family:var(--font-title)}   /* 정답 보기·돌아가기 글씨 크기 같게 */
 .btn-back{background:var(--bg2); border:3px solid var(--panel-line); color:var(--ink); padding:0 18px; font-size:19px}
 .btn-hint{margin-top:12px; background:var(--yellow); color:#5b4300; padding:0 18px; box-shadow:0 4px 0 #d4a900}
 .btn-hint:disabled{opacity:.45; cursor:default}
@@ -926,7 +926,7 @@ function renderCard(){
     if(maxH > 0 && h>=maxH && !shownAns) html += `<div class="hint-note">마지막 글자는 스스로 생각해 봐요!</div>`;
   }
   // 오른쪽 아래: [정답 보기]를 [돌아가기] 바로 위에, 같은 모양으로 둬요
-  const showBtn = (!solved && !shownAns) ? `<button class="btn-back" id="showBtn">정답 보기</button>` : "";
+  const showBtn = (!solved && !shownAns) ? `<button class="btn-back" id="showBtn">👀 정답 보기</button>` : "";
   html += `<div class="card-foot">${showBtn}<button class="btn-back" data-back="1">↩ 돌아가기</button></div>`;
   card.innerHTML = html;
   const inp = $("#ans");
