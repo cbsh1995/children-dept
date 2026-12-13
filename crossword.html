@@ -221,6 +221,7 @@ main{display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:st
 .slots span.shown{color:var(--teacher); border-color:var(--coral)}
 .hint-row{display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:12px}
 .hint-row .btn-hint{margin-top:0}
+.show-row{display:flex; justify-content:flex-end; margin:-4px 0 8px}
 .btn-show{background:var(--panel); border:3px solid var(--coral); color:var(--coral); padding:0 18px; font-size:19px}
 .shown-msg{font-family:var(--font-title); font-size:22px; color:var(--teacher)}
 .answer-row{display:flex; gap:8px}
@@ -914,11 +915,12 @@ function renderCard(){
   if(solved){
     html += `<div class="solved-msg">✅ 맞혔어요! 정답: ${e.answer}</div>`;
   } else {
+    // [정답 보기]는 [확인] 바로 위에 둬요
+    if(!shownAns) html += `<div class="show-row"><button class="btn-show" id="showBtn">👀 정답 보기</button></div>`;
     html += `<div class="answer-row"><input id="ans" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="정답 ${e.syl.length}글자" aria-label="정답 쓰기"><button class="btn-ok" id="ansOk">확인</button></div>`;
     const maxH = e.syl.length - 1;
     html += `<div class="hint-row">`;
     if(maxH > 0 && !shownAns) html += `<button class="btn-hint" id="hintBtn" ${h>=maxH?"disabled":""}>💡 ${h===0?"첫 글자 힌트":(h>=maxH?"힌트를 다 봤어요":"다음 힌트")}</button>`;
-    if(!shownAns) html += `<button class="btn-show" id="showBtn">👀 정답 보기</button>`;   // 정답은 칸과 입력란에 이미 보여서 따로 글로 쓰지 않아요
     html += `</div>`;
     if(maxH > 0 && h>=maxH && !shownAns) html += `<div class="hint-note">마지막 글자는 스스로 생각해 봐요!</div>`;
   }
