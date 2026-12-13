@@ -376,7 +376,7 @@ h2.secT{font-size:21px;font-weight:900;margin:0 0 12px;letter-spacing:-.2px}
   </section>
 
   <div class="foot" style="margin-top:24px">
-    <span>내역을 누르면 바로 고치거나 지울 수 있고, 길게 눌렀다 떼면 삭제, 길게 누른 채 끌면 순서나 날짜를 옮길 수 있어요. 위쪽 모임 이름을 길게 누르면 이름·색을 바꾸고, 길게 누른 채 옆으로 끌면 순서를 바꿀 수 있어요. <span style="opacity:.7">(앱 버전 12.11-55)</span></span>
+    <span>내역을 누르면 바로 고치거나 지울 수 있고, 길게 눌렀다 떼면 삭제, 길게 누른 채 끌면 순서나 날짜를 옮길 수 있어요. 위쪽 모임 이름을 길게 누르면 이름·색을 바꾸고, 길게 누른 채 옆으로 끌면 순서를 바꿀 수 있어요. <span style="opacity:.7">(앱 버전 12.11-56)</span></span>
   </div>
 </div>
 
@@ -896,8 +896,8 @@ function kAlign(text){const FS=' ',PS=' ',L=text.split('\n'),out=[];
   const padL=(t,w)=>{let d=w-vw(t),p='';while(d>=.95){p+='　';d-=1}while(d>=.45){p+=' ';d-=.5}while(d>=.15){p+=' ';d-=.2}return t+p};
   const IT=/^(\s*)([-·]|\d{1,3}\.)\s+(?:(\d{1,2})\/(\d{1,2})\s+)?(.+?)\s+([+−]?)([\d,]+)원(.*)$/,SM=/^(총 입금|총 지출|차액|지출 합계|입금 합계|현재 잔액|\d{1,2}월 지출 합계|\d{1,2}월 입금 합계)\s+([+−]?)([\d,]+)원(.*)$/;
   for(let i=0;i<L.length;){let m=L[i].match(IT);if(m){let j=i;const blk=[],seq=[];while(j<L.length){if(L[j]===''&&j+1<L.length&&IT.test(L[j+1])){seq.push(null);j++;continue}if(!(m=L[j].match(IT)))break;blk.push(m);seq.push(m);j++}
-      const mx=Math.max(...blk.map(b=>b[7].length)),sg=blk.some(b=>b[6]),bw=Math.max(...blk.map(b=>b[2].length));
-      seq.forEach(b=>out.push(b===null?'':`${b[1]}${b[2].padStart(bw,FS)} ${b[3]?b[3].padStart(2,FS)+'/'+b[4].padStart(2,FS)+'  ':''}${sN(sg,b[6],b[7],mx)}원  ${b[5]}${b[8]}`));i=j;continue}
+      const mx=Math.max(...blk.map(b=>b[7].length)),sg=blk.some(b=>b[6]),bw=Math.max(...blk.map(b=>b[2].length)),nw=Math.max(...blk.map(b=>vw(b[5])));
+      seq.forEach(b=>out.push(b===null?'':`${b[1]}${b[2].padStart(bw,FS)} ${b[3]?b[3].padStart(2,FS)+'/'+b[4].padStart(2,FS)+'  ':''}${padL(b[5],nw)}  ${sN(sg,b[6],b[7],mx)}원${b[8]}`));i=j;continue}
     m=L[i].match(SM);if(m){let j=i;const blk=[];while(j<L.length&&(m=L[j].match(SM))){blk.push(m);j++}
       if(blk.length>1){const lw=Math.max(...blk.map(b=>vw(b[1]))),mx=Math.max(...blk.map(b=>b[3].length)),sg=blk.some(b=>b[2]);
         blk.forEach(b=>out.push(`${padL(b[1],lw)}  ${sN(sg,b[2],b[3],mx)}원${b[4]}`))}else out.push(L[i]);i=j;continue}
