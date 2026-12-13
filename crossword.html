@@ -145,6 +145,7 @@ body.teacher-mode #tcList li .ans{font-size:23px}
 #suPaste *{display:none !important}
 .su-pick{flex:1; background:var(--yellow) !important; border:3px solid var(--yellow-strong) !important; color:#5b4300; font-size:20px; min-height:54px}
 #suLyrics{min-height:140px}
+#suCands button{background:var(--bg2); border:2px dashed var(--coral); color:var(--ink)}
 .su-ocr{font-family:var(--font-title); font-size:18px; margin:8px 0 0; color:var(--ink); min-height:0}
 .su-ocr:empty{display:none}
 #suCapLink a{color:var(--coral); font-weight:700}
@@ -355,6 +356,10 @@ main{display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:st
       <textarea id="suLyrics" placeholder="예: 마라나타&#10;또는 찬양 가사를 복사해서 붙여넣으세요 (Ctrl+V)"></textarea>
       <div class="su-add"><button id="suPickWords" class="su-pick">✨ 성경 낱말 고르기</button></div>
       <p class="su-ocr" id="suLyStatus" role="status"></p>
+      <div id="suCandWrap" hidden>
+        <p class="su-note" style="margin:6px 0 4px">🔎 <b>사전에 없는 낱말 후보</b> — 성경에 맞는 낱말만 눌러서 더하세요. 더한 낱말은 📒 내 낱말 사전에도 저장돼서 다음부터는 저절로 골라요.</p>
+        <div class="chips" id="suCands"></div>
+      </div>
       <label for="suSongWords">찬양에서 고른 낱말 <small>(한 줄에 하나, "낱말 - 설명"처럼 써도 돼요)</small></label>
       <textarea id="suSongWords" placeholder="예:&#10;십자가 - 예수님이 달리신 나무"></textarea>
     </section>
@@ -1301,7 +1306,7 @@ $("#suDictText").addEventListener("input", ()=>{
   try{ localStorage.setItem(KEY_MYWORDS, myWordsText); }catch(e){}
   renderDictCount();
 });
-$("#suLyrics").addEventListener("input", ()=>{ setupData.lyrics = $("#suLyrics").value.slice(0,6000); setupData.seen = []; lyricAgain = false; $("#suPickWords").textContent = "✨ 성경 낱말 고르기"; saveSetup(); });
+$("#suLyrics").addEventListener("input", ()=>{ setupData.lyrics = $("#suLyrics").value.slice(0,6000); setupData.seen = []; lyricAgain = false; $("#suCandWrap").hidden = true; $("#suPickWords").textContent = "✨ 성경 낱말 고르기"; saveSetup(); });
 $("#suChips").addEventListener("click", ev=>{
   const b = ev.target.closest("[data-w]"); if(!b) return; const w = b.dataset.w;
   setupData.added = setupData.added.filter(x=>x!==w); if(!setupData.removed.includes(w)) setupData.removed.push(w);
@@ -1499,6 +1504,40 @@ function localPick(text, again){
   return pick.map(k=>({w:k, h:String(dict.get(k)||"").replace(/[\r\n]+/g," ").slice(0,60)}));
 }
 let lyricAgain = false;
+function showCandidates(text){
+  const known = new Set([...Object.keys(LYRIC_TERMS), ...BASE_BANK.map(w=>w.answer), ...WORD_BANK.map(w=>w.answer), ...myWords().map(x=>x.w), ...songWordList().map(x=>x.w)]);
+  // 노래 가사에 많은 "~하네, ~하리, ~했네" 같은 말(움직임·꾸밈말)은 빼고 이름씨(명사)처럼 보이는 낱말만 보여 줘요
+  const notNoun = /(네|리|요|니|며|고|다|서|게|지|라|해|죠|면|오|여|까|소|던|은|는|운|른|된|진|한|할|함|져|셨|겠|었|았|랴|세|려|워|와)$/;
+  const words = [];
+  for(let tok of text.replace(/[^가-힣\s]/g," ").split(/\s+/)){
+    if(!tok) continue;
+    for(const h of ["하리라","하리","하네","하며","하고","하여","하게","하세","해요","합니다","했네","하신","하는"]) if(tok.length>h.length && tok.endsWith(h)){ tok = tok.slice(0,-h.length); break; }
+    for(const j of JOSA) if(tok.length>j.length+1 && tok.endsWith(j)){ tok = tok.slice(0,-j.length); break; }
+    if(!words.includes(tok)) words.push(tok);
+  }
+  const cands = words.filter(w=>{ const n = Array.from(w).length;
+    return n>=2 && n<=5 && !known.has(w) && !STOP.has(w) && !notNoun.test(w) && !(n===2 && /[를을이가에의도와과로]$/.test(w)); }).slice(0,24);
+  const box = $("#suCands");
+  box.innerHTML = cands.map(w=>`<button data-cand="${esc(w)}" aria-label="${esc(w)} 더하기">${esc(w)} ＋</button>`).join("");
+  $("#suCandWrap").hidden = !cands.length;
+}
+$("#suCands").addEventListener("click", ev=>{
+  const b = ev.target.closest("[data-cand]"); if(!b) return; const w = b.dataset.cand;
+  // 찬양에서 고른 낱말 칸에 더하기
+  if(!songWordList().some(x=>x.w===w)){
+    const cur = ($("#suSongWords").value||"").replace(/\s+$/,"");
+    $("#suSongWords").value = (cur ? cur + "\n" : "") + w;
+    setupData.songWords = $("#suSongWords").value; saveSetup();
+  }
+  // 내 낱말 사전에도 저장 (다음부터 저절로 골라요)
+  if(!myWords().some(x=>x.w===w)){
+    myWordsText = (myWordsText.replace(/\s+$/,"") ? myWordsText.replace(/\s+$/,"") + "\n" : "") + w;
+    try{ localStorage.setItem(KEY_MYWORDS, myWordsText); }catch(e){}
+    $("#suDictText").value = myWordsText; renderDictCount();
+  }
+  b.remove(); if(!$("#suCands").children.length) $("#suCandWrap").hidden = true;
+  toast(`"${w}"를 더했어요. 설명을 쓰려면 아래 칸에서 "${w} - 설명"으로 고쳐 주세요.`, 3500);
+});
 async function pickFromLyrics(){
   const st = $("#suLyStatus"), text = ($("#suLyrics").value||"").trim();
   if(!text){ toast("먼저 찬양 제목이나 가사를 써 주세요"); $("#suLyrics").focus(); return; }
@@ -1548,6 +1587,8 @@ ${text.slice(0,4000)}
     }
   }
   if(!words || !words.length){ words = localPick(text, again); how = "성경 낱말 사전으로"; known = !isTitle; }
+  // 사전으로 골랐으면, 가사 속에서 사전에 없는 낱말 후보도 보여 줘요 (선생님이 골라서 더해요)
+  if(how === "성경 낱말 사전으로" && !isTitle) showCandidates(text); else $("#suCandWrap").hidden = true;
   const add = words.length ? applyFound(words) : [];
   $("#suPickWords").textContent = "✨ 다른 낱말 고르기";
   st.textContent = add.length
