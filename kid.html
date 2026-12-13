@@ -557,6 +557,9 @@ body.big .card-empty p{font-size:34px}
                 <b>🔗 아이들에게 보낼 주소</b>
                 <div class="bg-share-row"><input id="bgKidUrl" type="text" readonly aria-label="아이 화면 주소"><button class="bg-link-btn" id="bgKidLinkS" type="button">📋 복사</button></div>
                 <small>단톡방에 붙여 넣으면 아이들은 '내 빙고판' 화면만 봐요.</small>
+                <b style="margin-top:4px">🏠 전체 놀이 주소 (선생님·교사용)</b>
+                <div class="bg-share-row"><input class="home-url" type="text" readonly value="https://cbsh1995.github.io/children-dept/" aria-label="전체 놀이 주소"><button class="bg-link-btn home-copy" type="button">📋 복사</button></div>
+                <small>퍼즐·빙고·사진 퀴즈가 모두 있는 첫 화면이에요.</small>
               </div>
             </div>
           </div>
@@ -628,6 +631,8 @@ body.big .card-empty p{font-size:34px}
   <p class="to-help">“차단됨”이 뜨거나 열리지 않으면 이렇게 해 주세요:</p>
   <ol class="to-steps"><li>아래 [주소 복사]를 눌러요</li><li><b>Ctrl+N</b>으로 새 인터넷 창을 열어요</li><li>주소창에 <b>Ctrl+V</b>로 붙여넣고 <b>Enter</b></li></ol>
   <div class="to-row"><input id="toUrl" type="text" readonly aria-label="선생님 보기 주소"><button id="toCopy">📋 주소 복사</button></div>
+  <div class="to-home" hidden><p class="to-help" style="margin:12px 0 6px">🏠 전체 놀이 주소 (퍼즐·빙고·사진 퀴즈)</p>
+    <div class="to-row"><input class="home-url" type="text" readonly value="https://cbsh1995.github.io/children-dept/" aria-label="전체 놀이 주소"><button class="home-copy">📋 주소 복사</button></div></div>
   <button id="toClose" class="to-close">닫기</button>
 </div></div>
 <section id="teacher" role="dialog" aria-labelledby="tcTitle" hidden>
@@ -1496,6 +1501,7 @@ function openTeacherWindow(hash, ev){
   $("#toTitle").textContent = "👩‍🏫 선생님 보기 창 열기"; $("#toLink").textContent = "새 탭으로 열기";
   document.querySelector("#tcOpen .to-help").textContent = "“차단됨”이 뜨거나 열리지 않으면 이렇게 해 주세요:";
   document.querySelector("#tcOpen .to-steps").hidden = false;
+  document.querySelector("#tcOpen .to-home").hidden = true;
   $("#toLink").href = ARTIFACT_URL + "#" + hash;
   $("#toUrl").value = ARTIFACT_URL + "#" + hash;
   $("#tcOpen").hidden = false; $("#toLink").focus();
@@ -2538,6 +2544,7 @@ function copyKidLink(code){
   $("#toLink").href = url; $("#toLink").textContent = "🧒 아이 화면 열어 보기";
   document.querySelector("#tcOpen .to-help").textContent = code ? "이 주소를 단톡방에 보내 주세요. 아이들이 누르면 번호를 넣지 않아도 바로 자기 빙고판이 나와요." : "이 주소를 단톡방에 보내 주세요. 아이들이 누르면 퍼즐·모둠 빙고 없이 '내 빙고판' 화면만 나와요.";
   document.querySelector("#tcOpen .to-steps").hidden = true;
+  document.querySelector("#tcOpen .to-home").hidden = false;
   $("#toUrl").value = url; $("#tcOpen").hidden = false;
   try{ navigator.clipboard.writeText(url).then(()=>toast("링크를 복사했어요. 단톡방에 붙여 넣어 아이들에게 보내 주세요.", 4000), ()=>{}); }catch(e){}
 }
@@ -2547,6 +2554,13 @@ $("#bgKidLinkS").addEventListener("click", ()=>{
   catch(e){ inp.select(); toast("주소를 골라 두었어요. Ctrl+C로 복사해 주세요.", 4000); }
 });
 $("#bgKidLinkT").addEventListener("click", ()=>copyKidLink(bingo.code));
+// 🏠 전체 놀이 주소 복사
+document.querySelectorAll(".home-copy").forEach(btn=>btn.addEventListener("click", ()=>{
+  const inp = btn.parentNode.querySelector(".home-url");
+  try{ navigator.clipboard.writeText(inp.value).then(()=>toast("전체 놀이 주소를 복사했어요.", 3000), ()=>{ inp.select(); toast("주소를 골라 두었어요. Ctrl+C로 복사해 주세요.", 4000); }); }
+  catch(e){ inp.select(); toast("주소를 골라 두었어요. Ctrl+C로 복사해 주세요.", 4000); }
+}));
+document.querySelectorAll(".home-url").forEach(i=>i.addEventListener("focus", ()=>i.select()));
 $("#bgCodeIn").addEventListener("keydown", ev=>{ if(ev.key==="Enter"){ ev.preventDefault(); startKid(($("#bgCodeIn").value||"").replace(/\D/g,"")); } });
 $("#bgBoardKid").addEventListener("click", ev=>{
   const c = ev.target.closest(".bg-cell"); if(!c) return; const i = +c.dataset.i;
