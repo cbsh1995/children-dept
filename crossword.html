@@ -352,7 +352,7 @@ main{display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:st
       <p class="su-note">화면을 캡처한 뒤 위 칸에 바로 붙여넣으면 돼요. 사진 파일을 끌어다 놓아도 돼요. 사진을 누르면 크게 보여요.</p>
       </div>
       <p class="su-note" id="suCapLink" hidden>📷 찬양 캡처로 낱말 찾기는 <a href="https://claude.ai/artifact/3ej3pFR9Fh43wSZwS9dUon" target="_blank" rel="noopener">claude.ai 주소</a>로 열었을 때만 할 수 있어요. 여기서는 아래 칸에 찬양 낱말을 직접 써 주세요.</p>
-      <label for="suLyrics">찬양 제목이나 가사 <small>(제목만 쓰거나 가사를 붙여넣으면 성경에 맞는 낱말만 골라 줘요. 이 기기에만 저장되고 퍼즐에는 나오지 않아요)</small></label>
+      <label for="suLyrics">찬양 제목이나 가사 <small>(제목이나 가사를 넣으면 성경 낱말 사전에서 낱말을 골라 주고, 사전에 없는 낱말은 후보로 보여 줘요. 이 기기에만 저장되고 퍼즐에는 나오지 않아요)</small></label>
       <textarea id="suLyrics" placeholder="예: 마라나타&#10;또는 찬양 가사를 복사해서 붙여넣으세요 (Ctrl+V)"></textarea>
       <div class="su-add"><button id="suPickWords" class="su-pick">✨ 성경 낱말 고르기</button></div>
       <p class="su-ocr" id="suLyStatus" role="status"></p>
@@ -1503,6 +1503,7 @@ function localPick(text, again){
   const pick = (fresh.length ? fresh : []).sort(()=>Math.random()-.5).slice(0,10);
   return pick.map(k=>({w:k, h:String(dict.get(k)||"").replace(/[\r\n]+/g," ").slice(0,60)}));
 }
+const USE_CLAUDE = false;
 let lyricAgain = false;
 function showCandidates(text){
   const known = new Set([...Object.keys(LYRIC_TERMS), ...BASE_BANK.map(w=>w.answer), ...WORD_BANK.map(w=>w.answer), ...myWords().map(x=>x.w), ...songWordList().map(x=>x.w)]);
@@ -1512,11 +1513,17 @@ function showCandidates(text){
   for(let tok of text.replace(/[^가-힣\s]/g," ").split(/\s+/)){
     if(!tok) continue;
     for(const h of ["하리라","하리","하네","하며","하고","하여","하게","하세","해요","합니다","했네","하신","하는"]) if(tok.length>h.length && tok.endsWith(h)){ tok = tok.slice(0,-h.length); break; }
-    for(const j of JOSA) if(tok.length>j.length+1 && tok.endsWith(j)){ tok = tok.slice(0,-j.length); break; }
+    if(known.has(tok)){ continue; }
+    // "무화과", "십자가"처럼 낱말 끝 글자가 조사(과·가·이·도·로·와)와 같을 수 있어서, 이런 조사는 네 글자 이상일 때만 떼요
+    const AMBIG = new Set(["가","이","와","과","도","로","만","아","야"]);
+    for(const j of JOSA){
+      if(tok.endsWith(j) && tok.length>j.length+1 && (!AMBIG.has(j) || tok.length>=4)){ tok = tok.slice(0,-j.length); break; }
+    }
     if(!words.includes(tok)) words.push(tok);
   }
   const cands = words.filter(w=>{ const n = Array.from(w).length;
-    return n>=2 && n<=5 && !known.has(w) && !STOP.has(w) && !notNoun.test(w) && !(n===2 && /[를을이가에의도와과로]$/.test(w)); }).slice(0,24);
+    return n>=2 && n<=5 && !known.has(w) && !STOP.has(w) && !notNoun.test(w) && !(n===2 && /[를을이가에의도와과로]$/.test(w))
+      && ![...known].some(k=>k.startsWith(w) || (w.startsWith(k) && Array.from(w).length - Array.from(k).length <= 1)); }).slice(0,24);
   const box = $("#suCands");
   box.innerHTML = cands.map(w=>`<button data-cand="${esc(w)}" aria-label="${esc(w)} 더하기">${esc(w)} ＋</button>`).join("");
   $("#suCandWrap").hidden = !cands.length;
@@ -1547,7 +1554,8 @@ async function pickFromLyrics(){
   // 한 줄짜리 짧은 글은 찬양 제목으로 봐요
   const isTitle = !/\n/.test(text) && Array.from(text).length <= 25;
   let words = null, how = "", known = true;
-  if(sampler){
+  // 낱말 고르기는 Claude 없이(로그인 안 된 PC와 똑같이) 성경 낱말 사전으로만 해요
+  if(USE_CLAUDE && sampler){
     if(reading) reading.abort();
     const ctl = reading = new AbortController();
     st.textContent = again ? "✨ 다른 낱말을 고르는 중이에요…" : `✨ ${isTitle?"찬양 제목으로":"가사에서"} 성경 낱말을 고르는 중이에요… (처음 한 번은 허락을 묻는 창이 떠요)`;
@@ -1588,13 +1596,13 @@ ${text.slice(0,4000)}
   }
   if(!words || !words.length){ words = localPick(text, again); how = "성경 낱말 사전으로"; known = !isTitle; }
   // 사전으로 골랐으면, 가사 속에서 사전에 없는 낱말 후보도 보여 줘요 (선생님이 골라서 더해요)
-  if(how === "성경 낱말 사전으로" && !isTitle) showCandidates(text); else $("#suCandWrap").hidden = true;
+  if(how === "성경 낱말 사전으로") showCandidates(text); else $("#suCandWrap").hidden = true;
   const add = words.length ? applyFound(words) : [];
   $("#suPickWords").textContent = "✨ 다른 낱말 고르기";
   st.textContent = add.length
     ? `✅ ${how} 낱말 ${add.length}개를 골랐어요: ${add.map(x=>x.w).join(", ")}. ${isTitle && how==="Claude가" && known ? "제목만 보고 고른 낱말이라 가사와 맞는지 꼭 확인해 주세요. " : ""}${isTitle && !known ? "제목에 있는 낱말만 골랐어요. 가사를 붙여넣으면 더 많이 골라요. " : ""}다시 누르면 다른 낱말을 골라요.`
     : again ? "🙂 더 고를 새 낱말이 없어요."
-    : isTitle ? (sampler ? "😢 이 찬양을 잘 몰라서 낱말을 고르지 못했어요. 가사를 붙여넣어 주세요." : "😢 이 PC에서는 제목만으로 고를 수 없어요. 찬양 가사를 붙여넣어 주세요.")
+    : isTitle ? "😢 제목에서 사전에 있는 낱말을 찾지 못했어요. 아래 후보를 누르거나, 찬양 가사를 붙여넣어 주세요."
     : "😢 가사에서 성경 낱말을 찾지 못했어요. 아래 칸에 직접 써 주세요.";
 }
 $("#suPickWords").addEventListener("click", pickFromLyrics);
