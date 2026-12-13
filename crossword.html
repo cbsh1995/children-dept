@@ -113,6 +113,22 @@ a.tbtn{display:inline-flex; align-items:center; min-height:48px; text-decoration
 .bg-called summary{font-family:var(--font-title); font-size:19px; cursor:pointer; min-height:44px; display:flex; align-items:center}
 .bg-called ol{margin:6px 0; padding-left:28px; font-size:18px; line-height:1.7}
 .bg-kid-tip{text-align:center}
+.bg-cell.num{font-size:inherit}
+.bg-cell .no{font-family:var(--font-title)}
+.bg-cell.owned{color:#fff; border-color:rgba(0,0,0,.15); text-shadow:0 1px 2px rgba(0,0,0,.25)}
+.bg-cell.owned .small-no{position:absolute; left:7%; top:3%; font-size:.45em; opacity:.85}
+.bg-cell.owned.line{box-shadow:inset 0 0 0 5px rgba(255,255,255,.75)}
+.bg-cell.pick{outline:5px solid var(--yellow-strong); outline-offset:2px}
+.bg-teams{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:8px}
+.bg-team{display:flex; align-items:center; gap:8px; background:var(--panel); border:3px solid var(--panel-line); border-radius:14px; padding:6px 10px; font-family:var(--font-title); font-size:19px; min-height:48px}
+.bg-team i{width:22px; height:22px; border-radius:50%; flex:none}
+.bg-team{flex-wrap:wrap; white-space:nowrap}
+.bg-team em{font-style:normal; margin-left:auto; font-size:15px; color:var(--ink-soft)}
+.bg-award{display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:8px; margin-top:12px}
+.bg-award button{color:#fff; font-size:20px; min-height:56px; text-shadow:0 1px 2px rgba(0,0,0,.25); box-shadow:0 4px 0 rgba(0,0,0,.18)}
+.bg-card-btns{display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; justify-content:flex-end}
+.bg-idle{font-family:var(--font-title); font-size:clamp(22px,2.4vw,30px); text-align:center; padding:18px 6px; color:var(--ink)}
+.bg-answer-big{font-family:var(--font-title); font-size:32px; color:var(--teacher); margin-top:6px}
 
 #tcOpen{position:fixed; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(15,34,50,.45); z-index:85; padding:16px}
 #tcOpen[hidden]{display:none}
@@ -371,14 +387,14 @@ main{display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:st
     <div id="bgStart">
       <div class="bg-size" role="radiogroup" aria-label="빙고판 크기">
         <b>빙고판 크기</b>
-        <button role="radio" data-size="3">3×3<small>9칸 · 1줄 빙고</small></button>
-        <button role="radio" data-size="4">4×4<small>16칸 · 2줄 빙고</small></button>
-        <button role="radio" data-size="5">5×5<small>25칸 · 3줄 빙고</small></button>
+        <button role="radio" data-size="3">3×3<small>9칸</small></button>
+        <button role="radio" data-size="4">4×4<small>16칸</small></button>
+        <button role="radio" data-size="5">5×5<small>25칸</small></button>
       </div>
       <div class="bg-modes">
         <div class="bg-mode">
-          <h3>📺 다 같이 한 화면</h3>
-          <p>TV에 빙고판과 문제가 나와요. 문제를 읽고 맞는 낱말 칸을 누르면 칠해져요. 가로·세로·대각선 한 줄이 다 칠해지면 빙고!</p>
+          <h3>📺 모둠 대항 (한 화면)</h3>
+          <p>빙고판에 번호만 보여요. 모둠이 번호를 부르면 그 칸을 눌러 문제를 내고, 맞힌 모둠을 누르면 그 모둠 색깔로 칠해져요. 같은 색으로 한 줄을 만들면 빙고!</p>
           <button class="btn-ok" id="bgStartAll">시작하기</button>
         </div>
         <div class="bg-mode">
@@ -394,20 +410,16 @@ main{display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:st
       </div>
     </div>
 
-    <!-- 다 같이 한 화면 -->
+    <!-- 모둠 대항 한 화면 -->
     <div id="bgAll" hidden>
       <div class="bg-play">
         <div class="bg-board" id="bgBoardAll"></div>
         <aside class="bg-side">
-          <div class="bg-status" id="bgStatusAll"></div>
-          <div class="bg-clue-card">
-            <div class="bg-clue-tags" id="bgClueTags"></div>
-            <p class="bg-clue" id="bgClue"></p>
-            <div class="bg-len" id="bgLen"></div>
-          </div>
+          <div class="bg-teams" id="bgTeams"></div>
+          <div class="bg-clue-card" id="bgCard"></div>
           <div class="bg-actions">
-            <button class="bg-btn" id="bgSkip">⏭ 다음 문제</button>
-            <button class="bg-btn" id="bgPeek">👀 정답 보기</button>
+            <button class="bg-btn" id="bgTeamAdd">＋ 모둠</button>
+            <button class="bg-btn" id="bgTeamDel">－ 모둠</button>
             <button class="bg-btn" id="bgNewAll">🎲 새 빙고판</button>
           </div>
         </aside>
@@ -1974,57 +1986,94 @@ function drawBoard(el, n){
   el.querySelectorAll(".bg-cell").forEach((c,i)=>{ const len = Math.max(2, Array.from(bingo.words[i].answer).length); c.style.fontSize = Math.max(11, Math.min(W*0.3, (W*0.8)/len)) + "px"; });
   return lines.count;
 }
-function statusText(count, n){
-  const goal = goalLines(n);
-  return count >= goal ? `🎉 <em>빙고 ${count}줄!</em> (목표 ${goal}줄 완성)` : `빙고 <em>${count}</em> / ${goal}줄`;
-}
+// 빙고 목표 줄 수는 정해 두지 않아요 (선생님이 그때그때 말로 정해요). 줄이 생길 때마다 알려 줘요
+function statusText(count, n){ return count ? `🎯 빙고 <em>${count}</em>줄` : "빙고 0줄"; }
 function bingoCheer(count, n){
-  if(count > bingo.lastLines){
-    const before = bingo.lastLines; bingo.lastLines = count;
-    // 목표 줄 수를 처음 채웠을 때만 큰 축하 화면, 그 밖에는 짧은 알림
-    if(before < goalLines(n) && count >= goalLines(n)){ setTimeout(()=>{ $("#party h2").textContent = "빙고!"; party(); }, 350); }
-    else { sound("good"); toast(`🎯 빙고 ${count}줄!`, 2200); }
-  }
+  if(count > bingo.lastLines){ bingo.lastLines = count; sound("good"); toast(`🎯 빙고 ${count}줄!`, 2200); }
 }
 
-// --- 📺 다 같이 한 화면 ---
+// --- 📺 모둠 대항 한 화면: 번호만 보이고, 맞힌 모둠 색으로 칠해요 ---
+const TEAM_COLORS = ["#ef5350","#1e88e5","#43a047","#fb8c00","#8e24aa","#d81b60","#00897b","#6d4c41"];
+const teamColor = i => TEAM_COLORS[i % TEAM_COLORS.length];
+function ensureTeams(){ while(teams.list.length < 2) teams.list.push({name:(teams.list.length+1)+"모둠", score:0}); }
+function teamLines(n){
+  const L = []; for(let i=0;i<n;i++){ L.push([...Array(n)].map((_,j)=>i*n+j)); L.push([...Array(n)].map((_,j)=>j*n+i)); }
+  L.push([...Array(n)].map((_,j)=>j*n+j)); L.push([...Array(n)].map((_,j)=>j*n+(n-1-j)));
+  const per = teams.list.map(()=>0), cells = new Set();
+  L.forEach(l=>{ const t = bingo.owner[l[0]]; if(t>=0 && l.every(i=>bingo.owner[i]===t)){ per[t]++; l.forEach(i=>cells.add(i)); } });
+  return {per, cells};
+}
 function startAll(){
-  const n = bingo.size, rnd = Math.random;
-  bingo.mode = "all"; bingo.words = pickWords(n*n, rnd); bingo.marks = Array(n*n).fill(false);
-  bingo.queue = shuffleWith(bingo.words.map((_,i)=>i), rnd); bingo.qi = 0; bingo.lastLines = 0;
+  const n = bingo.size; ensureTeams();
+  bingo.mode = "all"; bingo.words = pickWords(n*n, Math.random); bingo.owner = Array(n*n).fill(-1);
+  bingo.pick = -1; bingo.peek = false; bingo.teamLast = teams.list.map(()=>0);
   bgShow("bgAll"); renderAll();
 }
-function curIndex(){ return bingo.queue.find(i=>!bingo.marks[i]); }
 function renderAll(){
-  const n = bingo.size, count = drawBoard($("#bgBoardAll"), n);
-  $("#bgStatusAll").innerHTML = statusText(count, n);
-  const ci = curIndex();
-  if(ci === undefined){ $("#bgClue").textContent = "모든 칸을 다 맞혔어요! 🎉"; $("#bgClueTags").innerHTML = ""; $("#bgLen").innerHTML = ""; return; }
-  const w = bingo.words[ci];
-  $("#bgClueTags").innerHTML = `<span class="tag">문제</span>${w.src?`<span class="src">${esc(w.src)}</span>`:""}`;
-  $("#bgClue").textContent = w.clue;
-  $("#bgLen").innerHTML = Array.from(w.answer).map(()=>"<span>○</span>").join("");
+  const n = bingo.size, el = $("#bgBoardAll"), tl = teamLines(n);
+  el.style.gridTemplateColumns = `repeat(${n}, minmax(0,1fr))`;
+  el.innerHTML = bingo.words.map((w,i)=>{
+    const t = bingo.owner[i];
+    if(t >= 0) return `<button class="bg-cell owned${tl.cells.has(i)?" line":""}${bingo.pick===i?" pick":""}" data-i="${i}" style="background:${teamColor(t)}"><span class="small-no">${i+1}</span>${esc(w.answer)}</button>`;
+    return `<button class="bg-cell num${bingo.pick===i?" pick":""}" data-i="${i}" aria-label="${i+1}번"><span class="no">${i+1}</span></button>`;
+  }).join("");
+  const W = (el.clientWidth - 24 - 8*(n-1)) / n;
+  el.querySelectorAll(".bg-cell").forEach(c=>{ const i = +c.dataset.i;
+    c.style.fontSize = (bingo.owner[i] >= 0 ? Math.max(11, Math.min(W*0.3, (W*0.8)/Math.max(2, Array.from(bingo.words[i].answer).length))) : Math.max(16, W*0.42)) + "px"; });
+  // 모둠 목록 (색깔 · 칸 수 · 빙고 줄)
+  $("#bgTeams").innerHTML = teams.list.map((t,k)=>{ const cells = bingo.owner.filter(o=>o===k).length;
+    return `<div class="bg-team"><i style="background:${teamColor(k)}"></i>${esc(t.name)}<em>${cells}칸${tl.per[k]?` · 빙고 ${tl.per[k]}줄`:""}</em></div>`; }).join("");
+  $("#bgTeamDel").disabled = teams.list.length <= 2; $("#bgTeamAdd").disabled = teams.list.length >= TEAM_COLORS.length;
+  renderAllCard();
+}
+function renderAllCard(){
+  const card = $("#bgCard"), i = bingo.pick;
+  if(i < 0){ card.innerHTML = `<div class="bg-idle">🔢 번호를 불러 주세요!<br><small style="font-size:.65em;color:var(--ink-soft)">빙고판에서 그 번호를 누르면 문제가 나와요</small></div>`; return; }
+  const w = bingo.words[i], t = bingo.owner[i];
+  let h = `<div class="bg-clue-tags"><span class="tag">${i+1}번 문제</span>${w.src?`<span class="src">${esc(w.src)}</span>`:""}</div>
+    <p class="bg-clue">${esc(w.clue)}</p>
+    <div class="bg-len">${Array.from(w.answer).map(ch=>`<span>${bingo.peek||t>=0?esc(ch):"○"}</span>`).join("")}</div>`;
+  if(t >= 0){
+    h += `<div class="bg-answer-big" style="color:${teamColor(t)}">✅ ${esc(teams.list[t]?teams.list[t].name:"")}이(가) 맞혔어요</div>
+      <p class="su-note" style="margin:8px 0 0">다른 모둠으로 바꾸려면 아래에서 고르세요.</p>`;
+  }else{
+    h += `<p class="su-note" style="margin:12px 0 0">맞힌 모둠을 누르면 그 모둠 색으로 칠해져요.</p>`;
+  }
+  h += `<div class="bg-award">${teams.list.map((tm,k)=>`<button data-team="${k}" style="background:${teamColor(k)}">${esc(tm.name)}${t===k?" ✔":""}</button>`).join("")}</div>
+    <div class="bg-card-btns">${t<0?`<button class="bg-btn" id="bgPeek2">${bingo.peek?"🙈 정답 숨기기":"👀 정답 보기"}</button>`:`<button class="bg-btn" id="bgClear">칸 비우기</button>`}<button class="bg-btn" id="bgCloseCard">↩ 닫기</button></div>`;
+  card.innerHTML = h;
 }
 $("#bgStartAll").addEventListener("click", startAll);
-$("#bgNewAll").addEventListener("click", async ()=>{ if(await ask("새 빙고판으로 다시 할까요?")) startAll(); });
-$("#bgSkip").addEventListener("click", ()=>{
-  const ci = curIndex(); if(ci === undefined) return;
-  bingo.queue = bingo.queue.filter(i=>i!==ci).concat([ci]); renderAll();
-});
-$("#bgPeek").addEventListener("click", ()=>{
-  const ci = curIndex(); if(ci === undefined) return;
-  const c = $("#bgBoardAll").querySelector(`[data-i="${ci}"]`); if(c){ c.classList.remove("peek"); void c.offsetWidth; c.classList.add("peek"); }
+$("#bgNewAll").addEventListener("click", async ()=>{ if(await ask("새 빙고판으로 다시 할까요?\n칠한 칸이 모두 지워져요.")) startAll(); });
+$("#bgTeamAdd").addEventListener("click", ()=>{ if(teams.list.length >= TEAM_COLORS.length) return; teams.list.push({name:(teams.list.length+1)+"모둠", score:0}); save(); renderTeams(); bingo.teamLast.push(0); renderAll(); });
+$("#bgTeamDel").addEventListener("click", async ()=>{
+  if(teams.list.length <= 2) return; const k = teams.list.length - 1;
+  if(!(await ask(`${teams.list[k].name}을(를) 뺄까요?\n그 모둠이 칠한 칸은 비워져요.`))) return;
+  teams.list.pop(); bingo.owner = bingo.owner.map(o=>o===k?-1:o); bingo.teamLast.pop(); save(); renderTeams(); renderAll();
 });
 $("#bgBoardAll").addEventListener("click", ev=>{
-  const c = ev.target.closest(".bg-cell"); if(!c) return; const i = +c.dataset.i;
-  if(bingo.marks[i]) return;
-  const ci = curIndex();
-  if(i === ci){
-    bingo.marks[i] = true;
-    if(teams.show && teams.list[teams.active]){ teams.list[teams.active].score++; save(); renderTeams(); }
-    sound("good"); renderAll();
-    bingoCheer(countLines(bingo.marks, bingo.size).count, bingo.size);
-  }else{ sound("bad"); showPop(false); }
+  const c = ev.target.closest(".bg-cell"); if(!c) return;
+  bingo.pick = +c.dataset.i; bingo.peek = false; renderAll();
+  if(window.innerWidth < 900) $("#bgCard").scrollIntoView({behavior:"smooth", block:"nearest"});
+});
+$("#bgCard").addEventListener("click", ev=>{
+  const i = bingo.pick; if(i < 0) return;
+  const tb = ev.target.closest("[data-team]");
+  if(tb){
+    const k = +tb.dataset.team, before = bingo.owner[i];
+    if(before === k){ bingo.pick = -1; renderAll(); return; }
+    bingo.owner[i] = k;
+    if(teams.list[k]){ teams.list[k].score++; if(before>=0 && teams.list[before]) teams.list[before].score = Math.max(0, teams.list[before].score-1); save(); renderTeams(); }
+    const tl = teamLines(bingo.size);
+    const newLine = tl.per.findIndex((v,t)=>v > (bingo.teamLast[t]||0));
+    bingo.teamLast = tl.per.slice(); bingo.pick = -1; renderAll();
+    if(newLine >= 0){ $("#party h2").textContent = `${teams.list[newLine].name} 빙고!`; party(); }
+    else sound("good");
+    return;
+  }
+  if(ev.target.closest("#bgPeek2")){ bingo.peek = !bingo.peek; renderAllCard(); return; }
+  if(ev.target.closest("#bgClear")){ const t = bingo.owner[i]; if(t>=0 && teams.list[t]){ teams.list[t].score = Math.max(0, teams.list[t].score-1); save(); renderTeams(); } bingo.owner[i] = -1; bingo.teamLast = teamLines(bingo.size).per.slice(); bingo.pick = -1; renderAll(); return; }
+  if(ev.target.closest("#bgCloseCard")){ bingo.pick = -1; renderAll(); }
 });
 
 // --- 👩‍🏫 선생님 문제 내기 ---
