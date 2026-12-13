@@ -919,7 +919,7 @@ function renderCard(){
   let html = `<div><span class="tag">${arrow(e.dir)} ${dirName(e.dir)} ${e.num}번</span><span class="len">${e.syl.length}글자</span>${e.src?`<span class="src">${esc(e.src)}</span>`:""}</div>
     <p class="clue">${esc(e.clue)}</p><div class="slots" aria-label="${e.syl.length}글자">${slots}</div>`;
   if(solved){
-    html += `<div class="solved-msg">✅ 맞혔어요! 정답: ${e.answer}</div>`;
+    // 맞힌 문제는 초록 칸으로만 보여 줘요 (따로 글은 쓰지 않아요)
   } else {
     html += `<div class="answer-row"><input id="ans" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="정답 ${e.syl.length}글자" aria-label="정답 쓰기"><button class="btn-ok" id="ansOk">확인</button></div>`;
     const maxH = e.syl.length - 1;
