@@ -1212,7 +1212,7 @@ function check(){
 
 // ===== 축하 =====
 let partyTimer = null;
-function closeParty(){ clearTimeout(partyTimer); $("#party").classList.remove("show"); $("#party h2").textContent = "모두 맞혔어요!"; }
+function closeParty(){ clearTimeout(partyTimer); $("#party").classList.remove("show"); $("#party h2").textContent = "모두 맞혔어요!"; $("#party h2").style.color = ""; }
 function party(){
   $("#party").classList.add("show"); sound("party");
   clearTimeout(partyTimer); partyTimer = setTimeout(closeParty, 1500);   // 1.5초 뒤 저절로 닫혀요
@@ -2128,7 +2128,7 @@ $("#bgCard").addEventListener("click", ev=>{
     const tl = teamLines(bingo.size);
     const newLine = tl.per.findIndex((v,t)=>v > (bingo.teamLast[t]||0));
     bingo.teamLast = tl.per.slice(); bingo.pick = -1; renderAll();
-    if(newLine >= 0){ $("#party h2").textContent = `${teams.list[newLine].name} 빙고!`; party(); }
+    if(newLine >= 0){ $("#party h2").textContent = `${teams.list[newLine].name} 빙고!`; $("#party h2").style.color = teamColor(newLine); party(); }   // 빙고 글씨는 그 모둠 색깔로
     else sound("good");
     return;
   }
