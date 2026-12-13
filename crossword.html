@@ -918,7 +918,7 @@ function renderCard(){
     const maxH = e.syl.length - 1;
     html += `<div class="hint-row">`;
     if(maxH > 0 && !shownAns) html += `<button class="btn-hint" id="hintBtn" ${h>=maxH?"disabled":""}>💡 ${h===0?"첫 글자 힌트":(h>=maxH?"힌트를 다 봤어요":"다음 힌트")}</button>`;
-    html += shownAns ? `<div class="shown-msg">👀 정답: ${esc(e.answer)}</div>` : `<button class="btn-show" id="showBtn">👀 정답 보기</button>`;
+    if(!shownAns) html += `<button class="btn-show" id="showBtn">👀 정답 보기</button>`;   // 정답은 칸과 입력란에 이미 보여서 따로 글로 쓰지 않아요
     html += `</div>`;
     if(maxH > 0 && h>=maxH && !shownAns) html += `<div class="hint-note">마지막 글자는 스스로 생각해 봐요!</div>`;
   }
