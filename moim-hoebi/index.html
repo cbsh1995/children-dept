@@ -360,7 +360,7 @@ h1{font-size:clamp(20px,3.6vw,28px)}
   </section>
 
   <div class="foot" style="margin-top:24px">
-    <span>내역을 누르면 바로 고치거나 지울 수 있고, 길게 눌렀다 떼면 삭제, 길게 누른 채 끌면 다른 시간·날짜로 옮길 수 있어요. 위쪽 모임 이름을 길게 누르면 이름·색을 바꾸고, 길게 누른 채 옆으로 끌면 순서를 바꿀 수 있어요. <span style="opacity:.7">(앱 버전 12.11-45)</span></span>
+    <span>내역을 누르면 바로 고치거나 지울 수 있고, 길게 눌렀다 떼면 삭제, 길게 누른 채 끌면 다른 시간·날짜로 옮길 수 있어요. 위쪽 모임 이름을 길게 누르면 이름·색을 바꾸고, 길게 누른 채 옆으로 끌면 순서를 바꿀 수 있어요. <span style="opacity:.7">(앱 버전 12.11-46)</span></span>
   </div>
 </div>
 
@@ -934,9 +934,12 @@ function lpMove(x,y){if(!lp)return false;if(!lp.active){if(Math.hypot(x-lp.x,y-l
 function lpEnd(cancel){if(!lp)return;clearTimeout(lp.timer);const was=lp.active;let c=null;if(was){cancelAnimationFrame(lp.raf);if(!cancel)c=lpCalc();lp.g.remove();lp.ind.remove();lp.tip.remove();lp.li.classList.remove('dragSrc');lpJust=true;setTimeout(()=>lpJust=false,350)}const hold=was&&!cancel&&!lp.moved?lp.li.dataset.id:null;lp=null;
   if(hold){askDelEntry(hold);return}
   if(c&&!c.same){const {x,date,ms}=c,{id,...rest}=x;putEntry({...rest,date,at:new Date(ms).toISOString()},id);const dt=new Date(+date.slice(0,4),+date.slice(5,7)-1,+date.slice(8));const m=`${x.name} → ${dt.getMonth()+1}월 ${dt.getDate()}일 ${hm(new Date(ms).toISOString())}로 옮겼어요.`;const t=document.createElement('div');t.className='dropTip toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2200)}}
-/* 앱을 보고 있는 동안 화면 꺼짐 막기 (Wake Lock) */
-{let wl=null;const keep=async()=>{if(!('wakeLock' in navigator)||document.visibilityState!=='visible'||wl)return;try{wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}catch(_){wl=null}};
-  keep();document.addEventListener('visibilitychange',keep);['pointerdown','touchstart','keydown'].forEach(t=>document.addEventListener(t,keep,{passive:true}))}
+/* 앱을 보고 있는 동안 화면 꺼짐 막기 (Wake Lock) — 5분 동안 아무것도 안 누르면 풀기 */
+{let wl=null,idle=null;const IDLE=5*60*1000;
+  const drop=()=>{clearTimeout(idle);if(wl){const w=wl;wl=null;w.release().catch(()=>{})}};
+  const keep=async()=>{clearTimeout(idle);if(document.visibilityState!=='visible')return;idle=setTimeout(drop,IDLE);if(!('wakeLock' in navigator)||wl)return;
+    try{const w=await navigator.wakeLock.request('screen');if(wl||document.visibilityState!=='visible'){w.release().catch(()=>{});return}wl=w;w.addEventListener('release',()=>{if(wl===w)wl=null})}catch(_){}};
+  keep();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')keep();else drop()});['pointerdown','touchstart','keydown','scroll'].forEach(t=>(t==='scroll'?window:document).addEventListener(t,keep,{passive:true}))}
 function askDelEntry(id){const x=store.entries.find(e=>e.id===id);if(!x)return;dpClose();const d=x.date,dt=new Date(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8));
   const bk=document.createElement('div');bk.className='dpBack';bk.innerHTML=`<div class="dpBox delBox" role="dialog" aria-label="내역 삭제"><p class="delT">이 내역을 지울까요?</p><div class="delName" style="border-color:var(--line)"><span>${dt.getMonth()+1}월 ${dt.getDate()}일 (${WD[dt.getDay()]}) ${hm(x.at)}</span><b style="color:var(--ink)">${esc(x.name)}</b><span class="money ${x.type}" style="display:block;text-align:center;font-size:20px;font-weight:800;margin-top:4px">${x.type==='in'?'+':'−'}${won(x.amount)}</span></div><p class="delD">지워도 잠깐 동안 <b>되돌리기</b> 할 수 있어요.</p><div class="dpBtns"><button type="button" data-a="x">취소</button><button type="button" data-a="del" class="delGo">삭제</button></div></div>`;
   document.body.appendChild(bk);dpEl=bk;
