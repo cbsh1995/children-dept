@@ -119,6 +119,16 @@ a.tbtn{display:inline-flex; align-items:center; min-height:48px; text-decoration
 .bg-cell.owned .small-no{position:absolute; left:7%; top:3%; font-size:.45em; opacity:.85}
 .bg-cell.owned.line{box-shadow:inset 0 0 0 5px rgba(255,255,255,.75)}
 .bg-cell.pick{outline:5px solid var(--yellow-strong); outline-offset:2px}
+.bg-teamset{display:flex; flex-direction:column; gap:8px}
+.bg-tcount{display:flex; flex-wrap:wrap; align-items:center; gap:6px}
+.bg-tcount b{font-family:var(--font-title); font-weight:400; font-size:19px; margin-right:4px}
+.bg-tcount button{min-width:44px; min-height:44px; padding:0; background:var(--bg2); border:3px solid var(--panel-line); font-size:19px}
+.bg-tcount button.on{background:var(--yellow); border-color:var(--yellow-strong); color:#5b4300}
+.bg-tnames{display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:6px}
+.bg-tname{display:flex; align-items:center; gap:6px; background:var(--bg2); border-radius:12px; padding:4px 8px}
+.bg-tname i{width:20px; height:20px; border-radius:50%; flex:none}
+.bg-tname input{flex:1; min-width:0; height:40px; border:2px solid var(--cell-line); border-radius:8px; padding:0 8px; font-family:var(--font-title); font-size:18px; color:#24384a; background:#fff}
+.bg-team{cursor:pointer}
 .bg-teams{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:8px}
 .bg-team{display:flex; align-items:center; gap:8px; background:var(--panel); border:3px solid var(--panel-line); border-radius:14px; padding:6px 10px; font-family:var(--font-title); font-size:19px; min-height:48px}
 .bg-team i{width:22px; height:22px; border-radius:50%; flex:none}
@@ -398,6 +408,10 @@ main{display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:st
         <div class="bg-mode">
           <h3>📺 모둠 대항 (한 화면)</h3>
           <p>빙고판에 번호만 보여요. 모둠이 번호를 부르면 그 칸을 눌러 문제를 내고, 맞힌 모둠을 누르면 그 모둠 색깔로 칠해져요. 같은 색으로 한 줄을 만들면 빙고!</p>
+          <div class="bg-teamset">
+            <div class="bg-tcount" role="radiogroup" aria-label="모둠 수"><b>모둠 수</b><button data-tc="2">2</button><button data-tc="3">3</button><button data-tc="4">4</button><button data-tc="5">5</button><button data-tc="6">6</button><button data-tc="7">7</button><button data-tc="8">8</button></div>
+            <div class="bg-tnames" id="bgTeamNames"></div>
+          </div>
           <button class="btn-ok" id="bgStartAll">시작하기</button>
         </div>
         <div class="bg-mode">
@@ -1977,7 +1991,23 @@ function countLines(marks, n){
 }
 function bgShow(id){ ["bgStart","bgAll","bgTeacher","bgKid"].forEach(x=>{ $("#"+x).hidden = x!==id; }); $("#bgHome").hidden = id==="bgStart"; $("#bingo").scrollTop = 0; }
 function renderSize(){ document.querySelectorAll("#bingo [data-size]").forEach(b=>{ const on = +b.dataset.size===bingo.size; b.classList.toggle("on", on); b.setAttribute("aria-checked", on); }); }
-function openBingo(){ $("#bingo").classList.add("show"); renderSize(); bgShow("bgStart"); }
+function openBingo(){ closeSetup(); $("#bingo").classList.add("show"); renderSize(); renderTeamSetup(); bgShow("bgStart"); }
+// 모둠 수와 이름 정하기 (모둠 점수판과 같은 모둠을 써요)
+function renderTeamSetup(){
+  while(teams.list.length < 2) teams.list.push({name:(teams.list.length+1)+"모둠", score:0});
+  document.querySelectorAll("#bingo [data-tc]").forEach(b=>{ const on = +b.dataset.tc === teams.list.length; b.classList.toggle("on", on); b.setAttribute("aria-checked", on); });
+  $("#bgTeamNames").innerHTML = teams.list.map((t,k)=>`<label class="bg-tname"><i style="background:${TEAM_COLORS[k % TEAM_COLORS.length]}"></i><input data-tn="${k}" value="${esc(t.name)}" maxlength="10" aria-label="${k+1}번째 모둠 이름"></label>`).join("");
+}
+document.querySelector("#bingo .bg-tcount").addEventListener("click", ev=>{
+  const b = ev.target.closest("[data-tc]"); if(!b) return; const n = +b.dataset.tc;
+  while(teams.list.length < n) teams.list.push({name:(teams.list.length+1)+"모둠", score:0});
+  while(teams.list.length > n) teams.list.pop();
+  save(); renderTeams(); renderTeamSetup();
+});
+$("#bgTeamNames").addEventListener("input", ev=>{
+  const inp = ev.target.closest("[data-tn]"); if(!inp) return; const k = +inp.dataset.tn;
+  if(teams.list[k]){ teams.list[k].name = inp.value.trim().slice(0,10) || `${k+1}모둠`; save(); renderTeams(); }
+});
 function closeBingo(){ $("#bingo").classList.remove("show"); if(location.hash==="#bingo") history.replaceState(null, "", location.pathname + location.search); }
 $("#btnBingo").addEventListener("click", openBingo);
 $("#bgClose").addEventListener("click", closeBingo);
@@ -2032,7 +2062,7 @@ function renderAll(){
     c.style.fontSize = (bingo.owner[i] >= 0 ? Math.max(11, Math.min(W*0.3, (W*0.8)/Math.max(2, Array.from(bingo.words[i].answer).length))) : Math.max(16, W*0.42)) + "px"; });
   // 모둠 목록 (색깔 · 칸 수 · 빙고 줄)
   $("#bgTeams").innerHTML = teams.list.map((t,k)=>{ const cells = bingo.owner.filter(o=>o===k).length;
-    return `<div class="bg-team"><i style="background:${teamColor(k)}"></i>${esc(t.name)}<em>${cells}칸${tl.per[k]?` · 빙고 ${tl.per[k]}줄`:""}</em></div>`; }).join("");
+    return `<div class="bg-team" data-tk="${k}" title="눌러서 이름 바꾸기"><i style="background:${teamColor(k)}"></i>${esc(t.name)}<em>${cells}칸${tl.per[k]?` · 빙고 ${tl.per[k]}줄`:""}</em></div>`; }).join("");
   $("#bgTeamDel").disabled = teams.list.length <= 2; $("#bgTeamAdd").disabled = teams.list.length >= TEAM_COLORS.length;
   renderAllCard();
 }
@@ -2042,7 +2072,7 @@ function renderAllCard(){
   const w = bingo.words[i], t = bingo.owner[i];
   let h = `<div class="bg-clue-tags"><span class="tag">${i+1}번 문제</span>${w.src?`<span class="src">${esc(w.src)}</span>`:""}</div>
     <p class="bg-clue">${esc(w.clue)}</p>
-    <div class="bg-len">${Array.from(w.answer).map(ch=>`<span>${bingo.peek||t>=0?esc(ch):"○"}</span>`).join("")}</div>`;
+    <div class="bg-len">${Array.from(w.answer).map((ch,k)=>`<span${!(bingo.peek||t>=0) && k<(bingo.hint||0)?' style="color:#24384a"':""}>${bingo.peek||t>=0||k<(bingo.hint||0)?esc(ch):"○"}</span>`).join("")}</div>`;
   if(t >= 0){
     h += `<div class="bg-answer-big" style="color:${teamColor(t)}">✅ ${esc(teams.list[t]?teams.list[t].name:"")}이(가) 맞혔어요</div>
       <p class="su-note" style="margin:8px 0 0">다른 모둠으로 바꾸려면 아래에서 고르세요.</p>`;
@@ -2050,10 +2080,14 @@ function renderAllCard(){
     h += `<p class="su-note" style="margin:12px 0 0">맞힌 모둠을 누르면 그 모둠 색으로 칠해져요.</p>`;
   }
   h += `<div class="bg-award">${teams.list.map((tm,k)=>`<button data-team="${k}" style="background:${teamColor(k)}">${esc(tm.name)}${t===k?" ✔":""}</button>`).join("")}</div>
-    <div class="bg-card-btns">${t<0?`<button class="bg-btn" id="bgPeek2">${bingo.peek?"🙈 정답 숨기기":"👀 정답 보기"}</button>`:`<button class="bg-btn" id="bgClear">칸 비우기</button>`}<button class="bg-btn" id="bgCloseCard">↩ 닫기</button></div>`;
+    <div class="bg-card-btns">${t<0 && !bingo.peek && Array.from(w.answer).length>1 ? `<button class="btn-hint" id="bgHint" style="margin:0" ${(bingo.hint||0)>=Array.from(w.answer).length-1?"disabled":""}>💡 ${!bingo.hint?"첫 글자 힌트":((bingo.hint||0)>=Array.from(w.answer).length-1?"힌트를 다 봤어요":"다음 힌트")}</button>` : ""}${t<0?`<button class="bg-btn" id="bgPeek2">${bingo.peek?"🙈 정답 숨기기":"👀 정답 보기"}</button>`:`<button class="bg-btn" id="bgClear">칸 비우기</button>`}<button class="bg-btn" id="bgCloseCard">↩ 닫기</button></div>`;
   card.innerHTML = h;
 }
 $("#bgStartAll").addEventListener("click", startAll);
+$("#bgTeams").addEventListener("click", async ev=>{
+  const c = ev.target.closest("[data-tk]"); if(!c) return; const k = +c.dataset.tk;
+  const n = await ask("모둠 이름을 써 주세요", teams.list[k].name); if(n && n.trim()){ teams.list[k].name = n.trim().slice(0,10); save(); renderTeams(); renderAll(); }
+});
 $("#bgTeach").addEventListener("click", ev=>openTeacherWindow("bingoteach", ev));
 $("#bgNewAll").addEventListener("click", async ()=>{ if(await ask("새 빙고판으로 다시 할까요?\n칠한 칸이 모두 지워져요.")) startAll(); });
 $("#bgTeamAdd").addEventListener("click", ()=>{ if(teams.list.length >= TEAM_COLORS.length) return; teams.list.push({name:(teams.list.length+1)+"모둠", score:0}); save(); renderTeams(); bingo.teamLast.push(0); renderAll(); });
@@ -2064,7 +2098,7 @@ $("#bgTeamDel").addEventListener("click", async ()=>{
 });
 $("#bgBoardAll").addEventListener("click", ev=>{
   const c = ev.target.closest(".bg-cell"); if(!c) return;
-  bingo.pick = +c.dataset.i; bingo.peek = false; renderAll();
+  bingo.pick = +c.dataset.i; bingo.peek = false; bingo.hint = 0; renderAll();
   if(window.innerWidth < 900) $("#bgCard").scrollIntoView({behavior:"smooth", block:"nearest"});
 });
 $("#bgCard").addEventListener("click", ev=>{
@@ -2082,6 +2116,7 @@ $("#bgCard").addEventListener("click", ev=>{
     else sound("good");
     return;
   }
+  if(ev.target.closest("#bgHint")){ const len = Array.from(bingo.words[i].answer).length; bingo.hint = Math.min((bingo.hint||0)+1, len-1); renderAllCard(); return; }
   if(ev.target.closest("#bgPeek2")){ bingo.peek = !bingo.peek; renderAllCard(); return; }
   if(ev.target.closest("#bgClear")){ const t = bingo.owner[i]; if(t>=0 && teams.list[t]){ teams.list[t].score = Math.max(0, teams.list[t].score-1); save(); renderTeams(); } bingo.owner[i] = -1; bingo.teamLast = teamLines(bingo.size).per.slice(); bingo.pick = -1; renderAll(); return; }
   if(ev.target.closest("#bgCloseCard")){ bingo.pick = -1; renderAll(); }
@@ -2155,7 +2190,7 @@ window.addEventListener("resize", ()=>{ if(!$("#bingo").classList.contains("show
 let first = PUZZLE;
 let hasSaved = false;
 try{ const saved = JSON.parse(localStorage.getItem(KEY_CURRENT)||"null"); if(saved && saved.entries && verify(saved) && saved.entries.every(e=>e.src)){ first = saved; hasSaved = true; } }catch(e){}
-renderTeams(); start(first);
+start(first); renderTeams();   // 저장된 모둠(이름·점수)을 불러온 뒤에 점수판을 그려요
 const teacherMode = location.hash === "#teacher";
 if(teacherMode){
   // 선생님 보기 창: 정답만 크게 보여 주고, 아이들 창에서 맞히거나 새 퍼즐을 만들면 저절로 바뀌어요
@@ -2188,6 +2223,7 @@ if(teacherMode){
   window.addEventListener("storage", drawB); window.addEventListener("focus", drawB); setInterval(drawB, 3000);
 }else if(location.hash === "#bingo"){ openBingo(); }
 else if(!hasSaved) openSetup();
+window.addEventListener("hashchange", ()=>{ if(location.hash === "#bingo") openBingo(); });
 if(document.fonts && document.fonts.ready) document.fonts.ready.then(fitBoard);
 })();
 </script>
