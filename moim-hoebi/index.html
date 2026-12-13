@@ -275,10 +275,8 @@ h1{font-size:clamp(20px,3.6vw,28px)}
 @media(display-mode:standalone){.install{display:none!important}}
 @media(prefers-reduced-motion:reduce){.seg button{transition:none}}
 
-/* 색 정리: 강조색은 모임 색(--gc) 하나로, 빨강·초록은 금액에만 */
+/* 색 정리: 강조색은 모임 색(--gc), 입금·지출 버튼과 금액은 녹색·자주색 */
 :root{--gc:#00a86b;--gcSoft:color-mix(in srgb,var(--gc) 13%,var(--bg))}
-.seg button.on.in,.seg button.on.out{background:var(--gc);color:#fff}
-form[data-t=in] #saveBtn,form[data-t=out] #saveBtn{background:var(--gc);border-color:var(--gc);color:#fff}
 input:focus,select:focus{outline-color:var(--gc);border-color:var(--gc)}
 .todayBtn{border-color:var(--gc);color:var(--gc)}
 .dpBox .dpBtns button{color:var(--gc)}.dpBox .dpBtns button.delGo{color:var(--pinkInk)}
@@ -286,10 +284,8 @@ input:focus,select:focus{outline-color:var(--gc);border-color:var(--gc)}
 .dragGhost{border-color:var(--gc)}.dropInd,.dropInd::before,.chipInd,.dropTip.toast{background:var(--gc)}
 .bal{background:var(--gc)}.bar.in{background:var(--greenInk)}
 .install .btn{background:var(--gc);border-color:var(--gc)}
-.kpi.main,.tsec[data-t=in] .kpi.main{background:var(--gcSoft)}
 .mtab tr.sel td,.dtab tr.sel td{background:var(--gcSoft)}
 .day.sel{border-color:var(--gc);box-shadow:0 0 0 1px var(--gc)}
-.list li.ptot,.list li.ptot:hover,.list li.ptot.in,.list li.ptot.in:hover{background:var(--panel)}
 .fseg{border-color:var(--gc)}.fseg button.on{background:var(--gc);color:#fff}
 #dayBox{display:none!important}
 .dt.sq{width:auto;min-width:26px;height:26px;padding:0 6px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;border-radius:99px;background:var(--panel);border:1px solid var(--line);color:var(--mute);font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
@@ -380,7 +376,7 @@ h2.secT{font-size:21px;font-weight:900;margin:0 0 12px;letter-spacing:-.2px}
   </section>
 
   <div class="foot" style="margin-top:24px">
-    <span>내역을 누르면 바로 고치거나 지울 수 있고, 길게 눌렀다 떼면 삭제, 길게 누른 채 끌면 순서나 날짜를 옮길 수 있어요. 위쪽 모임 이름을 길게 누르면 이름·색을 바꾸고, 길게 누른 채 옆으로 끌면 순서를 바꿀 수 있어요. <span style="opacity:.7">(앱 버전 12.11-51)</span></span>
+    <span>내역을 누르면 바로 고치거나 지울 수 있고, 길게 눌렀다 떼면 삭제, 길게 누른 채 끌면 순서나 날짜를 옮길 수 있어요. 위쪽 모임 이름을 길게 누르면 이름·색을 바꾸고, 길게 누른 채 옆으로 끌면 순서를 바꿀 수 있어요. <span style="opacity:.7">(앱 버전 12.11-52)</span></span>
   </div>
 </div>
 
