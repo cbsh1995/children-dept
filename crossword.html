@@ -71,6 +71,7 @@ a.tbtn{display:inline-flex; align-items:center; min-height:48px; text-decoration
 .bg-wrap .apptabs{margin:0}
 .bg-wrap{max-width:1280px; margin:0 auto; display:flex; flex-direction:column; gap:14px}
 .bg-top{display:flex; flex-wrap:wrap; align-items:center; gap:10px}
+.bg-top h2 .dot{color:var(--coral)}
 .bg-top h2{font-family:var(--font-title); font-weight:400; font-size:clamp(30px,4vw,44px); margin:0; margin-right:auto}
 .bg-top-btns{display:flex; gap:8px; flex-wrap:wrap}
 .bg-btn{background:var(--panel); border:3px solid var(--panel-line); color:var(--ink); padding:0 16px; font-size:19px; box-shadow:var(--shadow)}
@@ -395,7 +396,7 @@ main{display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:st
   <div class="bg-wrap">
     <nav class="apptabs" aria-label="놀이 고르기"><button class="apptab" data-app="puzzle">🧩 낱말 퍼즐</button><button class="apptab" data-app="bingo" aria-current="page">🎯 낱말 빙고</button></nav>
     <div class="bg-top">
-      <h2 id="bgTitle">🎯 낱말 빙고</h2>
+      <h2 id="bgTitle">🎯 유년부 낱말 빙고<span class="dot">!</span></h2>
       <div class="bg-top-btns">
         <button class="bg-btn" id="bgHome" hidden>↩ 빙고 처음으로</button>
 
