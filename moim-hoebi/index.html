@@ -376,7 +376,7 @@ h2.secT{font-size:21px;font-weight:900;margin:0 0 12px;letter-spacing:-.2px}
   </section>
 
   <div class="foot" style="margin-top:24px">
-    <span>내역을 누르면 바로 고치거나 지울 수 있고, 길게 눌렀다 떼면 삭제, 길게 누른 채 끌면 순서나 날짜를 옮길 수 있어요. 위쪽 모임 이름을 길게 누르면 이름·색을 바꾸고, 길게 누른 채 옆으로 끌면 순서를 바꿀 수 있어요. <span style="opacity:.7">(앱 버전 12.11-53)</span></span>
+    <span>내역을 누르면 바로 고치거나 지울 수 있고, 길게 눌렀다 떼면 삭제, 길게 누른 채 끌면 순서나 날짜를 옮길 수 있어요. 위쪽 모임 이름을 길게 누르면 이름·색을 바꾸고, 길게 누른 채 옆으로 끌면 순서를 바꿀 수 있어요. <span style="opacity:.7">(앱 버전 12.11-54)</span></span>
   </div>
 </div>
 
@@ -842,8 +842,8 @@ let shK='day';
 function shareText(k){const g=curGroup();if(!g)return'';const r=rows(),L=[];
   if(k==='day'){const d=selDay,es=r.filter(e=>e.date===d).sort((a,b)=>a.at.localeCompare(b.at)),dt=new Date(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8)),os=es.filter(e=>e.type==='out'),is=es.filter(e=>e.type==='in');
     L.push(`[${g.name}] ${dt.getMonth()+1}월 ${dt.getDate()}일(${WD[dt.getDay()]}) 회비 내역`,'');
-    if(os.length){L.push('■ 지출');os.forEach((e,k)=>L.push(`${k+1}. ${e.name} ${won(e.amount)}${fxs(e)}${e.memo?` (${e.memo})`:''}`));L.push(`지출 합계 ${won(sumT(os,'out'))}`,'')}
-    if(is.length){L.push('■ 입금');is.forEach((e,k)=>L.push(`${k+1}. ${e.name} ${won(e.amount)}`));L.push(`입금 합계 ${won(sumT(is,'in'))}`,'')}
+    if(os.length){L.push('■ 지출');os.forEach((e,k)=>L.push(`${k+1}. ${e.name} ${won(e.amount)}${fxs(e)}${e.memo?` (${e.memo})`:''}`));L.push('',`지출 합계 ${won(sumT(os,'out'))}`,'')}
+    if(is.length){L.push('■ 입금');is.forEach((e,k)=>L.push(`${k+1}. ${e.name} ${won(e.amount)}`));L.push('',`입금 합계 ${won(sumT(is,'in'))}`,'')}
     if(!es.length)L.push('이 날은 입금·지출 내역이 없습니다.','');
   }else if(k==='month'){const [y,m]=vm.split('-').map(Number),mr=r.filter(e=>e.date.startsWith(vm));
     L.push(`[${g.name}] ${y}년 ${m}월 회비 현황`,'',`입금 합계 ${won(sumT(mr,'in'))}`,`지출 합계 ${won(sumT(mr,'out'))}`,'');
@@ -861,7 +861,8 @@ function listShareText(){const g=curGroup();if(!g)return'';const ym=today().slic
   const ldt=new Date(+listDay.slice(0,4),+listDay.slice(5,7)-1,+listDay.slice(8)),fd=s=>{const x=new Date(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8));return `${x.getMonth()+1}월 ${x.getDate()}일(${WD[x.getDay()]})`},per=listPer==='all'?'전체':listPer==='range'?`${rFrom.slice(0,4)}년 ${fd(rFrom)} ~ ${fd(rTo)}`:`${ldt.getFullYear()}년 ${ldt.getMonth()+1}월 ${ldt.getDate()}일(${WD[ldt.getDay()]})`,tl=listAll?'입출금':type==='in'?'입금(회비)':'지출';
   const L=[`[${g.name}] ${per} ${tl} 내역`,''];
   const line=(e,sq)=>`${sq.get(e.id)}. ${+e.date.slice(5,7)}/${+e.date.slice(8)} ${e.name} ${won(e.amount)}${fxs(e)}${e.memo?` (${e.memo})`:''}`;
-  const sec=(t,label)=>{const es=all.filter(e=>e.type===t);if(!es.length)return;if(listAll)L.push('■ '+label);const sq=sqMap(es);let pd='';es.forEach(e=>{if(listPer!=='month'&&pd&&e.date!==pd)L.push('');pd=e.date;L.push(line(e,sq))});L.push(`${label} 합계 ${won(sumT(es,t))} (${es.length}건)`,'')};
+  const multi=listPer!=='month',sd=s=>{const x=new Date(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8));return `${x.getMonth()+1}/${x.getDate()}(${WD[x.getDay()]})`};
+  const sec=(t,label)=>{const es=all.filter(e=>e.type===t);if(!es.length)return;if(listAll)L.push('■ '+label);const sq=sqMap(es);let pd='';es.forEach(e=>{if(multi&&e.date!==pd){if(pd)L.push('');L.push(`${listAll?'▸':'■'} ${sd(e.date)} ${won(sumT(es.filter(x=>x.date===e.date),t))}`)}pd=e.date;L.push(multi?`${sq.get(e.id)}. ${e.name} ${won(e.amount)}${fxs(e)}${e.memo?` (${e.memo})`:''}`:line(e,sq))});L.push('',`${label} 합계 ${won(sumT(es,t))} (${es.length}건)`,'')};
   if(!all.length)L.push('내역이 없습니다.','');else if(listAll){sec('in','입금');sec('out','지출')}else sec(type,type==='in'?'입금':'지출');
   const r=rows();L.push(`현재 잔액 ${won(sumT(r,'in')-sumT(r,'out'))}`);return L.join('\n')}
 $('listShare').onclick=()=>openShare('list');
@@ -873,7 +874,7 @@ function yearShareText(){const g=curGroup();if(!g)return'';const r=rows(),yr=r.f
     L.push('■ 월별 현황');
     for(let i=12;i>=1;i--){const m=yv+'-'+pad(i),es=yr.filter(e=>e.date.startsWith(m));if(!es.length)continue;const a=sumT(es,'in'),o=sumT(es,'out');
       L.push(`${i}월  입금 ${won(a)} / 지출 ${won(o)} (${sg(a-o)})`);
-      const eo=es.filter(e=>e.type==='out').sort((x,z)=>(x.date+x.at).localeCompare(z.date+z.at)),sq=sqMap(eo);eo.forEach(e=>L.push(`${sq.get(e.id)}. ${+e.date.slice(5,7)}/${+e.date.slice(8)} ${e.name} ${won(e.amount)}${fxs(e)}${e.memo?` (${e.memo})`:''}`))}
+      const eo=es.filter(e=>e.type==='out').sort((x,z)=>(x.date+x.at).localeCompare(z.date+z.at)),sq=sqMap(eo);let pd='';eo.forEach(e=>{if(pd&&e.date!==pd)L.push('');pd=e.date;L.push(`${sq.get(e.id)}. ${+e.date.slice(5,7)}/${+e.date.slice(8)} ${e.name} ${won(e.amount)}${fxs(e)}${e.memo?` (${e.memo})`:''}`)})}
     L.push('');
     const mem={};yr.filter(e=>e.type==='in').forEach(e=>{mem[e.name]=(mem[e.name]||0)+e.amount});const ml=Object.entries(mem).sort((a,b)=>b[1]-a[1]);
     if(ml.length){L.push('■ 회원별 입금');ml.forEach(([n,v])=>L.push(`- ${n} ${won(v)}`));L.push('')}
