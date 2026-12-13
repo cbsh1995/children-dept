@@ -975,11 +975,12 @@ function tapCell(r,c){
   const ids = Object.values(g.words).map(w=>w.id);
   // 번호 칸을 누르면 그 번호로 시작하는 낱말을 바로 골라요 (가로·세로 둘 다 이 칸에서 시작할 때만 물어봐요)
   if(ids.length===2){
-    // 두 낱말 중 하나를 이미 맞혔으면, 아직 못 푼 낱말로 바로 넘어가요
-    const left = ids.filter(id=>!state.solved[id]);
-    if(left.length===1){ select(left[0], [r,c]); return; }
+    // 1) 번호 칸이면 그 번호로 시작하는 낱말을 골라요 (예: 15번 칸 → 15번 낱말)
     const starts = ids.filter(id=>byId[id].row===r && byId[id].col===c);
     if(starts.length===1){ select(starts[0], [r,c]); return; }
+    // 2) 가로·세로가 같은 번호로 시작하거나 번호 없는 칸이면, 하나를 맞혔을 때 남은 낱말로 바로 넘어가요
+    const left = ids.filter(id=>!state.solved[id]);
+    if(left.length===1){ select(left[0], [r,c]); return; }
   }
   if(ids.length===2){ choosing=[r,c]; sel=null; focusCell=[r,c]; paint(); renderCard();
     if(window.innerWidth < 900) card.scrollIntoView({behavior:"smooth", block:"nearest"}); }
