@@ -932,6 +932,8 @@ function renderCard(){
 }
 // [돌아가기]: 문제 고르기 전 화면(퍼즐판에서 번호 칸 고르기)으로 돌아가요
 function goBack(){
+  // 보던 문제의 힌트는 지워요 (다시 고르면 힌트 없이 처음부터)
+  if(sel && state.hints[sel]){ delete state.hints[sel]; save(); }
   sel = null; choosing = null; focusCell = null; paint(); renderCard();
   if(window.innerWidth < 900) $("#board").scrollIntoView({behavior:"smooth", block:"start"});
 }
