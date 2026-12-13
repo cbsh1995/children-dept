@@ -187,6 +187,8 @@ form[data-t=out] #saveBtn{background:var(--outBtn);border-color:var(--outBtn);co
 .mem{border-radius:var(--r)}
 h1{font-size:clamp(20px,3.6vw,28px)}
 #menuBtn,#closeApp{min-height:34px;padding:4px 12px;font-size:13px;border-radius:99px;border:1px solid var(--line);background:var(--panel)}
+#menuBtn{border:1.5px solid var(--gc,var(--line));position:relative}.tabs{border:1.5px solid var(--gc,var(--line))}
+#menuBtn.needBak::after,#bakBtn.needBak::after{content:'';position:absolute;top:-3px;right:-3px;width:11px;height:11px;border-radius:50%;background:#e5383b;border:2px solid var(--bg)}#bakBtn{position:relative}
 #closeApp{background:light-dark(#fde4ec,#3a1322);border-color:light-dark(#f4b6c8,#6b2a40);color:var(--pinkInk);font-weight:700}
 #tabs{display:grid;grid-template-columns:1fr 1fr;width:100%;max-width:720px;margin-top:8px;padding:3px;border-radius:14px}
 #tabs button{min-height:32px;padding:4px 12px;font-size:14px;width:100%}
@@ -358,7 +360,7 @@ h1{font-size:clamp(20px,3.6vw,28px)}
   </section>
 
   <div class="foot" style="margin-top:24px">
-    <span>내역을 누르면 바로 고치거나 지울 수 있고, 길게 눌렀다 떼면 삭제, 길게 누른 채 끌면 다른 시간·날짜로 옮길 수 있어요. 위쪽 모임 이름을 길게 누르면 이름·색을 바꾸고, 길게 누른 채 옆으로 끌면 순서를 바꿀 수 있어요. <span style="opacity:.7">(앱 버전 12.11-42)</span></span>
+    <span>내역을 누르면 바로 고치거나 지울 수 있고, 길게 눌렀다 떼면 삭제, 길게 누른 채 끌면 다른 시간·날짜로 옮길 수 있어요. 위쪽 모임 이름을 길게 누르면 이름·색을 바꾸고, 길게 누른 채 옆으로 끌면 순서를 바꿀 수 있어요. <span style="opacity:.7">(앱 버전 12.11-43)</span></span>
   </div>
 </div>
 
@@ -420,7 +422,7 @@ function curGroup(){return groups.find(g=>g.id===cur)||groups[0]||null}
 function rows(){const g=curGroup();return g?entries.filter(e=>e.g===g.id).sort((a,b)=>(b.date+b.at).localeCompare(a.date+a.at)):[]}
 
 function render(){
-  const g=curGroup();
+  const g=curGroup();document.documentElement.style.setProperty('--gc',g?gColor(g):'var(--line)');bakDot();
   $('chips').innerHTML=groups.map(x=>{const c=gColor(x),on=g&&x.id===g.id;return `<button class="chip${on?' on':''}" data-id="${esc(x.id)}" style="${on?`background:${c};border-color:${c}`:`border-color:${c}66`}">${on?'':`<i class="cdot" style="background:${c}"></i>`}${esc(x.name)}</button>`}).join('')+(groups.length?'<button class="chip add" id="addGroup">+ 모임</button><button class="chip del" id="delGroup">− 삭제</button>':'');
   $('emptyView').hidden=!!g;$('mainView').hidden=!g||view!=='main';$('dailyView').hidden=!g||view!=='daily';$('tabs').hidden=!g;$('shareBtn').disabled=!g;
   $('xlsBtn').disabled=$('xlsAll').disabled=!g||!window.XLSX;
@@ -662,7 +664,7 @@ function askDelGroup(){const g=curGroup();if(!g)return;dpClose();const n=entries
   inp.onkeydown=e=>{if(e.key==='Enter'&&!go.disabled)go.click()};
   bk.onclick=e=>{e.stopPropagation();if(e.target===bk){dpClose();return}const x=e.target.closest('button');if(!x||x.disabled)return;
     if(x.dataset.a==='del'){if(inp.value!==code)return;const box=bk.firstChild;box.innerHTML=`<p class="delT">정말 삭제할까요?</p><div class="delName" style="border-color:${gColor(g)}"><span>삭제할 모임</span><b style="color:${gColor(g)}">${esc(g.name)}</b></div><p class="delD">이 모임${n?`과 내역 <b>${n}건</b>`:''}이 모두 지워져요.</p><div class="dpBtns"><button type="button" data-a="x">아니요</button><button type="button" data-a="del2" class="delGo">네, 삭제</button></div>`;return}
-    if(x.dataset.a==='del2'){try{saveBlob(new Blob([JSON.stringify({app:'hoebi',v:1,saved:new Date().toISOString(),...store},null,1)],{type:'application/json'}),'머니로그 삭제전 백업 '+g.name.replace(/[\\/:*?"<>|]/g,'')+' '+today().replaceAll('-','')+'.json')}catch(_){}store.entries=store.entries.filter(y=>y.g!==g.id);store.groups=store.groups.filter(y=>y.id!==g.id);cur=null;dpClose();sync();status('')}else dpClose()};
+    if(x.dataset.a==='del2'){try{bakMark();saveBlob(new Blob([JSON.stringify({app:'hoebi',v:1,saved:new Date().toISOString(),...store},null,1)],{type:'application/json'}),'머니로그 삭제전 백업 '+g.name.replace(/[\\/:*?"<>|]/g,'')+' '+today().replaceAll('-','')+'.json')}catch(_){}store.entries=store.entries.filter(y=>y.g!==g.id);store.groups=store.groups.filter(y=>y.id!==g.id);cur=null;dpClose();sync();status('')}else dpClose()};
   setTimeout(()=>inp.focus(),50)}
 
 /* 파일 내려받기 */
@@ -693,8 +695,11 @@ $('xlsBtn').onclick=()=>{const g=curGroup();if(!g||!window.XLSX)return;
   XLSX.utils.book_append_sheet(wb,s1,'요약');XLSX.utils.book_append_sheet(wb,s3,'날짜별');XLSX.utils.book_append_sheet(wb,detailSheet(g),'내역');
   saveXls(wb,(g.name.replace(/[^\p{L}\p{N} ._-]/gu,'')||'모임')+' 회비내역 '+today().replaceAll('-','')+'.xlsx')};
 
-/* 백업 / 불러오기 */
-$('bakBtn').onclick=()=>{saveBlob(new Blob([JSON.stringify({app:'hoebi',v:1,saved:new Date().toISOString(),...store},null,1)],{type:'application/json'}),'머니로그 백업 '+today().replaceAll('-','')+'.json');status('')};
+/* 백업 / 불러오기 — 마지막 백업 7일 지나면 메뉴 버튼에 빨간 점 */
+function bakMark(){try{localStorage.setItem('hoebi.bak',Date.now())}catch(_){}bakDot()}
+function bakDot(){let t=+localStorage.getItem('hoebi.bak')||0;if(!t&&store.entries.length){t=Date.now();try{localStorage.setItem('hoebi.bak',t)}catch(_){}}
+  const on=!!store.entries.length&&Date.now()-t>7*864e5;['menuBtn','bakBtn'].forEach(id=>{const b=$(id);b.classList.toggle('needBak',on);b.title=on?'백업한 지 7일이 지났어요':''})}
+$('bakBtn').onclick=()=>{bakMark();saveBlob(new Blob([JSON.stringify({app:'hoebi',v:1,saved:new Date().toISOString(),...store},null,1)],{type:'application/json'}),'머니로그 백업 '+today().replaceAll('-','')+'.json');status('')};
 $('resBtn').onclick=()=>$('resFile').click();
 $('resFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
   try{const s=JSON.parse(await f.text());if(!Array.isArray(s.groups)||!Array.isArray(s.entries))throw 0;
