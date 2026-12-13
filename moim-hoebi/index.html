@@ -274,6 +274,24 @@ h1{font-size:clamp(20px,3.6vw,28px)}
 .install .btn{min-height:38px;padding:6px 14px;font-size:14px;background:var(--green);border-color:var(--green);color:#fff}
 @media(display-mode:standalone){.install{display:none!important}}
 @media(prefers-reduced-motion:reduce){.seg button{transition:none}}
+
+/* 색 정리: 강조색은 모임 색(--gc) 하나로, 빨강·초록은 금액에만 */
+:root{--gc:#00a86b;--gcSoft:color-mix(in srgb,var(--gc) 13%,var(--bg))}
+.seg button.on.in,.seg button.on.out{background:var(--gc);color:#fff}
+form[data-t=in] #saveBtn,form[data-t=out] #saveBtn{background:var(--gc);border-color:var(--gc);color:#fff}
+input:focus,select:focus{outline-color:var(--gc);border-color:var(--gc)}
+.todayBtn{border-color:var(--gc);color:var(--gc)}
+.dpBox .dpBtns button{color:var(--gc)}.dpBox .dpBtns button.delGo{color:var(--pinkInk)}
+.mpGrid button.has::after{background:var(--gc)}.mpGrid button.sel{background:var(--gc);border-color:var(--gc);color:#fff}.mpHint{color:var(--gc)}
+.dragGhost{border-color:var(--gc)}.dropInd,.dropInd::before,.chipInd,.dropTip.toast{background:var(--gc)}
+.bal{background:var(--gc)}.bar.in{background:var(--greenInk)}
+.install .btn{background:var(--gc);border-color:var(--gc)}
+.kpi.main,.tsec[data-t=in] .kpi.main{background:var(--gcSoft)}
+.mtab tr.sel td,.dtab tr.sel td{background:var(--gcSoft)}
+.day.sel{border-color:var(--gc);box-shadow:0 0 0 1px var(--gc)}
+.list li.ptot,.list li.ptot:hover,.list li.ptot.in,.list li.ptot.in:hover{background:var(--panel)}
+.fseg{border-color:var(--gc)}.fseg button.on{background:var(--gc);color:#fff}
+#dayBox{display:none!important}
 </style>
 </head>
 <body>
@@ -360,7 +378,7 @@ h1{font-size:clamp(20px,3.6vw,28px)}
   </section>
 
   <div class="foot" style="margin-top:24px">
-    <span>내역을 누르면 바로 고치거나 지울 수 있고, 길게 눌렀다 떼면 삭제, 길게 누른 채 끌면 다른 시간·날짜로 옮길 수 있어요. 위쪽 모임 이름을 길게 누르면 이름·색을 바꾸고, 길게 누른 채 옆으로 끌면 순서를 바꿀 수 있어요. <span style="opacity:.7">(앱 버전 12.11-47)</span></span>
+    <span>내역을 누르면 바로 고치거나 지울 수 있고, 길게 눌렀다 떼면 삭제, 길게 누른 채 끌면 다른 시간·날짜로 옮길 수 있어요. 위쪽 모임 이름을 길게 누르면 이름·색을 바꾸고, 길게 누른 채 옆으로 끌면 순서를 바꿀 수 있어요. <span style="opacity:.7">(앱 버전 12.11-48)</span></span>
   </div>
 </div>
 
@@ -422,7 +440,7 @@ function curGroup(){return groups.find(g=>g.id===cur)||groups[0]||null}
 function rows(){const g=curGroup();return g?entries.filter(e=>e.g===g.id).sort((a,b)=>(b.date+b.at).localeCompare(a.date+a.at)):[]}
 
 function render(){
-  const g=curGroup();document.documentElement.style.setProperty('--gc',g?gColor(g):'var(--line)');bakDot();
+  const g=curGroup();document.documentElement.style.setProperty('--gc',g?gColor(g):'#00a86b');bakDot();
   $('chips').innerHTML=groups.map(x=>{const c=gColor(x),on=g&&x.id===g.id;return `<button class="chip${on?' on':''}" data-id="${esc(x.id)}" style="${on?`background:${c};border-color:${c}`:`border-color:${c}66`}">${on?'':`<i class="cdot" style="background:${c}"></i>`}${esc(x.name)}</button>`}).join('')+(groups.length?'<button class="chip add" id="addGroup">+ 모임</button><button class="chip del" id="delGroup">− 삭제</button>':'');
   $('emptyView').hidden=!!g;$('mainView').hidden=!g||view!=='main';$('dailyView').hidden=!g||view!=='daily';$('tabs').hidden=!g;$('shareBtn').disabled=!g;
   $('xlsBtn').disabled=$('xlsAll').disabled=!g||!window.XLSX;
