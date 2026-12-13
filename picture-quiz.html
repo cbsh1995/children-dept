@@ -1,0 +1,1410 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>유년부 사진 퀴즈</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fff4d6; --bg2:#fffaeb; --panel:#ffffff; --panel-line:#ffd27a;
+  --ink:#3a2f24; --ink-soft:#7a6a58;
+  --coral:#ff6f5e; --yellow:#ffe066; --yellow-strong:#ffc928;
+  --green:#22a447; --blue:#3b82f6; --purple:#8b5cf6;
+  --frame:#fffdf7; --shadow:0 5px 0 rgba(58,47,36,.14); --done-bg:#e3f6e4; --done-line:#7cc98a;
+  --font-title:'Jua','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;
+  --font-body:'Gowun Dodum','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#1f1a2e; --bg2:#2a2340; --panel:#2f2848; --panel-line:#5b4d86;
+    --ink:#f5efe6; --ink-soft:#c3b8d6; --frame:#fffdf7; --shadow:0 5px 0 rgba(0,0,0,.35); --done-bg:#1f3a2a; --done-line:#4f9a63;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#1f1a2e; --bg2:#2a2340; --panel:#2f2848; --panel-line:#5b4d86;
+  --ink:#f5efe6; --ink-soft:#c3b8d6; --frame:#fffdf7; --shadow:0 5px 0 rgba(0,0,0,.35); --done-bg:#1f3a2a; --done-line:#4f9a63;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:var(--bg);
+  background-image:radial-gradient(circle at 10% 6%, var(--bg2) 0 130px, transparent 131px),
+                   radial-gradient(circle at 92% 26%, var(--bg2) 0 100px, transparent 101px);
+  color:var(--ink); font-family:var(--font-body); font-size:18px; line-height:1.5;
+  min-height:100vh; padding-block:12px 40px; padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px));
+}
+button,select{font-family:var(--font-title); font-size:18px; min-height:48px; min-width:48px; border-radius:14px; border:0; cursor:pointer; color:inherit; touch-action:manipulation}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:4px solid var(--yellow-strong); outline-offset:2px}
+.wrap{max-width:1200px; margin:0 auto}
+header{display:flex; flex-wrap:wrap; align-items:center; gap:10px 18px; margin-bottom:14px}
+h1{font-family:var(--font-title); font-weight:400; font-size:clamp(30px,4.6vw,48px); margin:0; letter-spacing:1px}
+h1 span{color:var(--coral)}
+.tools{display:flex; flex-wrap:wrap; gap:8px; margin-left:auto}
+.prizes{display:flex; gap:6px}
+.prizes input{width:132px; min-height:48px; font-family:var(--font-title); font-size:18px; border:3px dashed #f3b13c; border-radius:14px; padding:0 10px; background:#fff8e1; color:var(--ink)}
+.prizes input:not(:placeholder-shown){border-style:solid; background:#ffe9a8}
+.prizes input::placeholder{color:#b8892c}
+@media (max-width:600px){ .prizes{flex:1 1 100%} .prizes input{flex:1; width:0} }
+.tbtn{background:var(--panel); border:3px solid var(--panel-line); padding:0 14px; box-shadow:var(--shadow)}
+.tbtn.muted{background:var(--bg); color:var(--ink-soft); border-style:dashed}
+.tbtn.tnew{background:var(--coral); border-color:var(--coral); color:#fff; box-shadow:0 5px 0 #c94b3d}
+.tbtn:active,.big:active,.card:active{transform:translateY(3px); box-shadow:none}
+.guide{margin:0 0 12px; color:var(--ink-soft); font-size:20px}
+
+/* 점수판 */
+/* 한 번 연 번호(회색) · 정답까지 본 번호(연두) */
+.card.seen{background:#9aa3ad!important; color:#fff; box-shadow:0 7px 0 #6f7882; flex-direction:column; gap:0}
+.card.seen .tag{font-size:clamp(15px,1.8vw,20px); background:rgba(0,0,0,.22); border-radius:999px; padding:2px 12px; margin-top:4px; text-shadow:none}
+
+/* 번호판 */
+.board{display:grid; grid-template-columns:repeat(4,1fr); gap:14px}
+@media (max-width:700px){ .board{grid-template-columns:repeat(3,1fr)} }
+@media (max-width:420px){ .board{grid-template-columns:repeat(2,1fr)} }
+.card{position:relative; aspect-ratio:1/1; border-radius:24px; font-family:var(--font-title); font-size:clamp(48px,9vw,96px); color:#fff; box-shadow:0 7px 0 rgba(0,0,0,.18); display:flex; align-items:center; justify-content:center; text-shadow:0 3px 0 rgba(0,0,0,.15); overflow:hidden}
+.card:hover{filter:brightness(1.06)}
+.card.done{background:var(--done-bg)!important; border:4px solid var(--done-line); color:var(--ink); box-shadow:none; flex-direction:column; gap:2px; text-shadow:none}
+.card.done .em{font-size:clamp(40px,7vw,72px); line-height:1.1}
+.card.done img{width:58%; aspect-ratio:1/1; object-fit:cover; border-radius:14px}
+.card.done .nm{font-size:clamp(18px,2.4vw,26px)}
+.card.done .no{position:absolute; top:6px; left:12px; font-size:22px; color:var(--ink-soft)}
+.card.done .who{position:absolute; top:6px; right:8px; font-size:16px; padding:2px 10px; border-radius:999px; color:#fff}
+
+/* 문제를 여는 동안 뒤 번호판은 숨겨요(화면이 밀리지 않게) */
+html.playing .wrap{display:none}
+/* 크게 보기(화면에 꼭 맞추기) */
+html.big body{overflow-x:hidden}
+html.big .wrap{max-width:none}
+html.big .board{justify-content:center}
+html.big .frame{width:var(--fit-frame, min(66vh,92vw,640px))}
+html.big .pmain{max-width:none}
+html.big .side{padding-bottom:8px}
+html.big .side > *{flex-shrink:0}
+html.big .big{min-height:min(72px, calc(var(--fit-frame) / 5)); padding-top:2px; padding-bottom:2px}
+html.big .keys{display:none}
+
+[hidden]{display:none!important}
+/* 🌈 한눈에 보기: 분야마다 한 줄 */
+.cat.call{background:linear-gradient(90deg,#ffe3e0,#fff3c4,#dcf5e3,#dbeafe,#ede4ff); border-color:#f3c6ff}
+.cat.call[aria-pressed="true"]{background:linear-gradient(90deg,#ff8a7a,#ffcf3a,#4cc77a,#5b9bff,#a07bff); border-color:transparent; color:#fff; text-shadow:0 1px 2px rgba(0,0,0,.25)}
+.wrap:has(.board.all){max-width:1800px}
+/* 분야마다 세로 한 칸(번호 2줄씩), 분야 7개가 옆으로 */
+.board.all{display:flex; flex-direction:row; justify-content:center; align-items:flex-start; column-gap:var(--agroup,24px); --asz:72px}
+.arow{display:flex; flex-direction:column; align-items:stretch; gap:var(--agap,12px)}
+.alabel[aria-pressed="true"]{background:var(--bg2); border-width:4px}
+.alabel{min-height:52px; background:var(--panel); border:3px solid var(--panel-line); border-radius:18px; font-family:var(--font-title); font-size:clamp(16px, calc(var(--asz) * .27), 22px); line-height:1.2; padding:4px 8px; box-shadow:var(--shadow); word-break:keep-all}
+.agrid{display:grid; grid-template-columns:repeat(2, var(--asz)); gap:var(--agap,12px)}
+.board.all .card{width:var(--asz); border-radius:16px; font-size:calc(var(--asz)*.5); box-shadow:0 5px 0 rgba(0,0,0,.18)}
+.board.all .card.seen .tag{font-size:calc(var(--asz)*.17); padding:0 8px; margin-top:0}
+.board.all .card.done{padding:0}
+.board.all .card.done img{position:absolute; inset:0; width:100%; height:100%; border-radius:0; opacity:.9}
+.board.all .card.done .nm{position:absolute; left:0; right:0; bottom:0; background:rgba(255,255,255,.88); color:#3a2f24; font-size:calc(var(--asz)*.17); padding:1px 2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.board.all .card.done .no{top:2px; left:5px; font-size:calc(var(--asz)*.2); color:#fff; text-shadow:0 1px 3px rgba(0,0,0,.6); z-index:1}
+@media (max-width:899px){
+  .board.all{flex-direction:column; align-items:stretch; row-gap:14px}
+  .arow{gap:8px}
+  .alabel{flex:none; min-height:48px; text-align:left; padding:4px 14px}
+  .agrid{grid-template-columns:repeat(6, 1fr)}
+  .board.all .card{width:auto; font-size:clamp(24px,7vw,40px)}
+  .board.all .card.prize .no, .board.all .card.boom .no{position:static; font-size:20px; opacity:1; line-height:1}
+  .board.all .card.prize .bx, .board.all .card.boom .bx{display:none}
+  .board.all .card.prize .bt, .board.all .card.boom .bt{font-size:11px; line-height:1.1; padding:0 2px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; word-break:break-all}
+}
+
+/* 문제 화면 */
+#play{position:fixed; inset:0; background:var(--bg); z-index:50; display:none; overflow:auto; padding-top:calc(12px + env(safe-area-inset-top, 0px)); padding-bottom:calc(24px + env(safe-area-inset-bottom, 0px)); padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px))}
+#play.show{display:block}
+.ptop{display:flex; flex-wrap:wrap; align-items:center; gap:10px 16px; max-width:1100px; margin:0 auto 10px}
+.pcat{display:inline-block; color:#fff; border-radius:999px; padding:0 18px; margin-right:4px; box-shadow:0 4px 0 rgba(0,0,0,.15)}
+.ptop h2{font-family:var(--font-title); font-weight:400; font-size:clamp(28px,4vw,42px); margin:0}
+.steps{display:flex; gap:8px; align-items:center}
+.steps i{width:22px; height:22px; border-radius:50%; background:var(--panel); border:3px solid var(--panel-line)}
+.steps i.on{background:var(--yellow-strong); border-color:var(--yellow-strong)}
+.worth{font-family:var(--font-title); font-size:clamp(22px,3vw,30px); background:var(--panel); border:3px solid var(--panel-line); border-radius:999px; padding:2px 18px}
+.worth em{font-style:normal; color:var(--coral)}
+.pmain{display:flex; flex-wrap:wrap; gap:18px; justify-content:center; align-items:flex-start; max-width:1100px; margin:0 auto}
+.frame{width:min(66vh,92vw,640px); aspect-ratio:1/1; background:var(--frame); border:8px solid var(--yellow-strong); border-radius:28px; overflow:hidden; box-shadow:0 8px 0 rgba(0,0,0,.15); position:relative}
+.frame canvas{width:100%; height:100%; display:block}
+.lens{position:absolute; left:12px; top:10px; font-size:34px; filter:drop-shadow(0 2px 2px rgba(0,0,0,.2))}
+.side{flex:1 1 280px; max-width:420px; display:flex; flex-direction:column; gap:12px}
+.big{font-size:clamp(22px,2.8vw,28px); min-height:72px; padding:6px 18px; box-shadow:0 5px 0 rgba(0,0,0,.18); color:#fff}
+.big:disabled{opacity:.4; cursor:default; transform:none; box-shadow:none}
+.b-more{background:var(--blue)}
+.b-hint{background:var(--yellow-strong); color:#3a2f24}
+.b-ans{background:var(--coral)}
+.b-back{background:var(--panel); color:var(--ink); border:3px solid var(--panel-line)}
+.hintbox{background:var(--panel); border:3px dashed var(--yellow-strong); border-radius:18px; padding:10px 16px; font-size:22px; display:none}
+.hintbox.show{display:block}
+.answer{display:none; background:var(--panel); border:4px solid var(--green); border-radius:22px; padding:12px 18px; text-align:center}
+.answer.show{display:block; animation:pop .45s ease}
+.answer .nm{font-family:var(--font-title); font-size:clamp(40px,6vw,60px); color:var(--green); line-height:1.2}
+.answer .st{font-size:21px; margin:6px 0 4px}
+.answer .ref{font-size:17px; color:var(--ink-soft)}
+@keyframes pop{0%{transform:scale(.6); opacity:0} 70%{transform:scale(1.06)} 100%{transform:scale(1); opacity:1}}
+.keys{color:var(--ink-soft); font-size:15px; text-align:center; margin-top:10px}
+
+/* 선생님 보기 */
+dialog{border:0; border-radius:22px; padding:0; width:min(760px,calc(100vw - 24px)); max-height:calc(100vh - 32px); background:var(--panel); color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.dhead{position:sticky; top:0; background:var(--panel); padding:14px 18px; border-bottom:3px solid var(--panel-line); display:flex; align-items:center; gap:10px; z-index:1}
+.dhead h3{font-family:var(--font-title); font-weight:400; font-size:28px; margin:0; flex:1}
+.dbody{padding:12px 18px 18px}
+.dbody p{margin:6px 0 12px; color:var(--ink-soft); font-size:17px}
+
+/* 선생님 보기: 움직이는 창 */
+#dlg{position:fixed; inset:auto; margin:0; left:12px; top:12px; z-index:60; width:min(1000px,calc(100vw - 24px)); height:auto; max-height:calc(100vh - 24px); overflow:auto; resize:both; min-width:300px; min-height:120px; border:3px solid var(--panel-line); box-shadow:0 14px 40px rgba(0,0,0,.35)}
+#dlg .dhead{cursor:move; touch-action:none; user-select:none}
+#dlg .dhead .grip{font-size:15px; color:var(--ink-soft); font-family:inherit; flex:0 1 auto}
+#dlg.mini{height:auto!important; resize:none; overflow:hidden}
+#dlg.mini .dbody{display:none}
+@media (max-width:600px){ #dlg .dhead .grip{display:none} }
+.dsub{font-family:var(--font-title); font-weight:400; font-size:24px; margin:10px 0 0}
+.keygrid .ksec{grid-column:1/-1; margin:6px 0 -4px}
+.key.kboom{background:#eceef2; border-color:#9aa0ab}
+.kbx{aspect-ratio:4/3; display:flex; align-items:center; justify-content:center; font-size:64px}
+.ti.tb b, .ti.tb{color:#ff5a4e}
+.key.kprize{background:#fff3c4; border-color:#ffb020}
+.ti.tp, .ti.tp b{color:#d98a00; font-weight:700}
+.key.on{border-color:var(--coral); box-shadow:0 0 0 4px rgba(255,111,94,.35)}
+.tl{display:flex; gap:10px; align-items:flex-start; padding:8px 10px; border-radius:12px; margin-bottom:6px; border:2px solid transparent}
+.tl.now{border-color:var(--cc); background:rgba(255,255,255,.6)}
+.tc{flex:0 0 136px; white-space:nowrap; font-family:var(--font-title); font-size:19px; color:var(--cc)}
+.tis{display:flex; flex-wrap:wrap; gap:4px 14px; font-size:18px}
+.ti b{color:var(--cc); margin-right:2px}
+.ti.td{opacity:.55; text-decoration:line-through}
+.keygrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:12px; margin-bottom:18px}
+.key{position:relative; background:var(--bg); border:3px solid var(--panel-line); border-radius:16px; overflow:hidden; display:flex; flex-direction:column}
+.key.done{border-color:var(--done-line)}
+.key img{width:100%; aspect-ratio:4/3; object-fit:cover; display:block; background:var(--frame)}
+.key .kno{position:absolute; top:6px; left:6px; min-width:38px; height:38px; border-radius:19px; background:var(--coral); color:#fff; font-family:var(--font-title); font-size:24px; display:flex; align-items:center; justify-content:center; padding:0 6px; box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.key .knm{font-size:21px; font-weight:700; text-align:center; padding:8px 6px 2px}
+.key .kst{font-size:14px; text-align:center; color:var(--ink-soft); padding:0 6px 8px}
+#ask{width:min(460px,calc(100vw - 32px))}
+#ask .dbody{text-align:center; font-size:22px; padding:22px 20px}
+#ask .row{display:flex; gap:10px; justify-content:center; margin-top:16px}
+#ask .row button{flex:1; min-height:60px; font-size:22px}
+#askYes{background:var(--coral); color:#fff}
+#shuf{width:min(480px,calc(100vw - 32px))}
+#shuf .dbody{display:flex; flex-direction:column; gap:12px; padding:22px 20px}
+.shq{font-family:var(--font-title); font-size:28px; text-align:center}
+.shp{text-align:center; margin:0 0 4px!important}
+.shb{background:var(--coral)}
+.shall{background:var(--blue)}
+#askNo{background:var(--bg); border:3px solid var(--panel-line)}
+/* 분야 고르기 */
+.cats{display:flex; flex-wrap:wrap; gap:10px; margin-bottom:14px}
+.cat{background:var(--panel); border:3px solid var(--panel-line); padding:4px 16px; font-size:clamp(19px,2.2vw,23px); min-height:56px; box-shadow:var(--shadow)}
+.cat .cnt{font-family:var(--font-body); font-size:15px; color:var(--ink-soft); margin-left:6px}
+.cat[aria-pressed="true"]{background:var(--yellow-strong); border-color:var(--yellow-strong); color:#3a2f24}
+.cat[aria-pressed="true"] .cnt{color:#5b4a2e}
+.cat:active{transform:translateY(3px); box-shadow:none}
+.card.empty{background:var(--panel)!important; border:4px dashed var(--panel-line); color:var(--ink-soft); font-size:20px; box-shadow:none; flex-direction:column; text-shadow:none}
+.foot{text-align:center; margin:18px 0 4px}
+.linkbtn{background:none; border:0; box-shadow:none; color:var(--ink-soft); font-size:15px; min-height:40px; text-decoration:underline; padding:0 8px}
+html.big .foot{display:none}
+.credits{font-size:15px; color:var(--ink-soft); line-height:1.6}
+.credits li{margin-bottom:6px; word-break:break-word}
+.credits a{color:inherit}
+/* 꽝 */
+.card.boom{background:#5b5f6b!important; color:#fff; box-shadow:0 7px 0 #3d4049; flex-direction:column; gap:0; text-shadow:none}
+.card.boom .no{position:absolute; top:6px; left:12px; font-size:22px; opacity:.8}
+.card.boom .bx{font-size:.62em; line-height:1}
+.card.boom .bt{font-size:.42em; line-height:1.1}
+.board.all .card.boom .no{font-size:calc(var(--asz)*.2); top:2px; left:6px}
+#boom{position:fixed; inset:0; z-index:85; display:none; align-items:center; justify-content:center; background:rgba(30,20,40,.6); padding:16px}
+#boom.show{display:flex}
+.boomBox{background:var(--panel); border:6px solid #ff5a4e; border-radius:32px; padding:24px 36px 28px; text-align:center; max-width:520px; width:100%; animation:boomIn .5s cubic-bezier(.2,1.6,.4,1), shake .5s .45s}
+.boomNo{display:inline-block; color:#fff; font-family:var(--font-title); font-size:24px; border-radius:999px; padding:2px 18px}
+.boomEm{font-size:clamp(90px,22vw,150px); line-height:1.1; margin-top:6px}
+.boomT{font-family:var(--font-title); font-size:clamp(64px,16vw,110px); color:#ff5a4e; line-height:1; text-shadow:0 5px 0 rgba(0,0,0,.12)}
+.boomS{font-size:22px; margin:10px 0 18px; color:var(--ink)}
+#boomOk{background:#ff5a4e; width:100%}
+@keyframes boomIn{0%{transform:scale(.2) rotate(-12deg); opacity:0} 100%{transform:scale(1) rotate(0); opacity:1}}
+@keyframes shake{0%,100%{transform:translateX(0)} 20%{transform:translateX(-14px) rotate(-3deg)} 40%{transform:translateX(12px) rotate(3deg)} 60%{transform:translateX(-8px)} 80%{transform:translateX(6px)}}
+@media (prefers-reduced-motion: reduce){ .boomBox{animation:none} }
+/* 상 */
+.card.prize{background:linear-gradient(135deg,#ffd54a,#ffb020)!important; color:#5a3a00; box-shadow:0 7px 0 #d48a00; flex-direction:column; gap:0; text-shadow:none; border:3px solid #fff3b0}
+.card.prize .no{position:absolute; top:6px; left:12px; font-size:22px; opacity:.8}
+.card.prize .bx{font-size:.5em; line-height:1}
+.card.prize .bt{font-size:clamp(14px,.26em,28px); line-height:1.15; padding:0 4px; word-break:keep-all; overflow:hidden; max-width:100%}
+.board.all .card.prize .no{font-size:calc(var(--asz)*.2); top:2px; left:6px}
+.board.all .card.prize .bt{font-size:calc(var(--asz)*.2)}
+#prize{position:fixed; inset:0; z-index:85; display:none; align-items:center; justify-content:center; background:rgba(60,40,0,.55); padding:16px}
+#prize.show{display:flex}
+.prizeBox{background:var(--panel); border:6px solid #ffc928; border-radius:32px; padding:24px 36px 28px; text-align:center; max-width:560px; width:100%; animation:prizeIn .6s cubic-bezier(.2,1.6,.4,1); box-shadow:0 0 0 10px rgba(255,201,40,.35), 0 20px 60px rgba(0,0,0,.3)}
+.prizeEm{font-size:clamp(80px,20vw,130px); line-height:1.1; margin-top:6px; animation:bounce 1s .5s infinite}
+.prizeH{font-family:var(--font-title); font-size:clamp(30px,7vw,44px); color:#e08a00}
+.prizeT{font-family:var(--font-title); font-size:clamp(48px,13vw,96px); color:#ff6f5e; line-height:1.1; margin:4px 0 18px; word-break:keep-all; text-shadow:0 5px 0 rgba(0,0,0,.1)}
+#prizeOk{background:#ffb020; color:#3a2f24; width:100%}
+#prize.bigp .prizeBox{border-color:#ff6f5e; background:linear-gradient(180deg,#fffdf2,#ffe9b0); box-shadow:0 0 0 10px rgba(255,111,94,.35), 0 0 60px 20px rgba(255,201,40,.6); animation:prizeIn .6s cubic-bezier(.2,1.6,.4,1), glow 1.2s .6s infinite alternate}
+#prize.bigp .prizeH{color:#ff3d6e}
+#prize.bigp .prizeEm::after{content:"✨"; font-size:.5em; vertical-align:top}
+@keyframes glow{from{box-shadow:0 0 0 10px rgba(255,111,94,.35), 0 0 40px 10px rgba(255,201,40,.5)} to{box-shadow:0 0 0 16px rgba(255,111,94,.2), 0 0 90px 30px rgba(255,201,40,.8)}}
+@keyframes prizeIn{0%{transform:scale(.2) rotate(10deg); opacity:0} 100%{transform:scale(1) rotate(0); opacity:1}}
+@keyframes bounce{0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)}}
+@media (prefers-reduced-motion: reduce){ .prizeBox,.prizeEm{animation:none} }
+#toast{position:fixed; left:50%; bottom:24px; transform:translateX(-50%); background:#3a2f24; color:#fff; font-family:var(--font-title); font-size:22px; padding:12px 22px; border-radius:999px; box-shadow:0 6px 20px rgba(0,0,0,.25); z-index:90; display:none; max-width:calc(100vw - 32px); text-align:center}
+#toast.show{display:block}
+.confetti{position:fixed; top:-60px; font-size:34px; z-index:88; pointer-events:none; animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🔍 사진 <span>퀴즈</span></h1>
+    <div class="tools">
+      <button class="tbtn tnew" id="btnShuffle">🎲 새판짜기</button>
+      <div class="prizes" role="group" aria-label="상 적기 (분야마다 한 번호에 숨어요)">
+        <input type="text" id="prz0" maxlength="14" placeholder="🎁 상 1 (1곳)" aria-label="상 1, 전체에 1곳">
+        <input type="text" id="prz1" maxlength="14" placeholder="🎁 상 2 (2곳)" aria-label="상 2, 전체에 2곳">
+        <input type="text" id="prz2" maxlength="14" placeholder="🎁 상 3 (4곳)" aria-label="상 3, 전체에 4곳">
+      </div>
+      <button class="tbtn" id="btnTeacher">👀 선생님 보기</button>
+      <button class="tbtn" id="btnFull">⛶ 크게 보기</button>
+      <button class="tbtn" id="btnBomb">💥 꽝 1개</button>
+      <button class="tbtn" id="btnSound" aria-pressed="true">🔊 소리 켜짐</button>
+      <button class="tbtn" id="btnTheme" aria-label="밝게/어둡게">🌓</button>
+    </div>
+  </header>
+  <div class="cats" id="cats" role="group" aria-label="분야 고르기"></div>
+  <p class="guide">번호를 누르면 아주아주 가까이 찍은 사진이 나와요. 무엇일까요? 한 번 연 번호는 <b>회색</b>, 정답을 본 번호는 <b>연두색</b>이 돼요.</p>
+  <div class="board" id="board"></div>
+  <p class="foot"><button class="linkbtn" id="btnCredits">📷 사진 출처</button></p>
+</div>
+
+<!-- 문제 화면 -->
+<div id="play" role="dialog" aria-modal="true" aria-labelledby="pTitle">
+  <div class="ptop">
+    <h2 id="pTitle">1번 사진</h2>
+    <div class="steps" id="steps"></div>
+    <div class="worth" id="worth"></div>
+  </div>
+  <div class="pmain">
+    <div class="frame"><canvas id="cv"></canvas><span class="lens" id="lens">🔍</span></div>
+    <div class="side">
+      <button class="big b-more" id="bMore">🔎 조금 더 넓게 보기</button>
+      <button class="big b-hint" id="bHint">💡 힌트 보기</button>
+      <div class="hintbox" id="hintbox"></div>
+      <button class="big b-ans" id="bAns">🎉 정답 보기</button>
+      <div class="answer" id="answer"><div class="nm" id="aName"></div><div class="st" id="aStory"></div><div class="ref" id="aRef"></div></div>
+      <button class="big b-back" id="bBack">◀ 번호판으로</button>
+      <div class="keys">키보드: 스페이스 = 더 넓게 · 엔터 = 정답 · Esc = 돌아가기</div>
+    </div>
+  </div>
+</div>
+
+<!-- 선생님 보기 -->
+<dialog id="dlg">
+  <div class="dhead" id="dHead"><h3>👀 선생님 보기</h3><span class="grip">✋ 여기를 잡고 옮기세요</span><button class="tbtn" id="dMini">➖ 작게</button><button class="tbtn" id="dClose">닫기</button></div>
+  <div class="dbody">
+    <h4 class="dsub" id="keyTitle">🔑 지금 번호판 정답</h4>
+    <p>아이들 몰래 보세요! 번호를 누르면 그 분야 정답이 여기에 나와요.</p>
+    <div class="keygrid" id="keyGrid"></div>
+    <h4 class="dsub">📝 모든 분야 정답</h4>
+    <div class="ktext" id="keyText"></div>
+  </div>
+</dialog>
+<dialog id="credDlg">
+  <div class="dhead"><h3>📷 사진 출처</h3><button class="tbtn" id="credClose">닫기</button></div>
+  <div class="dbody"><p>사진은 위키미디어 공용(Wikimedia Commons)의 자유 이용 사진이에요. 찍은 분과 이용 조건은 아래와 같아요.</p><ol class="credits" id="credList"></ol></div>
+</dialog>
+<dialog id="shuf"><div class="dbody">
+  <div class="shq">🎲 어떻게 새판을 짤까요?</div>
+  <p class="shp">새판을 짜면 사진 12장이 모두 새 사진으로 바뀌고, 회색·연두색 표시도 지워져요.</p>
+  <button class="big shb" id="shufOne">이 분야만</button>
+  <button class="big shb shall" id="shufAll">🌈 모든 분야 다</button>
+  <button class="big b-back" id="shufNo">그만두기</button>
+</div></dialog>
+<dialog id="ask"><div class="dbody"><div id="askMsg"></div><div class="row"><button id="askNo">아니요</button><button id="askYes">네, 할게요</button></div></div></dialog>
+<div id="boom" role="alertdialog" aria-labelledby="boomT" aria-modal="true">
+  <div class="boomBox">
+    <div class="boomNo" id="boomNo">동물 3번</div>
+    <div class="boomEm">💥</div>
+    <div class="boomT" id="boomT">꽝!</div>
+    <div class="boomS">아쉬워요~ 다음 번호를 골라 보세요!</div>
+    <button class="big" id="boomOk">이건 아닌데ㅠ</button>
+  </div>
+</div>
+<div id="prize" role="alertdialog" aria-labelledby="prizeT" aria-modal="true">
+  <div class="prizeBox">
+    <div class="boomNo" id="prizeNo">동물 3번</div>
+    <div class="prizeEm">🎁</div>
+    <div class="prizeH">축하해요!</div>
+    <div class="prizeT" id="prizeT">사탕</div>
+    <button class="big" id="prizeOk">우와~ 이거지!!</button>
+  </div>
+</div>
+<div id="toast" role="status"></div>
+
+<script>
+/* ===== 사진 창고 =====
+   분야(cat)마다 12장. name: 정답, clue: 힌트(정답을 말하지 않음), story: 정답 뒤 한마디, ref: 성경 위치
+   사진 파일은 quiz-photos 폴더에 있어요(파일 이름 = id.jpg). */
+const CATS = [
+ {id:"animal", label:"🐶 동물", items:[
+  {id:"dog", name:"강아지", clue:"'멍멍!' 하고 짖어요. 사람과 아주 친해요.", story:"강아지는 코로 냄새를 아주 잘 맡아요."},
+  {id:"cat", name:"고양이", clue:"'야옹~' 하고 울어요.", story:"고양이는 어두운 곳에서도 잘 봐요."},
+  {id:"elephant", name:"코끼리", clue:"코가 아주아주 길어요.", story:"땅 위에 사는 동물 중에서 가장 커요."},
+  {id:"giraffe", name:"기린", clue:"목이 아주 길어요.", story:"높은 나무에 달린 잎도 쉽게 먹을 수 있어요."},
+  {id:"zebra", name:"얼룩말", clue:"검은색과 흰색 줄무늬가 있어요.", story:"줄무늬 모양이 얼룩말마다 조금씩 달라요."},
+  {id:"penguin", name:"펭귄", clue:"날지 못하는 새예요. 뒤뚱뒤뚱 걸어요.", story:"날개로 물속에서 헤엄을 아주 잘 쳐요."},
+  {id:"turtle", name:"거북이", clue:"단단한 등껍질이 있어요.", story:"바다거북은 바닷가 모래밭에 알을 낳아요."},
+  {id:"panda", name:"판다", clue:"대나무를 아주 좋아해요.", story:"하루 중 아주 많은 시간을 먹는 데 써요."},
+  {id:"tiger", name:"호랑이", clue:"주황색 털에 검은 줄무늬가 있어요.", story:"우리나라 옛이야기에 자주 나오는 동물이에요."},
+  {id:"rabbit", name:"토끼", clue:"귀가 길고 깡충깡충 뛰어요.", story:"풀과 채소를 오물오물 잘 먹어요."},
+  {id:"monkey", name:"원숭이", clue:"나무를 잘 타요.", story:"손과 발로 나뭇가지를 꼭 잡을 수 있어요."},
+  {id:"pig", name:"돼지", clue:"'꿀꿀' 하고 울어요.", story:"코가 동글납작하고 냄새를 잘 맡아요."},
+  {id:"bear", name:"곰", clue:"덩치가 크고 겨울에는 겨울잠을 자요.", story:"곰은 꿀과 물고기를 좋아해요."},
+  {id:"fox", name:"여우", clue:"꼬리가 복슬복슬하고 귀가 뾰족해요.", story:"옛이야기에서는 꾀가 많은 동물로 나와요."},
+  {id:"squirrel", name:"다람쥐", clue:"도토리를 볼에 가득 넣고 다녀요.", story:"겨울을 나려고 먹이를 땅에 숨겨 두어요."},
+  {id:"koala", name:"코알라", clue:"나무를 꼭 껴안고 하루 종일 잠을 많이 자요.", story:"호주에 살고 유칼립투스 잎을 먹어요."},
+  {id:"kangaroo", name:"캥거루", clue:"뒷다리로 껑충껑충 뛰어요.", story:"엄마 배 주머니에 아기를 넣고 다녀요."},
+  {id:"hippo", name:"하마", clue:"입이 아주 크고 물속에 있는 걸 좋아해요.", story:"덩치는 크지만 물속에서 오래 숨을 참을 수 있어요."},
+  {id:"crocodile", name:"악어", clue:"입이 길고 이빨이 뾰족뾰족해요.", story:"물가에서 햇볕을 쬐며 쉬기를 좋아해요."},
+  {id:"owl", name:"부엉이", clue:"눈이 크고 밤에 깨어 있는 새예요.", story:"고개를 뒤쪽까지 빙그르르 돌릴 수 있어요."},
+  {id:"parrot", name:"앵무새", clue:"알록달록 예쁜 새예요. 사람 말을 따라 해요.", story:"부리가 단단해서 딱딱한 열매도 깨 먹어요."},
+  {id:"cow", name:"소", clue:"'음매~' 하고 울어요.", story:"우리가 마시는 우유를 줘요."},
+  {id:"horse", name:"말", clue:"'히히힝!' 하고 울고 아주 빨리 달려요.", story:"옛날 사람들은 이 동물을 타고 먼 길을 다녔어요."},
+  {id:"hedgehog", name:"고슴도치", clue:"등에 뾰족뾰족한 가시가 있어요.", story:"무서우면 몸을 공처럼 동그랗게 말아요."}]},
+ {id:"food", label:"🍔 음식", items:[
+  {id:"gimbap", name:"김밥", clue:"소풍 갈 때 도시락으로 많이 싸 가요.", story:"밥과 여러 가지 재료를 돌돌 말아 만들어요."},
+  {id:"pizza", name:"피자", clue:"동그랗게 굽고 세모로 잘라 먹어요.", story:"위에 올린 치즈가 쭉쭉 늘어나요."},
+  {id:"hamburger", name:"햄버거", clue:"동그란 빵 사이에 고기와 채소를 넣어요.", story:"두 손으로 꼭 잡고 먹어요."},
+  {id:"tteokbokki", name:"떡볶이", clue:"빨갛고 매콤한 길쭉한 음식이에요.", story:"떡과 어묵을 고추장 양념에 볶아 만들어요."},
+  {id:"ramen", name:"라면", clue:"꼬불꼬불한 면을 끓여 먹어요.", story:"뜨거우니까 후후 불어서 먹어요."},
+  {id:"icecream", name:"아이스크림", clue:"차갑고 달콤해요. 여름에 인기 최고!", story:"빨리 안 먹으면 녹아서 흘러내려요."},
+  {id:"donut", name:"도넛", clue:"가운데 구멍이 뚫린 달콤한 빵이에요.", story:"기름에 튀겨서 만들어요."},
+  {id:"cake", name:"케이크", clue:"생일에 초를 꽂아요.", story:"생일 축하 노래를 부르고 촛불을 후~ 불어요."},
+  {id:"dumpling", name:"만두", clue:"얇은 피 안에 고기와 채소를 넣어 빚어요.", story:"설날에 만둣국으로도 먹어요."},
+  {id:"chicken", name:"치킨", clue:"바삭바삭하게 튀긴 고기예요.", story:"닭고기를 튀겨서 만들어요."},
+  {id:"egg", name:"계란프라이", clue:"하얀 테두리 가운데 노란 동그라미가 있어요.", story:"프라이팬에 달걀을 깨뜨려 익혀요."},
+  {id:"bibimbap", name:"비빔밥", clue:"밥 위에 여러 가지 나물을 올려요.", story:"쓱쓱 비벼서 먹는 우리나라 음식이에요."},
+  {id:"hotdog", name:"핫도그", clue:"길쭉한 빵 사이에 소시지를 넣어요.", story:"케첩이나 머스터드를 뿌려 먹어요."},
+  {id:"jajangmyeon", name:"짜장면", clue:"까만 소스를 면에 비벼 먹어요.", story:"이사하는 날 많이 시켜 먹는 음식이에요."},
+  {id:"cookie", name:"쿠키", clue:"바삭하고 달콤한 과자예요. 초콜릿 칩이 콕콕!", story:"오븐에 구워서 만들어요."},
+  {id:"pancake", name:"팬케이크", clue:"동글납작한 빵을 여러 장 쌓고 시럽을 뿌려요.", story:"프라이팬에 노릇노릇 구워요."},
+  {id:"fries", name:"감자튀김", clue:"길쭉하게 썰어 바삭하게 튀겼어요.", story:"햄버거와 같이 많이 먹어요."},
+  {id:"sandwich", name:"샌드위치", clue:"식빵 사이에 채소와 햄을 넣어요.", story:"소풍 도시락으로도 좋아요."},
+  {id:"sushi", name:"초밥", clue:"작은 밥 덩이 위에 생선을 올려요.", story:"일본에서 시작된 음식이에요."},
+  {id:"tteokguk", name:"떡국", clue:"설날 아침에 먹어요. 하얀 떡이 동동!", story:"이것을 먹으면 한 살 더 먹는다고 해요."},
+  {id:"bungeoppang", name:"붕어빵", clue:"물고기 모양 빵 안에 팥이 들어 있어요.", story:"추운 겨울 길거리에서 많이 팔아요."},
+  {id:"hotteok", name:"호떡", clue:"납작하게 구운 빵 안에 달콤한 꿀이 있어요.", story:"뜨거운 꿀이 흘러나오니 조심해서 먹어요."},
+  {id:"kimchi", name:"김치", clue:"빨갛고 매콤한 배추 반찬이에요.", story:"김장 날 온 가족이 모여 함께 담가요."},
+  {id:"lollipop", name:"막대사탕", clue:"막대에 꽂힌 동그랗고 달콤한 사탕이에요.", story:"먹고 나면 꼭 이를 닦아요."}]},
+ {id:"fruit", label:"🍎 과일·채소", items:[
+  {id:"apple", name:"사과", clue:"빨갛고 동그래요. 아삭아삭해요."},
+  {id:"banana", name:"바나나", clue:"노랗고 길쭉해요. 껍질을 벗겨 먹어요."},
+  {id:"strawberry", name:"딸기", clue:"빨간 열매 겉에 작은 씨가 콕콕 박혀 있어요."},
+  {id:"pumpkin", name:"호박", clue:"주황색이고 크고 둥글어요. 가을에 많이 봐요."},
+  {id:"cherry", name:"체리", clue:"작고 빨간 열매에 긴 꼭지가 달려 있어요."},
+  {id:"pineapple", name:"파인애플", clue:"겉은 까칠까칠, 머리에 뾰족한 잎이 있어요."},
+  {id:"tangerine", name:"귤", clue:"겨울에 많이 먹는 주황색 과일이에요."},
+  {id:"carrot", name:"당근", clue:"주황색이고 길쭉해요. 토끼가 좋아해요."},
+  {id:"broccoli", name:"브로콜리", clue:"작은 초록 나무처럼 생긴 채소예요."},
+  {id:"corn", name:"옥수수", clue:"노란 알갱이가 줄줄이 붙어 있어요."},
+  {id:"tomato", name:"토마토", clue:"빨갛고 동그래요. 케첩을 만들 때 써요."},
+  {id:"persimmon", name:"감", clue:"가을에 주황색으로 익어요. 말리면 곶감이 돼요."},
+  {id:"lemon", name:"레몬", clue:"노랗고 아주아주 시어요.", story:"레몬즙을 짜서 음료를 만들어요."},
+  {id:"orange", name:"오렌지", clue:"주황색이고 껍질이 두꺼운 새콤달콤한 과일이에요.", story:"주스로 많이 만들어 마셔요."},
+  {id:"pear", name:"배", clue:"동그랗고 즙이 많은 가을 과일이에요.", story:"추석에 차례상에도 올라가요."},
+  {id:"cucumber", name:"오이", clue:"초록색이고 길쭉해요. 겉에 작은 돌기가 있어요.", story:"아삭아삭 시원해서 여름에 많이 먹어요."},
+  {id:"eggplant", name:"가지", clue:"보라색이고 길쭉한 채소예요.", story:"나물로 무쳐 먹어요."},
+  {id:"potato", name:"감자", clue:"땅속에서 자라고 동글동글해요.", story:"쪄 먹고, 볶아 먹고, 튀겨 먹어요."},
+  {id:"onion", name:"양파", clue:"껍질을 벗기면 눈물이 나요.", story:"익히면 달콤해져요."},
+  {id:"chili", name:"고추", clue:"빨갛거나 초록색이고 맵다!", story:"말려서 빻으면 고춧가루가 돼요."},
+  {id:"cabbage", name:"양배추", clue:"잎이 겹겹이 동그랗게 싸여 있어요.", story:"샐러드나 볶음으로 먹어요."},
+  {id:"paprika", name:"파프리카", clue:"빨강, 노랑, 초록 색깔이 예쁜 채소예요.", story:"맵지 않고 아삭아삭 달콤해요."},
+  {id:"sweetpotato", name:"고구마", clue:"껍질은 자주색, 속은 노란색이에요.", story:"겨울에 군고구마로 먹으면 맛있어요."},
+  {id:"chestnut", name:"밤", clue:"가시 돋친 껍질 속에 반들반들한 열매가 있어요.", story:"구워 먹으면 군밤이 돼요."}]},
+ {id:"vehicle", label:"🚗 탈것", items:[
+  {id:"car", name:"자동차", clue:"바퀴가 네 개, 가족이 함께 타고 다녀요."},
+  {id:"bus", name:"버스", clue:"많은 사람이 함께 타요. 정류장에서 기다려요."},
+  {id:"train", name:"기차", clue:"긴 칸들이 줄줄이 이어져 철길 위를 달려요."},
+  {id:"airplane", name:"비행기", clue:"큰 날개가 있고 하늘을 날아요."},
+  {id:"ship", name:"배", clue:"바다 위에 떠서 사람과 짐을 실어 날라요."},
+  {id:"bicycle", name:"자전거", clue:"바퀴가 두 개, 페달을 밟아 움직여요."},
+  {id:"helicopter", name:"헬리콥터", clue:"머리 위 날개가 빙글빙글 돌아요."},
+  {id:"firetruck", name:"소방차", clue:"불이 나면 '삐뽀삐뽀' 달려가요."},
+  {id:"motorcycle", name:"오토바이", clue:"바퀴 두 개에 엔진이 있어 부릉부릉 달려요."},
+  {id:"tractor", name:"트랙터", clue:"농부 아저씨가 밭을 갈 때 타요."},
+  {id:"balloon", name:"열기구", clue:"커다란 풍선 아래 바구니에 사람이 타요."},
+  {id:"excavator", name:"굴착기(포클레인)", clue:"큰 팔로 땅을 파요. 공사장에서 볼 수 있어요."},
+  {id:"subway", name:"지하철", clue:"땅속 굴을 달리는 기차예요.", story:"많은 사람이 출근하고 학교 갈 때 타요."},
+  {id:"taxi", name:"택시", clue:"손을 들어 부르면 서고, 돈을 내고 타요.", story:"지붕 위에 표시등이 있어요."},
+  {id:"ambulance", name:"구급차", clue:"아픈 사람을 병원으로 빨리 데려가요.", story:"사이렌이 울리면 길을 비켜 줘요."},
+  {id:"policecar", name:"경찰차", clue:"경찰관이 타고 우리 동네를 지켜요.", story:"지붕 위에 빨간불, 파란불이 번쩍여요."},
+  {id:"truck", name:"트럭", clue:"뒤쪽에 짐을 싣는 자동차예요.", story:"무거운 물건을 실어 날라요."},
+  {id:"submarine", name:"잠수함", clue:"바닷속 깊이 들어가서 다녀요.", story:"물 위로 올라올 수도 있어요."},
+  {id:"rocket", name:"로켓", clue:"불을 뿜으며 우주로 날아가요.", story:"우주인과 인공위성을 우주로 데려가요."},
+  {id:"sailboat", name:"요트", clue:"하얀 돛에 바람을 받아 바다를 달려요.", story:"바람이 세게 불수록 빨리 가요."},
+  {id:"dumptruck", name:"덤프트럭", clue:"짐칸을 들어 올려 흙을 와르르 쏟아요.", story:"공사장에서 흙과 모래를 날라요."},
+  {id:"canoe", name:"카누", clue:"노를 저어 강을 다니는 작은 배예요.", story:"가볍고 길쭉해서 물 위를 미끄러지듯 가요."},
+  {id:"schoolbus", name:"스쿨버스", clue:"노란색이고 아이들을 학교에 태워 줘요.", story:"미국에서는 이 노란 버스로 학교에 많이 가요."},
+  {id:"towtruck", name:"견인차", clue:"고장 난 자동차를 끌고 가요.", story:"사고가 나면 도와주러 와요."}]},
+ {id:"thing", label:"✏️ 물건", items:[
+  {id:"pencil", name:"색연필", clue:"여러 가지 색으로 그림을 칠해요."},
+  {id:"scissors", name:"가위", clue:"종이를 싹둑싹둑 잘라요."},
+  {id:"clock", name:"시계", clue:"지금 몇 시인지 알려 줘요. 째깍째깍."},
+  {id:"umbrella", name:"우산", clue:"비 오는 날 펴서 써요."},
+  {id:"glasses", name:"안경", clue:"눈이 잘 보이게 도와줘요."},
+  {id:"sneakers", name:"운동화", clue:"발에 신고 신나게 뛰어요."},
+  {id:"key", name:"열쇠", clue:"문을 열고 잠가요."},
+  {id:"cup", name:"컵", clue:"물이나 우유를 담아 마셔요."},
+  {id:"toothbrush", name:"칫솔", clue:"밥 먹고 나서 이를 닦아요."},
+  {id:"soccerball", name:"축구공", clue:"발로 차서 골대에 넣어요."},
+  {id:"backpack", name:"가방", clue:"등에 메고 학교에 가요."},
+  {id:"spoon", name:"숟가락", clue:"밥과 국을 떠먹어요."},
+  {id:"eraser", name:"지우개", clue:"틀린 글씨를 쓱쓱 지워요."},
+  {id:"crayon", name:"크레파스", clue:"여러 가지 색으로 그림을 그려요."},
+  {id:"toyballoon", name:"풍선", clue:"바람을 불어 넣으면 커져요. 생일 파티에 있어요."},
+  {id:"book", name:"책", clue:"글과 그림이 있어서 읽어요. 성경도 이것이에요!"},
+  {id:"chair", name:"의자", clue:"앉을 때 써요."},
+  {id:"hammer", name:"망치", clue:"못을 탕탕 박아요."},
+  {id:"glove", name:"장갑", clue:"추운 날 손에 껴요."},
+  {id:"chopsticks", name:"젓가락", clue:"두 개가 짝이에요. 반찬을 집어 먹어요."},
+  {id:"candle", name:"양초", clue:"불을 붙이면 환하게 빛나요."},
+  {id:"teddy", name:"곰인형", clue:"푹신푹신하고 안고 자면 좋아요."},
+  {id:"globe", name:"지구본", clue:"우리가 사는 땅을 동그랗게 만들어 놓았어요."},
+  {id:"hat", name:"모자", clue:"머리에 써서 햇볕을 가려요."}]},
+ {id:"nature", label:"🌻 자연", items:[
+  {id:"sunflower", name:"해바라기", clue:"해를 닮은 크고 노란 꽃이에요."},
+  {id:"cactus", name:"선인장", clue:"가시가 있고 사막에서도 잘 자라요."},
+  {id:"waterfall", name:"폭포", clue:"높은 곳에서 물이 콸콸 떨어져요."},
+  {id:"mapleleaf", name:"단풍잎", clue:"가을이 되면 빨갛고 노랗게 물드는 잎이에요."},
+  {id:"acorn", name:"도토리", clue:"다람쥐가 좋아하는 나무 열매예요."},
+  {id:"pinecone", name:"솔방울", clue:"소나무에 달리는 갈색 열매예요."},
+  {id:"moon", name:"달", clue:"밤하늘에 떠서 모양이 조금씩 바뀌어요.", story:"하나님이 세상을 만드신 넷째 날, 해와 달과 별들을 만드셨어요.", ref:"창세기 1장"},
+  {id:"mushroom", name:"버섯", clue:"작은 우산처럼 생겼어요. 숲속 그늘에서 자라요."},
+  {id:"dandelion", name:"민들레", clue:"봄에 길가에 피는 작은 노란 꽃이에요. 나중에 하얀 홀씨가 돼요."},
+  {id:"volcano", name:"화산", clue:"산꼭대기에서 뜨거운 불덩이와 연기가 나와요."},
+  {id:"snowflake", name:"눈 결정", clue:"겨울 하늘에서 내려와요. 모양이 모두 달라요."},
+  {id:"rose", name:"장미", clue:"향기가 좋은 꽃이에요. 줄기에 가시가 있어요."},
+  {id:"tulip", name:"튤립", clue:"봄에 피는 꽃이에요. 컵처럼 생겼어요."},
+  {id:"lotus", name:"연꽃", clue:"연못에 피는 분홍색 꽃이에요."},
+  {id:"cherryblossom", name:"벚꽃", clue:"봄에 나무 가득 하얗고 분홍빛으로 피어요."},
+  {id:"clover", name:"네잎클로버", clue:"잎이 네 장이에요. 찾기 어려워요!"},
+  {id:"desert", name:"사막", clue:"모래가 끝없이 펼쳐져 있고 아주 더워요."},
+  {id:"iceberg", name:"빙산", clue:"바다에 둥둥 떠 있는 커다란 얼음이에요."},
+  {id:"lightning", name:"번개", clue:"비 오는 날 하늘에서 번쩍! 하고 빛나요."},
+  {id:"icicle", name:"고드름", clue:"겨울에 처마 끝에 뾰족하게 얼어 매달려요."},
+  {id:"snowman", name:"눈사람", clue:"겨울에 눈을 굴려서 만들어요."},
+  {id:"bamboo", name:"대나무", clue:"마디가 있고 곧고 높이 자라요. 판다가 좋아해요."},
+  {id:"aurora", name:"오로라", clue:"아주 추운 곳 밤하늘에 초록빛 커튼처럼 흔들려요."},
+  {id:"sunrise", name:"해돋이", clue:"아침에 해가 떠오르는 모습이에요.", story:"하나님이 세상을 만드신 넷째 날, 해와 달과 별들을 만드셨어요.", ref:"창세기 1장"}]},
+ {id:"bible", label:"📖 성경 이야기", items:[
+  {id:"sheep", name:"양", clue:"털이 복슬복슬하고 '매~' 하고 울어요.", story:"목자는 잃어버린 양 한 마리를 끝까지 찾아다녔어요. 하나님도 우리를 그렇게 사랑하세요.", ref:"누가복음 15장"},
+  {id:"lion", name:"사자", clue:"'어흥!' 동물의 왕이라고 불려요.", story:"다니엘이 사자 굴에 들어갔지만, 하나님이 지켜 주셔서 아무 해도 받지 않았어요.", ref:"다니엘 6장"},
+  {id:"rainbow", name:"무지개", clue:"비가 그친 뒤 하늘에 떠요. 여러 가지 색이 있어요.", story:"홍수가 끝난 뒤, 하나님이 노아에게 약속의 표시로 보여 주셨어요.", ref:"창세기 9장"},
+  {id:"dove", name:"비둘기", clue:"평화를 뜻하기도 하는 새예요.", story:"노아가 방주에서 날려 보내자 올리브(감람나무) 잎을 물고 돌아왔어요.", ref:"창세기 8장"},
+  {id:"camel", name:"낙타", clue:"등에 혹이 있고 사막을 잘 걸어요.", story:"리브가는 아브라함의 종과 그 낙타들에게까지 친절하게 물을 길어 주었어요.", ref:"창세기 24장"},
+  {id:"jar", name:"항아리", clue:"물이나 기름을 담아 두는 그릇이에요.", story:"가나의 결혼 잔치에서 예수님이 항아리에 담긴 물을 포도주로 바꾸셨어요.", ref:"요한복음 2장"},
+  {id:"grape", name:"포도", clue:"작고 동그란 열매가 송이송이 달려요.", story:"예수님은 '나는 포도나무, 너희는 가지'라고 말씀하셨어요.", ref:"요한복음 15장"},
+  {id:"bread", name:"빵(떡)", clue:"밀가루나 보리로 만들어 먹어요.", story:"한 아이가 드린 떡 다섯 개와 물고기 두 마리로 예수님이 아주 많은 사람을 먹이셨어요.", ref:"요한복음 6장"},
+  {id:"fish", name:"물고기", clue:"물속에서 헤엄치고 아가미로 숨을 쉬어요.", story:"베드로는 물고기를 잡는 어부였어요. 예수님이 '사람을 낚는 어부가 되게 하겠다'고 부르셨어요.", ref:"마태복음 4장"},
+  {id:"rooster", name:"닭", clue:"아침에 '꼬끼오!' 하고 울어요.", story:"베드로가 예수님을 세 번 모른다고 한 뒤에 이 새가 울었어요.", ref:"마태복음 26장"},
+  {id:"frog", name:"개구리", clue:"'개굴개굴' 울고 폴짝폴짝 뛰어요.", story:"바로 왕이 이스라엘 백성을 보내 주지 않자, 애굽 땅에 개구리가 가득해졌어요.", ref:"출애굽기 8장"},
+  {id:"locust", name:"메뚜기", clue:"풀밭에서 폴짝 뛰는 곤충이에요.", story:"세례 요한은 낙타털 옷을 입고 메뚜기와 들꿀을 먹었어요.", ref:"마태복음 3장"},
+  {id:"snake", name:"뱀", clue:"다리가 없고 스르륵 기어 다녀요.", story:"에덴동산에서 하와를 속여 먹지 말라고 하신 열매를 먹게 했어요.", ref:"창세기 3장"},
+  {id:"whale", name:"큰 물고기(고래)", clue:"바다에 사는 아주아주 큰 동물이에요.", story:"하나님 말씀을 피해 도망가던 요나를 삼켰어요. 요나는 그 배 속에서 기도했어요.", ref:"요나 1~2장"},
+  {id:"crown", name:"왕관", clue:"왕이 머리에 써요.", story:"양을 치던 소년 다윗은 자라서 이스라엘의 왕이 되었어요.", ref:"사무엘하 5장"},
+  {id:"fire", name:"불", clue:"뜨겁고 빨갛게 활활 타올라요.", story:"모세는 떨기나무에 불이 붙었는데도 타 없어지지 않는 것을 보았어요.", ref:"출애굽기 3장"},
+  {id:"donkey", name:"나귀", clue:"말과 닮았지만 몸이 작고 귀가 길어요.", story:"예수님은 나귀를 타고 예루살렘에 들어가셨어요. 사람들은 '호산나!' 하고 외쳤어요.", ref:"마태복음 21장"},
+  {id:"olive", name:"올리브(감람)", clue:"작은 열매로 기름을 짜요.", story:"예수님은 감람산(올리브 산)에서 자주 기도하셨어요.", ref:"누가복음 22장"},
+  {id:"honey", name:"꿀", clue:"벌들이 꽃에서 모아 만든 달콤한 것이에요.", story:"하나님은 이스라엘 백성에게 '젖과 꿀이 흐르는 땅'을 약속하셨어요.", ref:"출애굽기 3장"},
+  {id:"oillamp", name:"등잔(등불)", clue:"기름을 넣고 불을 붙여 어두운 곳을 밝혀요.", story:"슬기로운 처녀들은 등과 함께 기름을 준비해서 신랑을 맞이했어요.", ref:"마태복음 25장"},
+  {id:"mustard", name:"겨자씨", clue:"아주아주 작은 씨앗이에요.", story:"예수님은 천국이 작은 겨자씨가 자라 큰 나무가 되는 것과 같다고 하셨어요.", ref:"마태복음 13장"},
+  {id:"eagle", name:"독수리", clue:"하늘 높이 날개를 펴고 날아요.", story:"여호와를 앙망하는 사람은 독수리처럼 날개 치며 올라간다고 했어요.", ref:"이사야 40장"},
+  {id:"goat", name:"염소", clue:"턱에 수염이 있고 '메에~' 하고 울어요.", story:"예수님은 목자가 양과 염소를 나누는 이야기를 하셨어요.", ref:"마태복음 25장"},
+  {id:"salt", name:"소금", clue:"하얗고 짠맛이 나요.", story:"예수님은 '너희는 세상의 소금'이라고 말씀하셨어요.", ref:"마태복음 5장"}]},
+];
+/* 사진 출처 (자동으로 채움) */
+const CREDITS = {
+ dog:{"a": "M. Rehemtulla", "l": "CC BY 2.0", "u": "https://commons.wikimedia.org/wiki/File:Huskiesatrest.jpg"},
+ cat:{"a": "Karin Langner-Bahmann, upload von Martin Bahmann", "l": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:Siam_lilacpoint.jpg"},
+ elephant:{"a": "Giles Laurent", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:178_Male_African_bush_elephant_in_Etosha_National_Park_Photo_by_Giles_Laurent.jpg"},
+ giraffe:{"a": "Muhammad Mahdi Karim", "l": "GFDL 1.2", "u": "https://commons.wikimedia.org/wiki/File:Giraffe_Mikumi_National_Park.jpg"},
+ zebra:{"a": "Yathin S Krishnappa", "l": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:Equus_quagga_burchellii_-_Etosha,_2014.jpg"},
+ penguin:{"a": "Ian Duffy from UK", "l": "CC BY 2.0", "u": "https://commons.wikimedia.org/wiki/File:Aptenodytes_forsteri_-Snow_Hill_Island,_Antarctica_-adults_and_juvenile-8.jpg"},
+ turtle:{"a": "Charles J. Sharp", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:Green_sea_turtle_(Chelonia_mydas)_Moorea.jpg"},
+ panda:{"a": "J. Patrick Fischer", "l": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:Grosser_Panda.JPG"},
+ tiger:{"a": "Charles J. Sharp", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:Bengal_tiger_(Panthera_tigris_tigris)_female_3_crop.jpg"},
+ rabbit:{"a": "euqirneto", "l": "CC BY 4.0", "u": "https://commons.wikimedia.org/wiki/File:Oryctolagus_cuniculus_-_euqirneto_-_419737670_(cropped).jpeg"},
+ monkey:{"a": "Rocktendo & Adam Gman", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:Japanese_Snow_Monkey_(Macaque)_Mother_Grooms_Her_Young.jpg"},
+ pig:{"a": "kallerna", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:Pig_farm_Vampula_1.jpg"},
+ gimbap:{"a": "changupn", "l": "CC0", "u": "https://commons.wikimedia.org/wiki/File:Gimbap_(pixabay).jpg"},
+ pizza:{"a": "igorovsyannykov", "l": "CC0", "u": "https://commons.wikimedia.org/wiki/File:Pizza-3007395.jpg"},
+ hamburger:{"a": "Hongreddotbrewhouse", "l": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:RedDot_Burger.jpg"},
+ tteokbokki:{"a": "Popo le Chien", "l": "CC0", "u": "https://commons.wikimedia.org/wiki/File:Tteokbokki.JPG"},
+ ramen:{"a": "Takeaway", "l": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:Mama_instant_noodle_block.jpg"},
+ icecream:{"a": "Acidburn24m at English Wikipedia", "l": "Public domain", "u": "https://commons.wikimedia.org/wiki/File:Soft_Ice_cream.jpg"},
+ donut:{"a": "Evan-Amos", "l": "Public domain", "u": "https://commons.wikimedia.org/wiki/File:Glazed-Donut.jpg"},
+ cake:{"a": "Dennis Sylvester Hurd", "l": "CC0", "u": "https://commons.wikimedia.org/wiki/File:Strawberry_layer_cake.jpg"},
+ dumpling:{"a": "Raven9722", "l": "CC0", "u": "https://commons.wikimedia.org/wiki/File:%EB%A7%8C%EB%91%90.jpg"},
+ chicken:{"a": "Evan-Amos", "l": "CC0", "u": "https://commons.wikimedia.org/wiki/File:Fried-Chicken-Set.jpg"},
+ egg:{"a": "Matthew Murdoch", "l": "CC BY 2.0", "u": "https://commons.wikimedia.org/wiki/File:Fried_Egg_2.jpg"},
+ bibimbap:{"a": "Sous Chef", "l": "CC BY 2.0", "u": "https://commons.wikimedia.org/wiki/File:Dolsot-bibimbap.jpg"},
+ apple:{"a": "fir0002 (flagstaffotos)", "l": "GFDL 1.2", "u": "https://commons.wikimedia.org/wiki/File:Pink_lady_and_cross_section.jpg"},
+ banana:{"a": "Augustus Binu : flickr", "l": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:Cavendish_Banana_DS.jpg"},
+ strawberry:{"a": "Ivar Leidus", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:Garden_strawberry_(Fragaria_%C3%97_ananassa)_single2.jpg"},
+ cherry:{"a": "spurekar", "l": "CC BY 2.0", "u": "https://commons.wikimedia.org/wiki/File:Cherry_season_(48216568227).jpg"},
+ pineapple:{"a": "Suniltg at Malayalam Wikipedia", "l": "CC BY 3.0", "u": "https://commons.wikimedia.org/wiki/File:%E0%B4%95%E0%B5%88%E0%B4%A4%E0%B4%9A%E0%B5%8D%E0%B4%9A%E0%B4%95%E0%B5%8D%E0%B4%95.jpg"},
+ tangerine:{"a": "4028mdk09", "l": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:Citrus_reticulata_April_2013_Nordbaden.JPG"},
+ carrot:{"a": "Evan-Amos", "l": "Public domain", "u": "https://commons.wikimedia.org/wiki/File:Vegetable-Carrot-Bundle-wStalks.jpg"},
+ broccoli:{"a": "Fir0002", "l": "GFDL 1.2", "u": "https://commons.wikimedia.org/wiki/File:Broccoli_and_cross_section_edit.jpg"},
+ corn:{"a": "Jonathunder", "l": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:CookedCornOnTheCob.JPG"},
+ tomato:{"a": "Softeis", "l": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:Tomato_je.jpg"},
+ car:{"a": "Daniel Lu (User:dllu)", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:White_Toyota_Corolla_sedan_in_San_Jose_California_dllu.jpg"},
+ bus:{"a": "SIA321", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:LTZ1328-19-20241030-160332.jpg"},
+ train:{"a": "Алексей Задонский", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:%D0%9F%D0%BE%D0%B5%D0%B7%D0%B4_%D0%BD%D0%B0_%D1%84%D0%BE%D0%BD%D0%B5_%D0%B3%D0%BE%D1%80%D1%8B_%D0%A8%D0%B0%D1%82%D1%80%D0%B8%D1%89%D0%B5._%D0%92%D0%BE%D1%80%D0%BE%D0%BD%D0%B5%D0%B6%D1%81%D0%BA%D0%B0%D1%8F_%D0%BE%D0%B1%D0%BB%D0%B0%D1%81%D1%82%D1%8C.jpg"},
+ airplane:{"a": "G B_NZ", "l": "CC BY-SA 2.0", "u": "https://commons.wikimedia.org/wiki/File:United_A320_N405UA_at_BOS_(33787222465).jpg"},
+ ship:{"a": "Corey Seeman", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:Icon_of_the_Seas_Puerto_Rico_2025_(cropped).jpg"},
+ bicycle:{"a": "齐健 from Peking, People's Republic of China", "l": "CC BY 2.0", "u": "https://commons.wikimedia.org/wiki/File:Left_side_of_Flying_Pigeon.jpg"},
+ helicopter:{"a": "Fly45yt", "l": "CC BY 4.0", "u": "https://commons.wikimedia.org/wiki/File:VH-SUF_Taking_Off.jpg"},
+ firetruck:{"a": "William Murphy", "l": "CC BY-SA 2.0", "u": "https://commons.wikimedia.org/wiki/File:Dublin_Fire_Brigade_Pump_Ladder_D32.jpg"},
+ motorcycle:{"a": "Mj-bird", "l": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:Honda_super_cub,_1st_Gen._1958,_Left_side.jpg"},
+ tractor:{"a": "Mulad", "l": "CC BY 2.0", "u": "https://commons.wikimedia.org/wiki/File:Ford_8N.jpg"},
+ balloon:{"a": "Kropsoq", "l": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:2006_Ojiya_balloon_festival_011.jpg"},
+ excavator:{"a": "kallerna", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:Excavator_Postiguet_Beach_2.jpg"},
+ pencil:{"a": "Dietmar Rabich", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:Buntstifte_--_2021_--_9156.jpg"},
+ scissors:{"a": "Doggerelblogger", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:Standard_household_scissors.jpg"},
+ clock:{"a": "Christoph Braun", "l": "CC0", "u": "https://commons.wikimedia.org/wiki/File:Pendulum_clock_by_Jacob_Kock,_antique_furniture_photography,_IMG_0931_edit.jpg"},
+ umbrella:{"a": "MONNIN Jacques", "l": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:M0354_000727-005_1.jpg"},
+ glasses:{"a": "Jacek Halicki", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:2023_Okulary_korekcyjne.jpg"},
+ sneakers:{"a": "HI 622", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:Air_Jordan_1_Banned.jpg"},
+ key:{"a": "Trougnouf", "l": "CC BY 4.0", "u": "https://commons.wikimedia.org/wiki/File:Solex_99_30_padlock_with_keys_(DSCF2659).jpg"},
+ cup:{"a": "Factorylad", "l": "Public domain", "u": "https://commons.wikimedia.org/wiki/File:Mug_of_Tea.JPG"},
+ toothbrush:{"a": "Jonas Bergsten", "l": "Public domain", "u": "https://commons.wikimedia.org/wiki/File:Toothbrush_20050716_004.jpg"},
+ soccerball:{"a": "OhanaUnitedTalk page", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:Adidas_Trionda_ball.jpg"},
+ backpack:{"a": "de:Benutzer:sjr", "l": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:Rucksack1.jpg"},
+ spoon:{"a": "Donovan Govan.", "l": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:Soup_Spoon.jpg"},
+ sunflower:{"a": "Fir0002", "l": "GFDL 1.2", "u": "https://commons.wikimedia.org/wiki/File:Sunflower_sky_backdrop.jpg"},
+ cactus:{"a": "WClarke", "l": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:Carnegiea_gigantea_in_Saguaro_National_Park_near_Tucson,_Arizona_during_November_(58).jpg"},
+ waterfall:{"a": "Diego Delso", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:Cascada_Dynjandi,_Vestfir%C3%B0ir,_Islandia,_2014-08-14,_DD_136-138_HDR.JPG"},
+ mapleleaf:{"a": "Wilfredor", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:Maple_leaf_held_up_in_autumn,_Vieux-Limoilou.jpg"},
+ pinecone:{"a": "Didier Descouens", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:Pinus_coulteri_MHNT_Cone.jpg"},
+ moon:{"a": "Gregory H. Revera", "l": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:FullMoon2010.jpg"},
+ mushroom:{"a": "Holger Krisp", "l": "CC BY 3.0", "u": "https://commons.wikimedia.org/wiki/File:Sparrige_Sch%C3%BCppling_(Pholiota_squarrosa).jpg"},
+ dandelion:{"a": "Greg Hume", "l": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:DandelionFlower.jpg"},
+ volcano:{"a": "Cyrus Read (USGS)", "l": "Public domain", "u": "https://commons.wikimedia.org/wiki/File:Augustine_volcano_Jan_24_2006_-_Cyrus_Read.jpg"},
+ snowflake:{"a": "Janek Lass", "l": "CC BY 4.0", "u": "https://commons.wikimedia.org/wiki/File:Snowflake_(lumehelves).jpg"},
+ rose:{"a": "Roozitaa", "l": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:Rosa_%27Mister_Lincoln%27_1964.jpg"},
+ sheep:{"a": "Keith Weller", "l": "Public domain", "u": "https://commons.wikimedia.org/wiki/File:Flock_of_sheep.jpg"},
+ lion:{"a": "Giles Laurent", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:020_The_lion_king_Snyggve_in_the_Serengeti_National_Park_Photo_by_Giles_Laurent.jpg"},
+ rainbow:{"a": "Eric Rolph at English Wikipedia", "l": "CC BY-SA 2.5", "u": "https://commons.wikimedia.org/wiki/File:Double-alaskan-rainbow.jpg"},
+ dove:{"a": "william_stephens", "l": "CC BY 4.0", "u": "https://commons.wikimedia.org/wiki/File:Columba_livia_(Rock_Dove,_wild),_Duncansby_Head,_Caithness,_Scotland_1.jpg"},
+ camel:{"a": "Florian Prischl", "l": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:Camelus_dromedarius_in_Nuweiba.jpg"},
+ jar:{"a": "Ad Meskens", "l": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:Amphorae_stacking.jpg"},
+ grape:{"a": "Vyacheslav Argenberg", "l": "CC BY 4.0", "u": "https://commons.wikimedia.org/wiki/File:Grapes,_Rostov-on-Don,_Russia.jpg"},
+ bread:{"a": "3268zauber", "l": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:Korb_mit_Br%C3%B6tchen.JPG"},
+ fish:{"a": "H. Zell", "l": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:Balantiocheilos_melanopterus_-_Karlsruhe_Zoo_02_(cropped).jpg"},
+ rooster:{"a": "Andrei Niemimäki from Turku, Finland", "l": "CC BY-SA 2.0", "u": "https://commons.wikimedia.org/wiki/File:Male_and_female_chicken_sitting_together.jpg"},
+ frog:{"a": "Charlie Jackson", "l": "CC BY 2.0", "u": "https://commons.wikimedia.org/wiki/File:Red-eyed_Leaf_Frog_(49661076226).jpg"},
+ locust:{"a": "http://www.birdphotos.com", "l": "CC BY 3.0", "u": "https://commons.wikimedia.org/wiki/File:American_Bird_Grasshopper.jpg"},
+ persimmon:{"a": "Frank Schulenburg", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:Fuyu_persimmon_fruits,_one_cut_open.jpg"},
+ pumpkin:{"a": "Infrogmation of New Orleans", "l": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:FrenchMarketPumpkinsB.jpg"},
+ acorn:{"a": "Ivar Leidus", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:Quercus_robur_acorn_-_Keila.jpg"},
+ bear:{"a": "Yathin S Krishnappa", "l": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:2010-kodiak-bear-1.jpg"},
+ fox:{"a": "ClaudiaTen", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:Portrait_of_a_red_fox_in_Rautas_fj%C3%A4llurskog_(4%C3%973).jpg"},
+ squirrel:{"a": "Peter Trimming", "l": "CC BY 2.0", "u": "https://commons.wikimedia.org/wiki/File:Squirrel_posing.jpg"},
+ koala:{"a": "작자 미상", "l": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:Koala_climbing_tree.jpg"},
+ kangaroo:{"a": "작자 미상", "l": "GFDL 1.2", "u": "https://commons.wikimedia.org/wiki/File:Red_kangaroo_-_melbourne_zoo.jpg"},
+ hippo:{"a": "Muhammad Mahdi Karim", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:Portrait_Hippopotamus_in_the_water.jpg"},
+ crocodile:{"a": "Dewet", "l": "CC BY-SA 2.0", "u": "https://commons.wikimedia.org/wiki/File:NileCrocodile.jpg"},
+ owl:{"a": "Martin Mecnarowski (http://www.photomecan.eu/)", "l": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:Bubo_bubo_3_(Martin_Mecnarowski).jpg"},
+ parrot:{"a": "Charles J. Sharp", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:Scarlet_macaw_(Ara_macao_cyanopterus)_Copan.jpg"},
+ cow:{"a": "Kim Hansen", "l": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:Cow_(Fleckvieh_breed)_Oeschinensee_Slaunger_2009-07-07.jpg"},
+ horse:{"a": "Ealdgyth", "l": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:Halterstandingshotarabianone.jpg"},
+ hedgehog:{"a": "Jörg Hempel", "l": "CC BY-SA 2.0 de", "u": "https://commons.wikimedia.org/wiki/File:Erinaceus_europaeus_LC0119.jpg"},
+ hotdog:{"a": "Czar, original photographed by Renee Comet", "l": "Public domain", "u": "https://commons.wikimedia.org/wiki/File:Hot_dog_with_mustard.png"},
+ jajangmyeon:{"a": "국립국어원", "l": "CC BY-SA 2.0 kr", "u": "https://commons.wikimedia.org/wiki/File:Jajangmyeon.jpg"},
+ cookie:{"a": "brainloc on sxc.hu (Bob Smith)", "l": "CC BY 2.5", "u": "https://commons.wikimedia.org/wiki/File:Choco_chip_cookie.png"},
+ pancake:{"a": "Mae Mu", "l": "CC0", "u": "https://commons.wikimedia.org/wiki/File:Foodiesfeed.com_pouring-honey-on-pancakes-with-walnuts.jpg"},
+ fries:{"a": "StockSnap", "l": "CC0", "u": "https://commons.wikimedia.org/wiki/File:French_Fries.JPG"},
+ sandwich:{"a": "Jami430", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:Bacon,_lettuce,_tomato,_and_avocado.jpg"},
+ sushi:{"a": "chidorian from Japan", "l": "CC BY-SA 2.0", "u": "https://commons.wikimedia.org/wiki/File:Sushi_platter.jpg"},
+ tteokguk:{"a": "soscs", "l": "CC0", "u": "https://commons.wikimedia.org/wiki/File:Tteokguk.jpg"},
+ bungeoppang:{"a": "Penny Richards", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:Boong_o_bbang.jpg"},
+ hotteok:{"a": "Korea.net / Korean Culture and Information Service", "l": "CC BY-SA 2.0", "u": "https://commons.wikimedia.org/wiki/File:Hotteok.jpg"},
+ kimchi:{"a": "작자 미상", "l": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:Korean_Gimchi01.jpg"},
+ lollipop:{"a": "Naturpuur", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:Farbenfrohe_Lollipops,_Austria.jpg"},
+ lemon:{"a": "Elena Chochkova", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:P1030323.JPG"},
+ orange:{"a": "Ivar Leidus", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:Oranges_-_whole-halved-segment.jpg"},
+ pear:{"a": "작자 미상", "l": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:Nashi_pear.jpg"},
+ cucumber:{"a": "Stephen Ausmus, USDA ARS", "l": "Public domain", "u": "https://commons.wikimedia.org/wiki/File:ARS_cucumber.jpg"},
+ eggplant:{"a": "Joydeep", "l": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:Solanum_melongena_24_08_2012_(1).JPG"},
+ potato:{"a": "Scott Bauer, USDA ARS", "l": "Public domain", "u": "https://commons.wikimedia.org/wiki/File:Patates.jpg"},
+ onion:{"a": "Colin", "l": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:Mixed_onions.jpg"},
+ chili:{"a": "Takeaway", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:Madame_Jeanette_and_other_chillies.jpg"},
+ cabbage:{"a": "작자 미상", "l": "GFDL 1.2", "u": "https://commons.wikimedia.org/wiki/File:Cabbage_and_cross_section_on_white.jpg"},
+ paprika:{"a": "Kham Tran - www.khamtran.com", "l": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:Green-Yellow-Red-Pepper-2009.jpg"},
+ sweetpotato:{"a": "Llez", "l": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:Ipomoea_batatas_006.JPG"},
+ chestnut:{"a": "Fir0002", "l": "GFDL 1.2", "u": "https://commons.wikimedia.org/wiki/File:Chestnuts.jpg"},
+ subway:{"a": "LERK", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:Seoul-metro-2009-20180916-103548.jpg"},
+ taxi:{"a": "Petar Milošević", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:TAXI.jpg"},
+ ambulance:{"a": "AleWi", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:Stockholm,_ambulans,_2014,_21.jpg"},
+ policecar:{"a": "Raymond Wambsgans", "l": "CC BY 2.0", "u": "https://commons.wikimedia.org/wiki/File:Washington_DC_Metropolitan_Police_Department_Dodge_Charger_No._1605.jpg"},
+ truck:{"a": "MercurySable99", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:2001_Ford_F-250_Super_Duty_XL_regular_cab_flatbed,_front_left,_05-17-2025.jpg"},
+ submarine:{"a": "U.S. Navy photo by General Dynamics Electric Boat", "l": "Public domain", "u": "https://commons.wikimedia.org/wiki/File:US_Navy_040730-N-1234E-002_PCU_Virginia_(SSN_774)_returns_to_the_General_Dynamics_Electric_Boat_shipyard.jpg"},
+ rocket:{"a": "Bill Ingalls", "l": "Public domain", "u": "https://commons.wikimedia.org/wiki/File:Soyuz_TMA-9_launch.jpg"},
+ sailboat:{"a": "Justin Leighton", "l": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:Bavaria_Cruiser_45.jpg"},
+ dumptruck:{"a": "order_242 from Chile", "l": "CC BY-SA 2.0", "u": "https://commons.wikimedia.org/wiki/File:Freightliner_M2_106_6x4_2014_(14240376744).jpg"},
+ canoe:{"a": "Motorrad-67 at English Wikipedia", "l": "Attribution", "u": "https://commons.wikimedia.org/wiki/File:Morris-canoe-600.jpg"},
+ schoolbus:{"a": "Atomic Taco", "l": "CC BY-SA 2.0", "u": "https://commons.wikimedia.org/wiki/File:IC_CE_school_bus_(shortened_chassis).jpg"},
+ towtruck:{"a": "Michael Barera", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:Bois_d%27Arc_Bash_2016_43_(parade).jpg"},
+ eraser:{"a": "Evan-Amos", "l": "Public domain", "u": "https://commons.wikimedia.org/wiki/File:Office-pink-erasers.jpg"},
+ crayon:{"a": "Jorge Barrios", "l": "Public domain", "u": "https://commons.wikimedia.org/wiki/File:Crayones_cera.jpg"},
+ toyballoon:{"a": "Photographer: Warren Denning. Creative Director: Stan Weir. Marketing Director: ", "l": "Public domain", "u": "https://commons.wikimedia.org/wiki/File:Congrats_bqt.jpg"},
+ book:{"a": "NYC Wanderer (Kevin Eng)", "l": "CC BY-SA 2.0", "u": "https://commons.wikimedia.org/wiki/File:Gutenberg_Bible,_Lenox_Copy,_New_York_Public_Library,_2009._Pic_01.jpg"},
+ chair:{"a": "Thomas Chippendale", "l": "CC0", "u": "https://commons.wikimedia.org/wiki/File:Set_of_fourteen_side_chairs_MET_DP110780.jpg"},
+ hammer:{"a": "Santeri Viinamäki", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:Magnum_25116_claw_hammer_(cropped).jpg"},
+ glove:{"a": "Kippelboy", "l": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:Centre_de_Documentaci%C3%B3_Museu_T%C3%A8xtil_de_Terrassa-_Reserves-_Teixits-_Guants002.JPG"},
+ chopsticks:{"a": "FiveRings at English Wikipedia", "l": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:Many-chopsticks.jpg"},
+ candle:{"a": "LA2", "l": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:LA2_Skultuna_kontorsljusstake.jpg"},
+ teddy:{"a": "Smithsonian Museum of Natural History", "l": "CC BY-SA 2.0", "u": "https://commons.wikimedia.org/wiki/File:Teddy_bear_early_1900s_-_Smithsonian_Museum_of_Natural_History.jpg"},
+ globe:{"a": "David Keddie", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:The_Great_Globe,_Guyot_Hall,_Princeton_University.jpg"},
+ hat:{"a": "Daniel Atun (Becerra Photographer)", "l": "CC BY 2.0", "u": "https://commons.wikimedia.org/wiki/File:Young_Woman_in_Sun_Hat.jpg"},
+ tulip:{"a": "Dina L", "l": "CC0", "u": "https://commons.wikimedia.org/wiki/File:%D7%A6%D7%91%D7%A2%D7%95%D7%A0%D7%99%D7%9D.JPG"},
+ lotus:{"a": "T.Voekler", "l": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:Sacred_lotus_Nelumbo_nucifera.jpg"},
+ cherryblossom:{"a": "TANAKA Juuyoh (田中十洋)", "l": "CC BY 2.0", "u": "https://commons.wikimedia.org/wiki/File:Sakura_and_Moss_Pink_-_%E6%A1%9C(%E3%81%95%E3%81%8F%E3%82%89)%E3%81%A8%E8%8A%9D%E6%A1%9C(%E3%81%97%E3%81%B0%E3%81%96%E3%81%8F%E3%82%89).jpg"},
+ clover:{"a": "KEBman", "l": "Public domain", "u": "https://commons.wikimedia.org/wiki/File:Four-leaf_Clover_Trifolium_repens_2.jpg"},
+ desert:{"a": "Nepenthes", "l": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:Rub_al_Khali_002.JPG"},
+ iceberg:{"a": "AWeith", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:Iceberg_in_the_Arctic_with_its_underside_exposed.jpg"},
+ lightning:{"a": "Maxime Raynal from France", "l": "CC BY 2.0", "u": "https://commons.wikimedia.org/wiki/File:Port_and_lighthouse_overnight_storm_with_lightning_in_Port-la-Nouvelle.jpg"},
+ icicle:{"a": "W.carter", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:Ice_formations_2.jpg"},
+ snowman:{"a": "GutMaze", "l": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:Snowman_in_Indiana_2014.jpg"},
+ bamboo:{"a": "Kamakura", "l": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:Bamboo_forest.jpg"},
+ aurora:{"a": "United States Air Force photo by Senior Airman Joshua Strang", "l": "Public domain", "u": "https://commons.wikimedia.org/wiki/File:Aurora_borealis_over_Eielson_Air_Force_Base,_Alaska.jpg"},
+ sunrise:{"a": "Nick Harris", "l": "CC BY 2.5", "u": "https://commons.wikimedia.org/wiki/File:Spring_Lake,_New_Jersey_Beach_at_Sunrise.jpg"},
+ snake:{"a": "Rushenb", "l": "CC BY-SA 2.0", "u": "https://commons.wikimedia.org/wiki/File:Trimeresurus_sabahi_fucatus,_Banded_pit_viper_-_Takua_Pa_District,_Phang-nga_Province_(46710893582).jpg"},
+ whale:{"a": "Juan Cruzado Cortés", "l": "CC BY 4.0", "u": "https://commons.wikimedia.org/wiki/File:Humpback_whale_breaching_off_Cabo_San_Lucas.jpg"},
+ crown:{"a": "Firebrace", "l": "Public domain", "u": "https://commons.wikimedia.org/wiki/File:Saint_Edward%27s_Crown.jpg"},
+ fire:{"a": "Fir0002", "l": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:Large_bonfire.jpg"},
+ donkey:{"a": "Adrian Pingstone", "l": "Public domain", "u": "https://commons.wikimedia.org/wiki/File:Donkey_in_Clovelly,_North_Devon,_England.jpg"},
+ olive:{"a": "en:User:Nickfraser", "l": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:Olivesfromjordan.jpg"},
+ honey:{"a": "Scott Bauer, USDA ARS", "l": "Public domain", "u": "https://commons.wikimedia.org/wiki/File:Runny_hunny.jpg"},
+ oillamp:{"a": "Combirom2", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:Group_of_ancient_hellenistic_an_roan_oil_lamps.jpg"},
+ mustard:{"a": "Novalis at en.wikipedia", "l": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:Mustard.png"},
+ eagle:{"a": "Giles Laurent", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:015_Wild_Golden_Eagle_in_flight_at_Pfyn-Finges_(Switzerland)_Photo_by_Giles_Laurent.jpg"},
+ goat:{"a": "Kuebi = Armin Kübelbeck", "l": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:Hausziege_04.jpg"},
+ salt:{"a": "James St. John", "l": "CC BY 2.0", "u": "https://commons.wikimedia.org/wiki/File:Rock_salt_(halitite)_(Billianwala_Salt_Member,_Salt_Range_Formation,_Ediacaran_to_Lower_Cambrian;_Khewra_Salt_Mine,_Salt_Range,_Pakistan)_14.jpg"}
+};
+const PHOTO_DIR = "quiz-photos/";
+const SLOTS = 12;
+const STAGES = [0.13, 0.32, 0.6, 1];   // 보이는 넓이(사진 짧은 쪽 대비): 1단계(아주아주 가까이) → 2단계 → 3단계 → 4단계(전체). 작을수록 어려워요
+// 분야마다 한 가지 색 (번호 카드와 분야 이름 테두리)
+const CAT_COLORS = {animal:"#f2884b", food:"#e85d75", fruit:"#3aaa5c", vehicle:"#3d8ee6", thing:"#9a6ae0", nature:"#1fa79a", bible:"#d39a1c"};
+const catColor = cid => CAT_COLORS[cid] || "#f2884b";
+const KEY = "photoquiz.v1";
+const $ = s => document.querySelector(s);
+
+/* ===== 저장 ===== */
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function catItems(cid){
+  return (CATS.find(c=>c.id===cid)||CATS[0]).items;
+}
+// 새 판: 분야 사진 중 12장을 골라요. avoid(지금 판의 사진)는 되도록 빼고 골라요.
+function freshProg(cid, avoid){
+  const ids = shuffle(catItems(cid).map(it=>it.id)), no = new Set(avoid||[]);
+  const fresh = ids.filter(id=>!no.has(id)), old = ids.filter(id=>no.has(id));
+  const order = shuffle(fresh.concat(old).slice(0, SLOTS));
+  const pick = shuffle(order.slice());   // 꽝 1개 + 상 자리 3개를 서로 다른 번호로
+  return {order, focus2:{}, seen:{}, done:{}, bomb:pick[0], bomb2:pick[2], boomedIds:{}, prizeId:pick[1], prized:{}};   // bomb: 꽝, prizeId: 상 자리(분야마다 1개)
+}
+let S;
+try{ S = JSON.parse(localStorage.getItem(KEY)); }catch(e){ S = null; }
+if(!S || !S.prog) S = {cat:CATS[0].id, prog:{}};
+delete S.custom;   // 예전 '선생님 사진' 기능은 없어졌어요
+if(!CATS.some(c=>c.id===S.cat)) S.cat = CATS[0].id;
+if(S.all===undefined) S.all = true;   // 처음엔 모든 분야를 한눈에
+if(!Array.isArray(S.prizes)) S.prizes = ["","",""];   // 새판짜기 옆 상 칸 3개
+// 이 번호가 상 자리면 몇 번째 상인지(0~2), 아니면 -1. 상 칸이 비어 있으면 -1(그냥 사진 퀴즈)
+// 상 나누기: 1번 칸 상은 전체 1곳, 2번 칸은 2곳, 3번 칸은 4곳 → 7개 분야에 하나씩 무작위로
+const PRIZE_COUNTS = [1,2,4];
+function assignPrizeMap(){
+  const kinds = shuffle(PRIZE_COUNTS.flatMap((n,k)=>Array(n).fill(k)));
+  S.prizeMap = {}; CATS.forEach((c,i)=>{ S.prizeMap[c.id] = kinds[i]; });
+}
+(function(){
+  const m = S.prizeMap, cnt = [0,0,0];
+  const ok = m && CATS.every(c=>[0,1,2].includes(m[c.id]) && ++cnt[m[c.id]]) && cnt.every((n,k)=>n===PRIZE_COUNTS[k]);
+  if(!ok) assignPrizeMap();
+})();
+// 꽝 켜고 끄기: 꺼 두면 꽝 자리는 그냥 사진 퀴즈
+// 꽝 개수: 분야마다 0·1·2개 (S.bombN). 예전 "꽝 꺼짐" 설정은 0개로
+function bombN(){ const n = S.bombN; return (n===0||n===1||n===2) ? n : (S.noBomb ? 0 : 1); }
+function isBomb(p, id){ const n = bombN(); return (n>=1 && id===p.bomb) || (n>=2 && id===p.bomb2); }
+function prizeSlot(p, id){ if(id!==p.prizeId) return -1; const k = p.kind; return (S.prizes[k]||"").trim() ? k : -1; }
+function prog(cid = S.cat){
+  const ids = catItems(cid).map(it=>it.id);
+  let p = S.prog[cid];
+  // 사진 목록이 바뀌었으면 순서를 다시 맞추기
+  if(!p || p.order.length!==Math.min(SLOTS, ids.length) || p.order.some(id=>!ids.includes(id))){ p = S.prog[cid] = freshProg(cid); }
+  if(!p.seen) p.seen = {};
+  if(!p.focus2) p.focus2 = {};   // 어려워진 확대 위치(예전 위치는 쓰지 않아요)
+  if(!p.bomb || !p.order.includes(p.bomb)){ p.bomb = p.order[Math.floor(Math.random()*p.order.length)]; p.boomed = false; p.boomedIds = {}; }   // 예전 판에도 꽝 1개
+  if(!p.prizeId || !p.order.includes(p.prizeId) || p.prizeId===p.bomb){ const ids = p.order.filter(id=>id!==p.bomb); p.prizeId = ids[Math.floor(Math.random()*ids.length)]; p.prized = {}; }
+  if(!p.bomb2 || !p.order.includes(p.bomb2) || p.bomb2===p.bomb || p.bomb2===p.prizeId){ const ids = p.order.filter(id=>id!==p.bomb && id!==p.prizeId); p.bomb2 = ids[Math.floor(Math.random()*ids.length)]; }   // 두 번째 꽝 자리
+  if(!p.boomedIds){ p.boomedIds = {}; if(p.boomed) p.boomedIds[p.bomb] = true; }   // 예전 판: 나온 꽝 기억 옮기기
+  if(!p.prized) p.prized = {};
+  p.kind = S.prizeMap[cid];   // 이 분야에 숨은 상이 몇 번 칸 상인지
+  return p;
+}
+function save(){
+  if(keyWin) setTimeout(updateKeyWin, 0);   // 정답 창도 같이 바꾸기
+  try{ localStorage.setItem(KEY, JSON.stringify(S)); return true; }
+  catch(e){ toast("저장 공간이 꽉 찼어요."); return false; }
+}
+function itemAt(i, cid = S.cat){ const id=prog(cid).order[i]; return catItems(cid).find(it=>it.id===id); }
+function photoURL(it){ return PHOTO_DIR + it.id + ".jpg"; }
+
+/* ===== 사진 불러오기 ===== */
+const srcCache = new Map();
+function getSource(it){
+  const url = photoURL(it);
+  if(srcCache.has(url)) return srcCache.get(url);
+  const p = new Promise(res=>{
+    const im = new Image();
+    im.onload = ()=>res({cv:im, w:im.naturalWidth, h:im.naturalHeight});
+    im.onerror = ()=>res(null);
+    im.src = url;
+  });
+  srcCache.set(url, p); return p;
+}
+// 처음 확대할 곳: 흐린 배경·빈 하늘은 빼고(초점이 맞은 부분만), 그중 가장 눈에 띄는 곳도 피해서 '살짝 어려운' 곳을 골라요
+function pickFocus(src){
+  const G=96, r=Math.max(2,Math.round(G*STAGES[0]/2));
+  let d=null;
+  try{
+    const t=document.createElement("canvas"); t.width=t.height=G;
+    const x=t.getContext("2d"); x.drawImage(src.cv,0,0,G,G); d=x.getImageData(0,0,G,G).data;
+  }catch(e){ d=null; }   // 파일로 열면 사진을 읽을 수 없어요 → 가운데 근처에서 고르기
+  if(!d) return [0.35+Math.random()*0.3, 0.35+Math.random()*0.3];
+  const L=new Float32Array(G*G);
+  for(let k=0;k<G*G;k++) L[k]=0.3*d[k*4]+0.59*d[k*4+1]+0.11*d[k*4+2];
+  const lo=Math.round(G*0.12), hi=Math.round(G*0.88), cand=[];
+  for(let n=0;n<140;n++){
+    const ci=Math.max(r+1,Math.min(G-r-1, lo+Math.floor(Math.random()*(hi-lo))));
+    const cj=Math.max(r+1,Math.min(G-r-1, lo+Math.floor(Math.random()*(hi-lo))));
+    let g=0, tot=0;   // 선명함(밝기가 바뀌는 정도)
+    for(let j=cj-r;j<cj+r;j++) for(let i=ci-r;i<ci+r;i++){ g+=Math.abs(L[j*G+i+1]-L[j*G+i])+Math.abs(L[(j+1)*G+i]-L[j*G+i]); tot++; }
+    cand.push({g:g/tot - Math.hypot(ci-G/2,cj-G/2)/G*6, at:[ci/G, cj/G]});
+  }
+  cand.sort((a,b)=>a.g-b.g);
+  // 선명한 순서로 가운데~위쪽(55%~85%) 중 하나: 흐린 곳도, 제일 눈에 띄는 곳도 아니게
+  const a=Math.floor(cand.length*0.58), b=Math.floor(cand.length*0.86);
+  return cand[a+Math.floor(Math.random()*(b-a))].at;
+}
+
+/* ===== 그리기 ===== */
+const cv = $("#cv"), ctx = cv.getContext("2d");
+let boardY = 0;   // 번호판을 내려 본 자리(문제 닫으면 돌아가요)
+let cur = {i:0, stage:0, src:null, win:null, anim:0, revealed:false};
+function windowFor(stage){
+  const {w,h} = cur.src, f = STAGES[stage], small = Math.min(w,h);
+  const last = stage===STAGES.length-1;
+  const s = last ? Math.max(w,h) : f*small;
+  const fx = cur.focus[0]*w, fy = cur.focus[1]*h;
+  const t = (f-STAGES[0])/(1-STAGES[0]);
+  let cx = fx + (w/2-fx)*t, cy = fy + (h/2-fy)*t;
+  cx = s>=w ? w/2 : Math.min(Math.max(cx, s/2), w-s/2);
+  cy = s>=h ? h/2 : Math.min(Math.max(cy, s/2), h-s/2);
+  return {cx, cy, s};
+}
+function sizeCanvas(){
+  const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio||1;
+  const px = Math.max(100, Math.round(r.width*dpr));
+  if(cv.width!==px){ cv.width=cv.height=px; }
+}
+function draw(win){
+  sizeCanvas();
+  const W = cv.width; ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
+  ctx.fillStyle = "#fffdf7"; ctx.fillRect(0,0,W,W);
+  if(!cur.src) return;
+  const {cv:img, w, h} = cur.src, sc = W/win.s;
+  const sx = win.cx-win.s/2, sy = win.cy-win.s/2;
+  ctx.drawImage(img, 0, 0, w, h, -sx*sc, -sy*sc, w*sc, h*sc);
+}
+function animateTo(target, ms=700){
+  cancelAnimationFrame(cur.anim);
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches) ms = 1;
+  const from = cur.win || target, t0 = performance.now();
+  const step = now=>{
+    let t = Math.min(1,(now-t0)/ms); t = t<.5 ? 2*t*t : 1-Math.pow(-2*t+2,2)/2;
+    const ls = Math.log(from.s)+(Math.log(target.s)-Math.log(from.s))*t;
+    cur.win = {cx:from.cx+(target.cx-from.cx)*t, cy:from.cy+(target.cy-from.cy)*t, s:Math.exp(ls)};
+    draw(cur.win);
+    if(t<1) cur.anim = requestAnimationFrame(step);
+  };
+  cur.anim = requestAnimationFrame(step);
+}
+
+/* ===== 분야 · 번호판 ===== */
+function renderCats(){
+  const box=$("#cats"); box.innerHTML="";
+  const allBtn=document.createElement("button"); allBtn.className="cat call"; allBtn.setAttribute("aria-pressed", !!S.all);
+  allBtn.textContent="🌈 한눈에 보기"; allBtn.onclick=()=>{ S.all=true; save(); renderAll(); };
+  box.appendChild(allBtn);
+  const list = CATS.map(c=>({id:c.id, label:c.label}));
+  for(const c of list){
+    const b=document.createElement("button"); b.className="cat"; b.setAttribute("aria-pressed", !S.all && S.cat===c.id);
+    const p=prog(c.id), n=Object.keys(p.done).length, tot=Math.min(SLOTS, catItems(c.id).length) - bombN() - (prizeSlot(p, p.prizeId)>=0 ? 1 : 0);   // 꽝·상은 빼고
+    b.innerHTML = `${c.label}${n?`<span class="cnt">${n}/${tot}</span>`:""}`;
+    b.onclick=()=>{ S.cat=c.id; S.all=false; save(); renderAll(); };
+    box.appendChild(b);
+  }
+}
+function esc(s){ return String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+// 번호 카드 하나 만들기 (cid 분야의 i번)
+function makeCard(cid, i, small){
+  const p = prog(cid), id = p.order[i], it = itemAt(i, cid), c = document.createElement("button"); c.className="card";
+  const dn = p.done[id];
+  const pk = prizeSlot(p, id);
+  if(pk>=0 && p.prized[pk]){
+    c.classList.add("prize");
+    c.innerHTML = `<span class="no">${i+1}</span><span class="bx">🎁</span><span class="bt">${esc(S.prizes[pk].trim())}</span>`;
+    c.setAttribute("aria-label", `${i+1}번 상: ${S.prizes[pk].trim()}`);
+  }else if(isBomb(p, id) && p.boomedIds[id]){
+    c.classList.add("boom");
+    c.innerHTML = `<span class="no">${i+1}</span><span class="bx">💥</span><span class="bt">꽝</span>`;
+    c.setAttribute("aria-label", `${i+1}번 꽝`);
+  }else if(dn){
+    c.classList.add("done");
+    c.innerHTML = `<span class="no">${i+1}</span><img src="${esc(photoURL(it))}" alt=""><span class="nm">${esc(it.name)}</span>`;
+    c.setAttribute("aria-label", `${i+1}번 (정답: ${it.name}) 다시 보기`);
+  }else if(p.seen[id]!==undefined){
+    c.classList.add("seen");
+    c.innerHTML = `<span>${i+1}</span><span class="tag">👀 ${p.seen[id]+1}${small?"":"단계까지 봤어요"}</span>`;
+    c.setAttribute("aria-label", `${i+1}번 사진 (${p.seen[id]+1}단계까지 봤어요) 이어서 보기`);
+  }else{
+    c.style.background = catColor(cid);
+    c.textContent = i+1; c.setAttribute("aria-label", `${i+1}번 사진 열기`);
+  }
+  c.onclick = ()=>{ if(S.cat!==cid){ S.cat=cid; save(); } if(isBomb(p, id)) showBoom(cid, i); else if(pk>=0) showPrize(cid, i, pk); else openQuiz(i); };
+  return c;
+}
+function renderBoard(){
+  const b = $("#board"); b.innerHTML="";
+  b.classList.toggle("all", !!S.all);
+  if(S.all){
+    // 모든 분야를 한 화면에: 분야마다 한 줄
+    for(const cat of CATS){
+      const row = document.createElement("div"); row.className="arow";
+      const lb = document.createElement("button"); lb.className="alabel"; lb.textContent = cat.label;
+      lb.style.borderColor = catColor(cat.id); lb.style.color = catColor(cat.id);
+      lb.setAttribute("aria-label", `선생님 보기를 ${cat.label} 정답으로 바꾸기`);
+      lb.setAttribute("aria-pressed", S.cat===cat.id);
+      // 누르면 번호판은 그대로, 선생님 보기만 이 분야 정답으로 바뀌어요
+      lb.onclick = ()=>{ S.cat=cat.id; save(); renderAll(); };
+      const g = document.createElement("div"); g.className="agrid";
+      prog(cat.id).order.forEach((id,i)=>g.appendChild(makeCard(cat.id, i, true)));
+      row.append(lb, g); b.appendChild(row);
+    }
+    return;
+  }
+  prog().order.forEach((id,i)=>b.appendChild(makeCard(S.cat, i, false)));
+}
+function renderAll(){ renderCats(); renderBoard(); if($("#dlg").open) renderKey(); updateKeyWin(); fitScreen(); }
+
+/* ===== 문제 열기 ===== */
+async function openQuiz(i){
+  const p = prog(), it = itemAt(i);
+  cur = {i, it, stage:0, src:null, win:null, anim:0, revealed:false, focus:null};
+  const catLabel = (CATS.find(c=>c.id===S.cat)||{}).label || "";
+  $("#pTitle").innerHTML = `<span class="pcat" style="background:${catColor(S.cat)}">${esc(catLabel)}</span> ${i+1}번`;
+  $("#hintbox").classList.remove("show"); $("#answer").classList.remove("show");
+  $("#play").classList.add("show"); document.body.style.overflow="hidden"; boardY = scrollY; root.classList.add("playing");
+  updateKeyWin(); if($("#dlg").open) renderKey();   // 선생님 보기를 이 분야로
+  draw({cx:0,cy:0,s:1});
+  updateUI();
+  cur.src = await getSource(it);
+  if(!cur.src){ toast("사진을 불러오지 못했어요. quiz-photos 폴더가 같은 곳에 있는지 확인해 주세요."); return; }
+  if(!p.focus2[it.id]) p.focus2[it.id] = pickFocus(cur.src);
+  cur.focus = p.focus2[it.id];
+  if(p.done[it.id]){ cur.stage = STAGES.length-1; reveal(true); }
+  else {
+    cur.stage = p.seen[it.id] || 0;          // 전에 본 단계부터 이어서
+    p.seen[it.id] = cur.stage;
+    cur.win = windowFor(cur.stage); draw(cur.win);
+  }
+  save();
+  updateUI();
+  $("#bMore").focus();
+}
+function updateUI(){
+  const st = $("#steps"); st.innerHTML="";
+  for(let k=0;k<STAGES.length;k++){ const d=document.createElement("i"); if(k<=cur.stage) d.className="on"; st.appendChild(d); }
+  const label = ["아주아주 가까이","조금 멀리","더 멀리","사진 전체"][cur.stage] || "";
+  $("#worth").innerHTML = cur.revealed ? (cur.again ? "<em>정답</em>을 본 사진이에요" : "<em>정답!</em> 🎉") : `<em>${cur.stage+1}단계</em> · ${label}`;
+  const last = cur.stage>=STAGES.length-1;
+  $("#bMore").disabled = cur.revealed || last;
+  $("#bMore").textContent = cur.stage>=STAGES.length-2 && !cur.revealed ? "🖼️ 사진 다 보기" : "🔎 조금 더 넓게 보기";
+  $("#bHint").disabled = cur.revealed;
+  $("#bAns").disabled = cur.revealed;
+  $("#lens").style.visibility = cur.revealed || last ? "hidden" : "visible";
+}
+function more(){
+  if(cur.revealed || !cur.src || cur.stage>=STAGES.length-1) return;
+  cur.stage++; animateTo(windowFor(cur.stage));
+  const p = prog(); p.seen[cur.it.id] = Math.max(p.seen[cur.it.id]||0, cur.stage); save();
+  updateUI();
+}
+function showHint(){
+  $("#hintbox").textContent = "💡 " + (cur.it.clue || "힌트가 없어요. 선생님이 말로 알려 주세요!");
+  $("#hintbox").classList.add("show");
+}
+function reveal(again){
+  if(cur.revealed || !cur.src) return;
+  cur.revealed = true; cur.again = again;
+  const it = cur.it, full = windowFor(STAGES.length-1);
+  if(again){ cur.win = full; draw(full); } else animateTo(full, 900);
+  $("#aName").textContent = it.name || "정답을 선생님 보기에 써 주세요";
+  $("#aStory").textContent = it.story || "";
+  $("#aRef").textContent = it.ref ? "📖 " + it.ref : "";
+  $("#answer").classList.add("show");
+  $("#hintbox").classList.remove("show");
+  if(!again){
+    prog().done[it.id] = {stage:cur.stage}; save();
+    confetti(); ding();
+  }
+  updateUI();
+}
+function closeQuiz(){
+  cancelAnimationFrame(cur.anim);
+  $("#play").classList.remove("show"); document.body.style.overflow=""; root.classList.remove("playing"); scrollTo(0, boardY);
+  renderAll();
+  const p = prog();
+  if(p.order.every(id=>p.done[id])) setTimeout(finale, 300);
+}
+function finale(){
+  toast("🎉 이 분야 사진을 모두 맞혔어요! 🎲 새판짜기로 새 사진에 도전해 볼까요?"); confetti();
+}
+$("#bMore").onclick = more;
+$("#bHint").onclick = showHint;
+$("#bAns").onclick = ()=>reveal(false);
+$("#bBack").onclick = closeQuiz;
+document.addEventListener("keydown", e=>{
+  if(!$("#play").classList.contains("show") || $("#ask").open || (e.target.closest && e.target.closest("#dlg"))) return;
+  if(e.key===" " || e.key==="ArrowRight"){ e.preventDefault(); more(); }
+  else if(e.key==="Enter" && !cur.revealed){ e.preventDefault(); reveal(false); }
+  else if(e.key==="Escape"){ closeQuiz(); }
+});
+window.addEventListener("resize", ()=>{ if($("#play").classList.contains("show") && cur.win && cur.src) draw(cur.win); });
+
+/* ===== 효과 ===== */
+function confetti(){
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const ems = ["⭐","🎉","💛","✨","🌟","💙"];
+  for(let k=0;k<26;k++){
+    const s=document.createElement("span"); s.className="confetti"; s.textContent=ems[k%ems.length];
+    s.style.left = Math.random()*100+"vw"; s.style.animationDuration = (1.8+Math.random()*1.6)+"s"; s.style.animationDelay = Math.random()*.4+"s";
+    document.body.appendChild(s); setTimeout(()=>s.remove(), 4200);
+  }
+}
+let actx;
+function ding(){
+  if(S.mute) return;   // 소리 꺼짐
+  try{
+    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    [523.25,659.25,783.99,1046.5].forEach((f,k)=>{
+      const o=actx.createOscillator(), g=actx.createGain(), t=actx.currentTime+k*0.11;
+      o.type="triangle"; o.frequency.value=f; g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.25,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+0.35);
+      o.connect(g).connect(actx.destination); o.start(t); o.stop(t+0.4);
+    });
+  }catch(e){}
+}
+// 소리 켜고 끄기 (이 기기에 기억해요)
+function renderSound(){
+  const b = $("#btnSound");
+  b.textContent = S.mute ? "🔇 소리 꺼짐" : "🔊 소리 켜짐";
+  b.setAttribute("aria-pressed", !S.mute);
+  b.classList.toggle("muted", !!S.mute);
+}
+$("#btnSound").onclick = ()=>{ S.mute = !S.mute; save(); renderSound(); toast(S.mute ? "🔇 소리를 껐어요" : "🔊 소리를 켰어요"); if(!S.mute) ding(); };
+renderSound();
+function renderBombBtn(){
+  const b = $("#btnBomb"), n = bombN();
+  b.textContent = n ? `💥 꽝 ${n}개` : "🚫 꽝 없음";
+  b.title = "누를 때마다 꽝 1개 → 2개 → 없음으로 바뀌어요";
+  b.setAttribute("aria-label", (n ? `분야마다 꽝 ${n}개` : "꽝 없음") + ". 누르면 바뀌어요");
+  b.classList.toggle("muted", !n);
+}
+$("#btnBomb").onclick = ()=>{
+  const n = (bombN() + 1) % 3;   // 1 → 2 → 0(없음) → 1
+  S.bombN = n; delete S.noBomb; save(); renderBombBtn(); renderAll();
+  toast(n ? `💥 분야마다 꽝이 ${n}개씩 숨어 있어요!` : "🚫 꽝을 뺐어요. 꽝 자리는 사진 퀴즈가 돼요");
+};
+renderBombBtn();
+/* ===== 꽝 ===== */
+function boomSound(){   // "빠밤빠밤~ 뿌우~" 아쉬운 소리
+  if(S.mute) return;
+  try{
+    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    [[392,0,.28],[370,.3,.28],[349,.6,.28],[330,.9,.9]].forEach(([f,d,len],k)=>{
+      const o=actx.createOscillator(), g=actx.createGain(), t=actx.currentTime+d;
+      o.type="sawtooth"; o.frequency.setValueAtTime(f,t);
+      if(k===3){ const l=actx.createOscillator(), lg=actx.createGain(); l.frequency.value=6; lg.gain.value=8; l.connect(lg).connect(o.frequency); l.start(t); l.stop(t+len); o.frequency.linearRampToValueAtTime(f*0.9, t+len); }
+      g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.16,t+0.03); g.gain.setValueAtTime(0.16,t+len*0.7); g.gain.exponentialRampToValueAtTime(0.0001,t+len);
+      const lp=actx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=1400;
+      o.connect(lp).connect(g).connect(actx.destination); o.start(t); o.stop(t+len+0.05);
+    });
+  }catch(e){}
+}
+function showBoom(cid, i){
+  const p = prog(cid);
+  p.boomedIds[p.order[i]] = true; save();
+  $("#boomNo").textContent = `${catLabelOf(cid)} ${i+1}번`;
+  $("#boomNo").style.background = catColor(cid);
+  const box = $(".boomBox"); box.style.animation="none"; void box.offsetWidth; box.style.animation="";
+  $("#boom").classList.add("show"); $("#boomOk").focus();
+  boomSound(); renderAll();
+}
+function closeBoom(){ $("#boom").classList.remove("show"); }
+$("#boomOk").onclick = closeBoom;
+$("#boom").addEventListener("click", e=>{ if(e.target.id==="boom") closeBoom(); });
+document.addEventListener("keydown", e=>{ if($("#boom").classList.contains("show") && (e.key==="Escape"||e.key==="Enter")){ e.preventDefault(); closeBoom(); } });
+/* ===== 상 ===== */
+function prizeSound(){   // 빰빠바밤~ 팡파레
+  if(S.mute) return;
+  try{
+    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    const notes = [[523.25,0,.14],[523.25,.15,.14],[523.25,.3,.14],[659.25,.45,.3],[587.33,.78,.14],[659.25,.93,.14],[783.99,1.08,.75]];
+    notes.forEach(([f,d,len])=>{
+      for(const [type, mul, vol] of [["square",1,.07],["triangle",2,.05]]){
+        const o=actx.createOscillator(), g=actx.createGain(), t=actx.currentTime+d;
+        o.type=type; o.frequency.value=f*mul;
+        g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+0.02); g.gain.setValueAtTime(vol,t+len*0.6); g.gain.exponentialRampToValueAtTime(0.0001,t+len);
+        o.connect(g).connect(actx.destination); o.start(t); o.stop(t+len+0.05);
+      }
+    });
+    // 마지막에 반짝이는 소리
+    [1568,2093,2637].forEach((f,k)=>{ const o=actx.createOscillator(), g=actx.createGain(), t=actx.currentTime+1.2+k*0.08;
+      o.type="sine"; o.frequency.value=f; g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.06,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+0.5);
+      o.connect(g).connect(actx.destination); o.start(t); o.stop(t+0.55); });
+  }catch(e){}
+}
+// 1번 칸(큰 상) 전용: 두구두구 → 트럼펫 빵빠레 "빠바바 밤~ 빠바바 밤~ 빠바바 빠아아~!" → 심벌즈 챙~
+function bigPrizeSound(){
+  if(S.mute) return;
+  try{
+    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    const now = actx.currentTime, out = actx.createGain(); out.gain.value = 0.9; out.connect(actx.destination);
+    // 트럼펫 소리: 톱니파 두 개 + 소리가 열리는 필터 + 살짝 떨림
+    const brass = (f, t, len, vol)=>{
+      const g=actx.createGain(), lp=actx.createBiquadFilter(); lp.type="lowpass"; lp.Q.value=2;
+      lp.frequency.setValueAtTime(f*1.2, now+t); lp.frequency.exponentialRampToValueAtTime(f*6, now+t+0.06); lp.frequency.exponentialRampToValueAtTime(f*3.5, now+t+len);
+      g.gain.setValueAtTime(0.0001,now+t); g.gain.exponentialRampToValueAtTime(vol,now+t+0.03);
+      g.gain.setValueAtTime(vol*0.85,now+t+Math.max(0.05,len-0.06)); g.gain.exponentialRampToValueAtTime(0.0001,now+t+len);
+      lp.connect(g).connect(out);
+      for(const det of [-6, 6]){
+        const o=actx.createOscillator(); o.type="sawtooth"; o.frequency.value=f; o.detune.value=det;
+        if(len>0.3){ const l=actx.createOscillator(), lg=actx.createGain(); l.frequency.value=5.5; lg.gain.value=f*0.012; l.connect(lg).connect(o.frequency); l.start(now+t+0.15); l.stop(now+t+len); }
+        o.connect(lp); o.start(now+t); o.stop(now+t+len+0.05);
+      }
+    };
+    const noise = (t, len, vol, hp)=>{
+      const buf=actx.createBuffer(1, actx.sampleRate*len, actx.sampleRate), d=buf.getChannelData(0);
+      for(let n=0;n<d.length;n++) d[n]=(Math.random()*2-1)*Math.pow(1-n/d.length, 2);
+      const src=actx.createBufferSource(), g=actx.createGain(), f=actx.createBiquadFilter(); f.type="highpass"; f.frequency.value=hp;
+      src.buffer=buf; g.gain.value=vol; src.connect(f).connect(g).connect(out); src.start(now+t);
+    };
+    // 두구두구 (짧게)
+    for(let k=0;k<10;k++) noise(k*0.045, 0.05, 0.05+0.2*(k/10), 800);
+    // 빵빠레 (솔·도·미·솔 트럼펫 + 아래 화음)
+    const T = 0.5, tr = 0.11;
+    const melody = [
+      [392,0,tr],[392,tr,tr],[392,tr*2,tr],[523.25,tr*3,.42],
+      [392,.8,tr],[392,.8+tr,tr],[392,.8+tr*2,tr],[659.25,.8+tr*3,.42],
+      [523.25,1.6,tr],[659.25,1.6+tr,tr],[783.99,1.6+tr*2,tr],[1046.5,1.6+tr*3,1.3]];
+    melody.forEach(([f,t,len])=>{ brass(f, T+t, len, .11); brass(f*0.75, T+t, len, .05); });   // 위 선율 + 아래 화음
+    [261.63,329.63,392].forEach(f=>brass(f, T+1.6+tr*3, 1.3, .045));   // 마지막 큰 화음
+    // 심벌즈 챙~
+    noise(T+1.6+tr*3, 1.4, 0.35, 5000);
+    noise(T+tr*3, 0.25, 0.12, 6000); noise(T+.8+tr*3, 0.25, 0.12, 6000);
+  }catch(e){}
+}
+function showPrize(cid, i, k){
+  const p = prog(cid);
+  p.prized[k] = true; save();
+  $("#prizeNo").textContent = `${catLabelOf(cid)} ${i+1}번`;
+  $("#prizeNo").style.background = catColor(cid);
+  $("#prizeT").textContent = S.prizes[k].trim();
+  const big = k===0;   // 1번 칸 = 큰 상
+  $("#prize").classList.toggle("bigp", big);
+  $(".prizeH").textContent = "축하해요!";
+  const box = $(".prizeBox"); box.style.animation="none"; void box.offsetWidth; box.style.animation="";
+  $("#prize").classList.add("show"); $("#prizeOk").focus();
+  if(big){ bigPrizeSound(); confetti(); setTimeout(confetti, 500); setTimeout(confetti, 1100); setTimeout(confetti, 1800); }
+  else { prizeSound(); confetti(); setTimeout(confetti, 700); }
+  renderAll();
+}
+function closePrize(){ $("#prize").classList.remove("show"); }
+$("#prizeOk").onclick = closePrize;
+$("#prize").addEventListener("click", e=>{ if(e.target.id==="prize") closePrize(); });
+document.addEventListener("keydown", e=>{ if($("#prize").classList.contains("show") && (e.key==="Escape"||e.key==="Enter")){ e.preventDefault(); closePrize(); } });
+// 상 칸 3개: 적으면 바로 저장되고, 분야마다 한 번호에 숨어요
+[0,1,2].forEach(k=>{
+  const inp = $("#prz"+k); inp.value = S.prizes[k] || "";
+  inp.addEventListener("input", ()=>{ S.prizes[k] = inp.value; save(); renderAll(); });
+});
+let toastTimer;
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove("show"), 3200); }
+
+/* 확인 창 (인터넷 주소에서도 되도록 페이지 안에 만듦) */
+let askYes=null;
+function ask(msg, yes){ $("#askMsg").textContent=msg; askYes=yes; $("#ask").showModal(); $("#askNo").focus(); }
+$("#askNo").onclick=()=>$("#ask").close();
+$("#askYes").onclick=()=>{ $("#ask").close(); const f=askYes; askYes=null; if(f) f(); };
+
+/* ===== 위쪽 버튼 ===== */
+$("#btnShuffle").onclick = ()=>{
+  const cat = CATS.find(c=>c.id===S.cat) || CATS[0];
+  $("#shufOne").textContent = `${cat.label} 분야만`;
+  $("#shufOne").hidden = !!S.all;   // 한눈에 보기에서는 모든 분야만 골라요
+  $("#shuf").showModal(); $("#shufNo").focus();
+};
+$("#shufNo").onclick = ()=>$("#shuf").close();
+$("#shufOne").onclick = ()=>{ $("#shuf").close(); newBoard(); };
+$("#shufAll").onclick = ()=>{
+  $("#shuf").close();
+  assignPrizeMap();   // 상이 숨는 분야도 새로
+  for(const c of CATS){ const old = S.prog[c.id]; S.prog[c.id] = freshProg(c.id, old ? old.order : []); }
+  save(); renderAll(); toast("🌈 모든 분야 새판을 짰어요! 사진이 모두 바뀌었어요");
+};
+function newBoard(){
+  const before = prog().order;
+  S.prog[S.cat] = freshProg(S.cat, before); save(); renderAll();
+  const changed = S.prog[S.cat].order.filter(id=>!before.includes(id)).length;
+  toast(changed===before.length ? "🎲 새판을 짰어요! 사진 12장이 모두 바뀌었어요" : "🎲 새판을 짰어요! 번호와 확대 위치가 바뀌었어요");
+}
+/* ===== 크게 보기: 전체화면 + 잘리지 않게 화면에 꼭 맞추기 ===== */
+const root = document.documentElement;
+function isBig(){ return root.classList.contains("big"); }
+function setBig(on){
+  root.classList.toggle("big", on);
+  $("#btnFull").textContent = on ? "↙ 작게 보기" : "⛶ 크게 보기";
+  fitScreen();
+}
+// 한눈에 보기: 7줄 × 12칸이 화면 높이·너비에 꼭 맞게 번호 크기를 정해요
+// 한눈에 보기: 분야 7칸 × (번호 2개씩 6줄)이 화면 높이·너비에 꼭 맞게 번호 크기를 정해요
+function fitAll(){
+  const b = $("#board");
+  if(!S.all || innerWidth < 900 || root.classList.contains("playing")){ ["--asz","--agap","--agroup"].forEach(k=>b.style.removeProperty(k)); return; }
+  const top = b.getBoundingClientRect().top + scrollY;
+  const availW = b.clientWidth, availH = innerHeight - top - 20;
+  const g = 12, label = 52 + g, minGroup = 20;
+  const byW = (availW - 6*minGroup - 7*g)/14, byH = (availH - label - 5*g - 6)/6;
+  const size = Math.max(44, Math.min(byW, byH, 150));
+  const group = Math.min(60, Math.max(minGroup, (availW - 14*size - 7*g)/6));   // 남는 너비는 분야 사이를 넓게
+  b.style.setProperty("--asz", Math.floor(size) + "px");
+  b.style.setProperty("--agap", g + "px");
+  b.style.setProperty("--agroup", Math.floor(group) + "px");
+}
+function fitScreen(){
+  const b = $("#board");
+  fitAll();
+  if(!isBig()){ b.style.gridTemplateColumns = ""; root.style.removeProperty("--fit-frame"); return; }
+  // 번호판: 12개가 스크롤 없이 한 화면에 들어가게 (가장 크게 되는 줄 수를 골라요)
+  const n = b.children.length || 12, gap = 14;
+  const top = b.getBoundingClientRect().top + scrollY, availH = innerHeight - top - 22, availW = b.parentElement.clientWidth;
+  let best = {size:0, cols:4};
+  for(let cols=2; cols<=6; cols++){
+    const rows = Math.ceil(n/cols);
+    const size = Math.min((availW - gap*(cols-1))/cols, (availH - gap*(rows-1))/rows);
+    if(size > best.size) best = {size, cols};
+  }
+  // 화면이 아주 작으면(휴대폰) 번호가 너무 작아지니 원래처럼 크게 두고 내려 보게 해요
+  b.style.gridTemplateColumns = (S.all || best.size < 120) ? "" : `repeat(${best.cols}, ${Math.floor(best.size)}px)`;
+  // 문제 화면: 사진 틀을 화면 높이에 맞추기
+  const pt = $(".ptop").offsetHeight || 60, wide = innerWidth > innerHeight;
+  const byH = innerHeight - pt - 50, byW = wide ? innerWidth - 300 - 60 : innerWidth - 40;
+  root.style.setProperty("--fit-frame", Math.max(200, Math.floor(Math.min(byH, byW))) + "px");
+}
+$("#btnFull").onclick = ()=>{
+  if(isBig()){
+    setBig(false);
+    try{ if(document.fullscreenElement) document.exitFullscreen().catch(()=>{}); }catch(e){}
+    return;
+  }
+  setBig(true);
+  let p = null;
+  try{ if(!document.fullscreenElement && root.requestFullscreen) p = root.requestFullscreen(); }catch(e){}
+  const blocked = ()=>toast("화면에 꼭 맞췄어요! 화면 전체로 보려면 키보드 F11을 눌러 주세요");
+  if(p && p.catch) p.catch(blocked); else if(!document.fullscreenElement) blocked();
+};
+document.addEventListener("fullscreenchange", ()=>{ if(!document.fullscreenElement && isBig()) setBig(false); else fitScreen(); });
+addEventListener("resize", fitScreen);
+addEventListener("load", fitScreen);   // 글꼴·그림이 다 온 뒤 한 번 더 맞추기
+try{ document.fonts.ready.then(fitScreen); }catch(e){}
+(function(){
+  let th=null; try{ th=localStorage.getItem("picquiz.theme"); }catch(e){}
+  if(th) document.documentElement.dataset.theme=th;
+  $("#btnTheme").onclick = ()=>{
+    const dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme==="dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    const next = dark ? "light" : "dark"; document.documentElement.dataset.theme = next;
+    try{ localStorage.setItem("picquiz.theme", next); }catch(e){}
+  };
+})();
+
+/* ===== 선생님 보기 ===== */
+// 선생님 보기: 위에는 지금 분야(마지막으로 누른 번호의 분야) 사진 정답, 아래에는 모든 분야 정답 글자 목록
+function shownCats(){ return [S.cat]; }
+function catLabelOf(cid){ return (CATS.find(c=>c.id===cid)||{}).label || ""; }
+function openNo(){ return ($("#play").classList.contains("show") && cur.it) ? cur.i : -1; }   // 지금 열려 있는 번호
+function keyStatus(p, id){ return p.done[id] ? "✅ 정답 봤어요" : p.seen[id]!==undefined ? `👀 ${p.seen[id]+1}단계까지 봤어요` : "아직 안 열었어요"; }
+function allTextHTML(){
+  return CATS.map(cat=>{
+    const p = prog(cat.id), now = cat.id===S.cat;
+    const items = p.order.map((id,i)=>{ const it=itemAt(i, cat.id); if(!it) return "";
+      if(isBomb(p, id)) return `<span class="ti tb${p.boomedIds[id]?" td":""}"><b>${i+1}</b> 💥꽝</span>`;
+      const pk = prizeSlot(p, id);
+      if(pk>=0) return `<span class="ti tp${p.prized[pk]?" td":""}"><b>${i+1}</b> 🎁${esc(S.prizes[pk].trim())}</span>`;
+      return `<span class="ti${p.done[id]?" td":""}"><b>${i+1}</b> ${esc(it.name)}</span>`; }).join("");
+    return `<div class="tl${now?" now":""}" style="--cc:${catColor(cat.id)}"><div class="tc">${esc(cat.label)}</div><div class="tis">${items}</div></div>`;
+  }).join("");
+}
+function renderKey(){
+  const g = $("#keyGrid"); g.innerHTML = "";
+  $("#keyTitle").textContent = `🔑 ${catLabelOf(S.cat)} 정답`;
+  const p = prog(S.cat), on = openNo();
+  p.order.forEach((id,i)=>{
+    const it = itemAt(i, S.cat); if(!it) return;
+    const d = document.createElement("div"); d.className = "key" + (p.done[id] ? " done" : "") + (i===on ? " on" : "");
+    const pk = prizeSlot(p, id);
+    if(pk>=0){ d.className = "key kprize"; d.innerHTML = `<span class="kno" style="background:${catColor(S.cat)}">${i+1}</span><div class="kbx">🎁</div><div class="knm">${esc(S.prizes[pk].trim())}</div><div class="kst">${p.prized[pk]?"상 나왔어요":"아직 안 나왔어요"}</div>`; g.appendChild(d); return; }
+    if(isBomb(p, id)){ d.className = "key kboom"; d.innerHTML = `<span class="kno" style="background:${catColor(S.cat)}">${i+1}</span><div class="kbx">💥</div><div class="knm">꽝</div><div class="kst">${p.boomedIds[id]?"꽝 나왔어요":"아직 안 나왔어요"}</div>`; g.appendChild(d); return; }
+    d.innerHTML = `<span class="kno" style="background:${catColor(S.cat)}">${i+1}</span><img src="${esc(photoURL(it))}" alt="" loading="lazy"><div class="knm">${esc(it.name)}</div><div class="kst">${i===on ? "👉 지금 보는 중" : keyStatus(p,id)}</div>`;
+    g.appendChild(d);
+  });
+  $("#keyText").innerHTML = allTextHTML();
+}
+// 창 띄우기(뒤 화면도 그대로 쓸 수 있어요). 제목줄을 잡고 끌면 움직여요.
+const dlg = $("#dlg");
+function placeDlg(x, y){
+  const w = dlg.offsetWidth, h = dlg.offsetHeight;
+  x = Math.max(0, Math.min(x, innerWidth - w));    // 창이 화면 밖으로 나가지 않게
+  y = Math.max(0, Math.min(y, innerHeight - h));
+  dlg.style.left = x + "px"; dlg.style.top = y + "px";
+}
+/* 정답을 따로 된 새 인터넷 창(팝업)에 띄워요. 그 창은 이 페이지 밖으로, 다른 모니터로도 옮길 수 있어요. */
+var keyWin = null;   // var: 일찍 불려도 오류 없게
+const KEY_CSS = `
+body{margin:0; padding:16px; background:#fff4d6; color:#3a2f24; font-family:'Gowun Dodum','Apple SD Gothic Neo','Malgun Gothic',sans-serif}
+h1{font-family:'Jua','Apple SD Gothic Neo','Malgun Gothic',sans-serif; font-weight:400; font-size:30px; margin:0 0 4px}
+p{margin:0 0 14px; color:#7a6a58; font-size:16px}
+h2{font-family:'Jua',sans-serif; font-weight:400; font-size:24px; margin:18px 0 8px}
+.g{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:12px}
+.k{position:relative; background:#fff; border:3px solid #ffd27a; border-radius:16px; overflow:hidden}
+.k.done{border-color:#7cc98a; background:#e3f6e4}
+.k.kb{background:#eceef2; border-color:#9aa0ab}
+.k .bx{aspect-ratio:4/3; display:flex; align-items:center; justify-content:center; font-size:64px}
+.ti.tb, .ti.tb b{color:#ff5a4e}
+.k.kp{background:#fff3c4; border-color:#ffb020}
+.ti.tp, .ti.tp b{color:#d98a00; font-weight:700}
+.k.on{border-color:#ff6f5e; box-shadow:0 0 0 4px rgba(255,111,94,.35)}
+.tl{display:flex; gap:10px; align-items:flex-start; padding:8px 10px; border-radius:12px; margin-bottom:6px; border:2px solid transparent}
+.tl.now{border-color:var(--cc); background:rgba(255,255,255,.6)}
+.tc{flex:0 0 136px; white-space:nowrap; font-family:'Jua',sans-serif; font-size:19px; color:var(--cc)}
+.tis{display:flex; flex-wrap:wrap; gap:4px 14px; font-size:18px}
+.ti b{color:var(--cc); margin-right:2px}
+.ti.td{opacity:.55; text-decoration:line-through}
+.k img{width:100%; aspect-ratio:4/3; object-fit:cover; display:block; background:#fffdf7}
+.n{position:absolute; top:6px; left:6px; min-width:38px; height:38px; border-radius:19px; background:#ff6f5e; color:#fff; font-family:'Jua',sans-serif; font-size:24px; display:flex; align-items:center; justify-content:center; padding:0 6px; box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.m{font-size:22px; font-weight:700; text-align:center; padding:8px 6px 0}
+.s{font-size:14px; text-align:center; color:#7a6a58; padding:2px 6px 8px}`;
+// 새 창이 사진을 직접 못 불러올 때를 대비해, 이 페이지가 작은 사진을 만들어 넘겨줘요.
+const thumbs = {};
+function makeThumbs(){
+  for(const cid of shownCats()) prog(cid).order.forEach((id,i)=>{
+    const it = itemAt(i, cid); if(!it || thumbs[id]) return;
+    thumbs[id] = "loading";
+    getSource(it).then(src=>{
+      if(!src){ delete thumbs[id]; return; }
+      try{
+        const k = 260/Math.max(src.w, src.h), c = document.createElement("canvas");
+        c.width = Math.round(src.w*k); c.height = Math.round(src.h*k);
+        c.getContext("2d").drawImage(src.cv, 0, 0, c.width, c.height);
+        thumbs[id] = c.toDataURL("image/jpeg", 0.78);
+      }catch(e){ thumbs[id] = "url"; }   // 만들 수 없으면 사진 주소를 그대로 써요
+      clearTimeout(makeThumbs.t); makeThumbs.t = setTimeout(updateKeyWin, 150);   // 여러 장이 한꺼번에 오면 한 번만 다시 그려요
+    });
+  });
+}
+function keyWinBody(){
+  const p = prog(S.cat), on = openNo();
+  const cards = p.order.map((id,i)=>{
+    const it = itemAt(i, S.cat); if(!it) return "";
+    const pk = prizeSlot(p, id);
+    if(pk>=0) return `<div class="k kp"><span class="n" style="background:${catColor(S.cat)}">${i+1}</span><div class="bx">🎁</div><div class="m">${esc(S.prizes[pk].trim())}</div><div class="s">${p.prized[pk]?"상 나왔어요":"아직 안 나왔어요"}</div></div>`;
+    if(isBomb(p, id)) return `<div class="k kb"><span class="n" style="background:${catColor(S.cat)}">${i+1}</span><div class="bx">💥</div><div class="m">꽝</div><div class="s">${p.boomedIds[id]?"꽝 나왔어요":"아직 안 나왔어요"}</div></div>`;
+    const t = thumbs[id], src = t && t.startsWith("data:") ? t : t==="url" ? new URL(photoURL(it), location.href).href : "";
+    return `<div class="k${p.done[id]?" done":""}${i===on?" on":""}"><span class="n" style="background:${catColor(S.cat)}">${i+1}</span>${src ? `<img src="${esc(src)}" alt="">` : `<div style="aspect-ratio:4/3;background:#fffdf7"></div>`}<div class="m">${esc(it.name)}</div><div class="s">${i===on ? "👉 지금 보는 중" : keyStatus(p,id)}</div></div>`;
+  }).join("");
+  return `<h1>🔑 ${esc(catLabelOf(S.cat))} 정답</h1><p>번호를 누르면 그 분야 정답이 여기에 나와요. 이 창은 잡고 끌어서 어디로든 옮길 수 있어요.</p><div class="g">${cards}</div><h2>📝 모든 분야 정답</h2>${allTextHTML()}`;
+}
+function updateKeyWin(){
+  if(!keyWin) return;
+  try{
+    if(keyWin.closed){ keyWin = null; return; }
+    const d = keyWin.document;
+    if(!d.getElementById("keyRoot")){
+      d.open();
+      d.write(`<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>👀 선생님 보기 · 정답</title><link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet"><style>${KEY_CSS}</style></head><body><div id="keyRoot"></div></body></html>`);
+      d.close();
+    }
+    makeThumbs();
+    d.getElementById("keyRoot").innerHTML = keyWinBody();
+  }catch(e){ keyWin = null; }
+}
+function openKeyWin(){
+  let w = null;
+  try{
+    const W = Math.min(980, screen.availWidth - 40), H = Math.min(720, screen.availHeight - 60);
+    w = window.open("", "photoquiz_key", `popup=yes,width=${W},height=${H},left=${screen.availWidth - W - 20},top=40`);
+  }catch(e){ w = null; }
+  if(!w) return false;
+  keyWin = w; updateKeyWin();
+  if(!keyWin){ try{ w.close(); }catch(e){} return false; }
+  try{ w.focus(); }catch(e){}
+  return true;
+}
+$("#btnTeacher").onclick = ()=>{
+  if(openKeyWin()){ if(dlg.open) dlg.close(); return; }
+  toast("새 창이 막혀 있어서 이 화면 안에 띄웠어요");
+  renderKey();
+  if(dlg.open){ dlg.classList.remove("mini"); $("#dMini").textContent="➖ 작게"; return; }
+  dlg.show(); dlg.scrollTop = 0;
+  placeDlg(Math.max(8, (innerWidth - dlg.offsetWidth)/2), Math.max(8, (innerHeight - dlg.offsetHeight)/2));
+};
+(function(){
+  let drag = null;
+  $("#dHead").addEventListener("pointerdown", e=>{
+    if(e.target.closest("button")) return;
+    drag = {dx:e.clientX - dlg.offsetLeft, dy:e.clientY - dlg.offsetTop};
+    $("#dHead").setPointerCapture(e.pointerId); e.preventDefault();
+  });
+  $("#dHead").addEventListener("pointermove", e=>{ if(drag) placeDlg(e.clientX - drag.dx, e.clientY - drag.dy); });
+  const end = ()=>{ drag = null; };
+  $("#dHead").addEventListener("pointerup", end); $("#dHead").addEventListener("pointercancel", end);
+  addEventListener("resize", ()=>{ if(dlg.open) placeDlg(dlg.offsetLeft, dlg.offsetTop); });
+})();
+$("#dMini").onclick = ()=>{ const m = dlg.classList.toggle("mini"); $("#dMini").textContent = m ? "➕ 크게" : "➖ 작게"; };
+$("#dClose").onclick = ()=>$("#dlg").close();
+$("#btnCredits").onclick = ()=>{
+  const ol=$("#credList"); ol.innerHTML="";
+  for(const cat of CATS) for(const it of cat.items){
+    const c=CREDITS[it.id]; if(!c) continue;
+    const li=document.createElement("li");
+    li.innerHTML = `<b>${esc(it.name)}</b> — ${esc(c.a)} · ${esc(c.l)} · <a href="${esc(c.u)}" target="_blank" rel="noopener">원본 보기</a>`;
+    ol.appendChild(li);
+  }
+  $("#credDlg").showModal();
+};
+$("#credClose").onclick = ()=>$("#credDlg").close();
+
+renderAll();
+</script>
+</body>
+</html>
