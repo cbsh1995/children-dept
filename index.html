@@ -3,11 +3,71 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>유년부 낱말 퍼즐</title>
-<meta http-equiv="refresh" content="0; url=crossword.html">
-<script>location.replace("crossword.html" + location.hash);</script>
+<title>유년부 놀이터</title>
+<script>
+  // 예전 주소(#teacher, #bingo 같은 것)로 들어오면 퍼즐 화면으로 그대로 보내요
+  if(location.hash && location.hash.length > 1) location.replace("crossword.html" + location.hash);
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#cdeafc; --panel:#ffffff; --line:#9fd0f0; --ink:#24384a; --soft:#5a7184;
+  --font-title:"Jua", "Gowun Dodum", sans-serif; --font-body:"Gowun Dodum", "Jua", sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ --bg:#0f2232; --panel:#1b3550; --line:#2f587c; --ink:#eaf4fb; --soft:#a9c1d3; }
+}
+:root[data-theme="dark"]{ --bg:#0f2232; --panel:#1b3550; --line:#2f587c; --ink:#eaf4fb; --soft:#a9c1d3; }
+*{box-sizing:border-box}
+body{margin:0; background:var(--bg); color:var(--ink); font-family:var(--font-body); min-height:100vh}
+main{max-width:880px; margin:0 auto; padding:28px 16px 40px}
+h1{font-family:var(--font-title); font-weight:400; font-size:clamp(32px,6vw,48px); margin:0 0 6px; text-align:center}
+h1 .dot{color:#ff6f5e}
+.sub{text-align:center; color:var(--soft); font-size:17px; margin:0 0 24px}
+.grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr)); gap:14px}
+.card{display:flex; align-items:center; gap:16px; text-decoration:none; color:var(--ink); background:var(--panel);
+  border:3px solid var(--line); border-left-width:12px; border-radius:22px; padding:18px 20px; box-shadow:0 5px 0 rgba(0,0,0,.08);
+  transition:transform .12s ease}
+.card:hover{transform:translateY(-2px)}
+.card:active{transform:translateY(2px); box-shadow:none}
+.card .ic{font-size:44px; line-height:1; flex:0 0 auto}
+.card b{display:block; font-family:var(--font-title); font-weight:400; font-size:26px}
+.card small{display:block; color:var(--soft); font-size:15px; margin-top:4px; line-height:1.45}
+.card.puzzle{border-left-color:#3b9be0}
+.card.bingo{border-left-color:#ff6f5e}
+.card.kid{border-left-color:#7c5cff}
+.card.photo{border-left-color:#22a559}
+.who{display:inline-block; font-family:var(--font-title); font-size:13px; padding:1px 8px; border-radius:999px; margin-left:6px; vertical-align:middle}
+.who.t{background:#ffe1dc; color:#b23a2b}
+.who.k{background:#e7e1ff; color:#5a3fd6}
+.foot{margin-top:26px; text-align:center; color:var(--soft); font-size:14px}
+</style>
 </head>
-<body style="font-family:sans-serif;text-align:center;padding:40px">
-<p><a href="crossword.html">유년부 낱말 퍼즐로 가기</a></p>
+<body>
+<main>
+  <h1>⛪ 유년부 놀이터<span class="dot">!</span></h1>
+  <p class="sub">놀이를 골라 누르세요</p>
+  <nav class="grid" aria-label="놀이 고르기">
+    <a class="card puzzle" href="crossword.html">
+      <span class="ic" aria-hidden="true">🧩</span>
+      <span><b>낱말 퍼즐 <span class="who t">TV·선생님</span></b><small>성경 낱말 가로세로 퍼즐. 모둠 점수판도 있어요.</small></span>
+    </a>
+    <a class="card bingo" href="crossword.html#bingo">
+      <span class="ic" aria-hidden="true">🎯</span>
+      <span><b>낱말 빙고 <span class="who t">TV·선생님</span></b><small>모둠 대항 빙고, 선생님 문제 내기(게임 번호 만들기).</small></span>
+    </a>
+    <a class="card kid" href="kid.html">
+      <span class="ic" aria-hidden="true">🧒</span>
+      <span><b>내 빙고판 <span class="who k">아이들</span></b><small>선생님이 알려 준 게임 번호를 넣고 내 빙고판을 받아요.</small></span>
+    </a>
+    <a class="card photo" href="picture-quiz.html">
+      <span class="ic" aria-hidden="true">📷</span>
+      <span><b>사진 퀴즈 <span class="who t">TV·선생님</span></b><small>사진을 보고 이름을 맞혀요.</small></span>
+    </a>
+  </nav>
+  <p class="foot">이 주소 하나만 기억하세요 · cbsh1995.github.io/children-dept</p>
+</main>
 </body>
 </html>
