@@ -377,7 +377,7 @@ h2.secT{font-size:21px;font-weight:900;margin:0 0 12px;letter-spacing:-.2px}
   </section>
 
   <div class="foot" style="margin-top:24px">
-    <span>내역을 누르면 바로 고치거나 지울 수 있고, 길게 눌렀다 떼면 삭제, 길게 누른 채 끌면 순서나 날짜를 옮길 수 있어요. 위쪽 모임 이름을 길게 누르면 이름·색을 바꾸고, 길게 누른 채 옆으로 끌면 순서를 바꿀 수 있어요. <span style="opacity:.7">(앱 버전 12.11-58)</span></span>
+    <span>내역을 누르면 바로 고치거나 지울 수 있고, 길게 눌렀다 떼면 삭제, 길게 누른 채 끌면 순서나 날짜를 옮길 수 있어요. 위쪽 모임 이름을 길게 누르면 이름·색을 바꾸고, 길게 누른 채 옆으로 끌면 순서를 바꿀 수 있어요. <span style="opacity:.7">(앱 버전 12.11-59)</span></span>
   </div>
 </div>
 
@@ -821,7 +821,7 @@ function renderDaily(r){
   $('dTitle').textContent=`${dd.getMonth()+1}월 ${dd.getDate()}일 (${WD[dd.getDay()]})`;
   $('dTot').innerHTML=`<span>지출 <b style="color:var(--pinkInk)">${won(sumT(all,'out'))}</b></span>`+(dfilter==='all'?`<span>입금 <b style="color:var(--greenInk)">${won(sumT(all,'in'))}</b></span>`:'')+`<span style="color:var(--mute)">${de.length}건</span>`;
   if(!holdList())$('dList').innerHTML=de.length?de.map((e,k)=>e.id===inl?edRow():`<li data-id="${esc(e.id)}"><span class="dt sq">${k+1}</span><span><span class="nm">${esc(e.name)}</span>${note(e)}</span><span class="money ${e.type}">${e.type==='in'?'+':'−'}${won(e.amount)}</span></li>`).join(''):`<li class="empty" style="cursor:default">이 날은 ${dfilter==='all'?'내역이':'지출이'} 없어요.</li>`;
-  const days=Object.keys(byDay).filter(d=>dfilter==='all'||sumT(byDay[d],'out')>0).sort().reverse();
+  const days=Object.keys(byDay).filter(d=>dfilter==='all'||sumT(byDay[d],'out')>0).sort();
   $('dTab').innerHTML=days.length?days.map(d=>{const es=byDay[d],dt=pDate(d),ii=sumT(es,'in');return`<tr data-d="${d}"${d===selDay?' class="sel"':''}><td>${R&&d.slice(0,4)!==t.slice(0,4)?d.slice(2,4)+'년 ':''}${dt.getMonth()+1}/${dt.getDate()} (${WD[dt.getDay()]})</td><td>${es.filter(e=>dfilter==='all'||e.type==='out').length}</td><td>${won(sumT(es,'out'))}</td><td>${ii?won(ii):'-'}</td></tr>`}).join('')+`<tr><td><b>합계</b></td><td></td><td><b>${won(mOut)}</b></td><td><b>${won(mIn)}</b></td></tr>`:`<tr><td colspan="4" class="empty">${R?'이 기간':'이 달'} 내역이 없어요.</td></tr>`;
   const cat={};mr.filter(e=>e.type==='out').forEach(e=>{cat[e.name]=(cat[e.name]||0)+e.amount});
   const cl=Object.entries(cat).sort((a,b)=>b[1]-a[1]).slice(0,8),cm=Math.max(1,...cl.map(c=>c[1]));
