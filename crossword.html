@@ -1014,10 +1014,15 @@ function check(){
   const e = byId[sel];
   inp.value = "";
   if(v === e.syl.join("")){
+    // [정답 보기]로 본 정답을 넣은 경우에는 "정답이에요!" 창과 소리 없이 조용히 맞힌 것으로 해요
+    const fromShown = !!(state.shown && state.shown[e.id]);
     state.solved[e.id] = true;
     if(teams.show && teams.list[teams.active]){ teams.list[teams.active].score++; renderTeams(); }
-    save(); paint(); renderCard(); sound("good"); showPop(true);
-    if(E.every(x=>state.solved[x.id])) afterPop = party;
+    save(); paint(); renderCard();
+    const allDone = E.every(x=>state.solved[x.id]);
+    if(fromShown){ if(allDone) party(); return; }
+    sound("good"); showPop(true);
+    if(allDone) afterPop = party;
   } else {
     sound("bad"); showPop(false);
   }
