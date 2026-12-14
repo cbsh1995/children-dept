@@ -137,16 +137,23 @@ body.no-pages .apptab.applink{display:none}   /* claude.ai 앱에는 사진 퀴�
 .bg-len span.show{color:#1b2a3a; font-size:30px; border-color:var(--coral); background:#fff}   /* 보인 정답 글자는 크고 진하게 */
 .bg-actions{display:flex; flex-wrap:wrap; gap:10px}
 /* 선생님 번호판: 번호를 누르면 낱말·설명이 나오고 아이들 판이 칠해져요 */
-.bg-tplay{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:16px; align-items:start}
-@media (max-width:820px){ .bg-tplay{grid-template-columns:minmax(0,1fr)} }
+.bg-tplay{--skyh:clamp(300px, calc(100vh - 330px), 600px); display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:16px; align-items:stretch}
+/* 오른쪽: 낱말 카드 + 지금까지 나온 낱말 (풍선 상자 높이 안에서, 많아지면 그 안에서만 스크롤) */
+.bg-tright{display:flex; flex-direction:column; gap:12px; min-height:0; max-height:calc(var(--skyh) + 30px)}
+.bg-tright .bg-clue-card{flex:0 0 auto}
+.bg-tright .bg-said{flex:1 1 auto; min-height:120px; display:flex; flex-direction:column; overflow:hidden}
+.bg-tright .bg-said ol{overflow-y:auto; min-height:0; padding:2px}
+#bgTCard .bg-actions{margin-top:4px}
+#bgTCard .bg-btn{min-height:40px; font-size:16px}
+@media (max-width:820px){ .bg-tplay{grid-template-columns:minmax(0,1fr); --skyh:clamp(340px,52vh,480px)} .bg-tright{max-height:none} .bg-tright .bg-said ol{overflow:visible} }
 .bg-tpick-tip{margin:0 0 8px; color:var(--ink-soft); font-size:16px}
 /* 🎈 둥둥 떠다니는 풍선 */
-/* 풍선 위에서는 마우스가 🧷 옷핀 모양 */
-.bg-sky{position:relative; height:clamp(380px,58vh,600px); border-radius:22px; overflow:hidden; border:3px solid var(--panel-line); box-shadow:var(--shadow);
+/* 풍선 위에서는 마우스가 📍 시침핀 모양 */
+.bg-sky{position:relative; height:var(--skyh); border-radius:22px; overflow:hidden; border:3px solid var(--panel-line); box-shadow:var(--shadow);
   background:linear-gradient(180deg,#bfe6ff 0%,#e3f4ff 70%,#f5fbff 100%)}
 .bg-sky::before{content:"☁️"; position:absolute; top:6%; left:8%; font-size:44px; opacity:.7}
 .bg-sky::after{content:"☁️"; position:absolute; top:14%; right:10%; font-size:34px; opacity:.6}
-.bg-balloon{position:absolute; left:0; top:0; width:var(--bs); height:calc(var(--bs)*1.22); margin:0; padding:0; border:0; cursor:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='44' height='44'><text x='2' y='36' font-size='36'>🧷</text></svg>") 6 38, pointer; background:none; z-index:1; will-change:transform}
+.bg-balloon{position:absolute; left:0; top:0; width:var(--bs); height:calc(var(--bs)*1.22); margin:0; padding:0; border:0; cursor:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='36'%20height='36'%20viewBox='0%200%2036%2036'%3E%3Cline%20x1='2'%20y1='34'%20x2='24'%20y2='12'%20stroke='%235b4a44'%20stroke-width='3.4'%20stroke-linecap='round'/%3E%3Cline%20x1='2'%20y1='34'%20x2='24'%20y2='12'%20stroke='%23e9dcd6'%20stroke-width='1.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='26.5'%20cy='9.5'%20r='7.5'%20fill='%23e8574a'%20stroke='%235b2a22'%20stroke-width='1.6'/%3E%3Ccircle%20cx='24'%20cy='7'%20r='2.2'%20fill='%23fff'%20opacity='.9'/%3E%3C/svg%3E") 2 34, pointer; background:none; z-index:1; will-change:transform}
 .bg-balloon .bb{position:absolute; inset:0; border-radius:50% 50% 47% 53% / 56% 56% 44% 44%;
   background:radial-gradient(circle at 32% 28%, rgba(255,255,255,.85) 0 8%, rgba(255,255,255,0) 22%), var(--bc);
   box-shadow:inset -6px -10px 0 rgba(0,0,0,.12); display:flex; align-items:center; justify-content:center;
@@ -167,13 +174,13 @@ body.no-pages .apptab.applink{display:none}   /* claude.ai 앱에는 사진 퀴�
 .bg-sky-done{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; text-align:center; font-family:var(--font-title); font-size:clamp(24px,3vw,34px); color:#24384a; padding:20px}
 @media (prefers-reduced-motion: reduce){ .bg-balloon::after{animation:none} }
 /* 📝 지금까지 나온 낱말 */
-.bg-said{background:var(--panel); border:3px solid var(--panel-line); border-radius:22px; padding:14px 16px; box-shadow:var(--shadow)}
-.bg-said h3{margin:0 0 10px; font-family:var(--font-title); font-weight:400; font-size:22px}
+.bg-said{background:var(--panel); border:3px solid var(--panel-line); border-radius:22px; padding:10px 12px; box-shadow:var(--shadow)}
+.bg-said h3{margin:0 0 8px; font-family:var(--font-title); font-weight:400; font-size:20px}
 .bg-said h3 span{font-size:17px; color:var(--ink-soft)}
-.bg-said ol{list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:8px}
-.bg-said li{display:flex; align-items:center; gap:8px; background:#c9f0d4; border:2px solid var(--green); border-radius:14px; padding:8px 10px; font-family:var(--font-title); font-size:22px; color:#1c4a2a; min-width:0}
-.bg-said li i{flex:0 0 auto; font-style:normal; width:28px; height:28px; border-radius:50%; background:var(--green); color:#fff; font-size:15px; display:flex; align-items:center; justify-content:center}
-.bg-said li b{font-weight:400; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.bg-said ol{list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:4px; align-content:flex-start}
+.bg-said li{display:flex; align-items:center; gap:6px; background:#c9f0d4; border:2px solid var(--green); border-radius:10px; padding:3px 6px; font-family:var(--font-title); font-size:16px; color:#1c4a2a; min-width:0}
+.bg-said li i{flex:0 0 auto; font-style:normal; width:20px; height:20px; font-size:12px !important; border-radius:50%; background:var(--green); color:#fff; font-size:15px; display:flex; align-items:center; justify-content:center}
+.bg-said li b{font-weight:400; white-space:nowrap}
 .bg-said li.last{background:#fff3c4; border-color:#ffb020; box-shadow:0 0 0 3px rgba(255,176,32,.3)}
 .bg-said li.last i{background:#ffb020}
 .bg-said li.bg-said-empty{background:none; border:0; padding:0; grid-column:1/-1; font-family:var(--font-body); font-size:16px; color:var(--ink-soft)}
@@ -198,6 +205,24 @@ body.kid-only .apptab[data-app]{display:none}
 .bg-code-big span{font-family:var(--font-body); font-size:16px; color:var(--ink-soft)}
 .bg-clue-teacher .bg-clue{font-size:clamp(17px,1.7vw,22px); line-height:1.55}
 #bgTCard{padding:12px 16px}
+@media (min-width:821px){
+  #bgTeacher{display:flex; flex-direction:column; gap:8px}
+  #bgTeacher[hidden]{display:none}
+  #bgTeacher .bg-code-big{padding:6px 14px; font-size:20px; gap:4px 12px}
+  #bgTeacher .bg-code-big b{font-size:34px; letter-spacing:6px}
+  #bgTeacher .bg-relay{padding:3px 10px; font-size:15px}
+  #bgTeacher .bg-tpick-tip{margin:0 0 4px; font-size:15px}
+}
+@media (max-height:800px) and (min-width:821px){
+  .bg-tword{font-size:30px; margin:2px 0} #bgTCard .bg-clue{margin:4px 0 6px}
+  /* 화면이 낮으면 위쪽 버튼·제목을 줄여 풍선 상자와 낱말 목록이 한 화면에 들어오게 */
+  #bingo{padding-top:8px}
+  #bingo .apptab{min-height:38px; font-size:16px; padding:0 14px}
+  #bingo .bg-wrap{gap:8px}
+  #bingo .bg-top h2{font-size:28px}
+  #bingo .bg-top .bg-btn{min-height:38px; font-size:16px}
+  .bg-tplay{--skyh:clamp(300px, calc(100vh - 278px), 600px)}
+}
 #bgTCard .bg-qno{font-size:17px}
 .bg-qno{font-family:var(--font-title); font-size:22px; color:var(--coral)}
 .bg-answer{margin-top:12px; font-family:var(--font-title); font-size:32px; color:var(--teacher)}
@@ -630,12 +655,13 @@ body.big .card-empty p{font-size:34px}
     <!-- 선생님 문제 내기 -->
     <div id="bgTeacher" hidden>
       <div class="bg-relay" id="bgTRelay"></div>
-      <div class="bg-code-big">게임 번호 <b id="bgCodeShow"></b><span>아이들은 [🎯 낱말 빙고] → [🧒 내 빙고판]에 이 번호를 넣어요</span><button class="bg-link-btn" id="bgKidLinkT" type="button">🔗 아이용 링크 복사</button></div>
+      <div class="bg-code-big">게임 번호 <b id="bgCodeShow"></b><span>아이들은 [🎯 낱말 빙고] → [🧒 내 빙고판]에 이 번호를 넣어요</span><button class="bg-link-btn" id="bgKidLinkT" type="button">🔗 아이용 링크 복사</button><button class="bg-link-btn" id="bgTNewCode" type="button">🎲 새 게임 번호</button></div>
       <div class="bg-tplay">
         <div>
           <p class="bg-tpick-tip">🎈 풍선을 누르면 펑! 터지면서 낱말과 설명이 나오고, <b>아이들 판에 그 낱말이 바로 칠해져요.</b></p>
           <div class="bg-sky" id="bgTPick"></div>
         </div>
+        <div class="bg-tright">
         <div class="bg-clue-card bg-clue-teacher" id="bgTCard">
           <div class="bg-qno" id="bgQno"></div>
           <div class="bg-tword" id="bgTWord"></div>
@@ -645,14 +671,12 @@ body.big .card-empty p{font-size:34px}
             <button class="bg-btn" id="bgTUndo" hidden>↩ 이 칸 칠하기 취소</button>
           </div>
         </div>
+        <section class="bg-said" aria-labelledby="bgSaidH">
+          <h3 id="bgSaidH">📝 지금까지 나온 낱말 <span id="bgSaidCount"></span></h3>
+          <ol id="bgCalled"></ol>
+        </section>
+        </div>
       </div>
-      <div class="bg-actions">
-        <button class="bg-btn" id="bgTNewCode">🎲 새 게임 번호</button>
-      </div>
-      <section class="bg-said" aria-labelledby="bgSaidH">
-        <h3 id="bgSaidH">📝 지금까지 나온 낱말 <span id="bgSaidCount"></span></h3>
-        <ol id="bgCalled"></ol>
-      </section>
     </div>
 
     <!-- 아이 전용 링크로 들어왔을 때: 게임 번호 넣기 -->
@@ -2530,6 +2554,7 @@ function renderTeacher_(){
     $("#bgTUndo").hidden = !rev.includes(q);
   }
   $("#bgSaidCount").textContent = rev.length ? `(${rev.length}개)` : "";
+  requestAnimationFrame(()=>{ const ol = $("#bgCalled"); ol.scrollTop = ol.scrollHeight; });   // 가장 최근 낱말이 늘 보이게
   $("#bgCalled").innerHTML = rev.length ? rev.map((i,k)=>`<li class="${k===rev.length-1?"last":""}" title="${esc(bingo.words[bingo.queue[i]].clue)}"><i>${k+1}</i><b>${esc(bingo.words[bingo.queue[i]].answer)}</b></li>`).join("")
     : `<li class="bg-said-empty">아직 없어요. 풍선을 터뜨리면 여기에 순서대로 쌓여요.</li>`;
 }
