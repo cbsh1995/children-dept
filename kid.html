@@ -3,8 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>내 낱말 빙고</title>
-<script>window.__KID_ONLY=true</script>
+<title>내 낱말 빙고</title><script>window.__KID_ONLY=true</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
@@ -187,6 +186,11 @@ body.no-pages .apptab.applink{display:none}   /* claude.ai 앱에는 사진 퀴�
 .bg-said li.bg-said-empty{background:none; border:0; padding:0; grid-column:1/-1; font-family:var(--font-body); font-size:16px; color:var(--ink-soft)}
 .bg-tword{font-family:var(--font-title); font-size:clamp(30px,3.4vw,44px); color:#24384a; line-height:1.15; margin:6px 0 2px; word-break:keep-all}
 .bg-tword:empty{display:none}
+.bg-tword.ask{color:var(--ink-soft); font-size:clamp(22px,2.4vw,30px)}
+#bgTShow{min-height:48px; padding:0 22px; font-size:20px}
+.bg-said li{cursor:pointer}
+.bg-said li.wait{background:#fff; border-style:dashed; color:var(--ink-soft)}
+.bg-said li.wait i{background:#9fb3c4}
 #bgTCard .bg-clue{margin:8px 0 10px}
 .bg-actions .btn-ok{padding:0 22px; font-size:22px}
 .bg-code-big{display:flex; flex-wrap:wrap; align-items:center; gap:6px 16px; background:var(--panel); border:3px dashed #7c5cff; border-radius:20px; padding:12px 18px; font-family:var(--font-title); font-size:26px}
@@ -617,7 +621,7 @@ body.big .card-empty p{font-size:34px}
           <div class="bg-pair">
             <div class="bg-mode">
               <h3><span class="bg-step">1</span>👩‍🏫 선생님 화면</h3>
-              <p>게임 번호와 풍선이 나와요. 풍선을 누르면 펑! 터지면서 낱말과 설명이 나오고, 아이들 판에도 그 낱말이 바로 칠해져요.</p>
+              <p>게임 번호와 풍선이 나와요. 풍선을 터뜨리면 문제가 나오고, [정답 보기]를 누르면 정답과 함께 아이들 판에도 그 낱말이 칠해져요.</p>
               <button class="btn-ok solo-btn" id="bgStartTeacher">게임 번호 만들기</button>
             </div>
             <div class="bg-mode">
@@ -659,7 +663,7 @@ body.big .card-empty p{font-size:34px}
       <div class="bg-code-big">게임 번호 <b id="bgCodeShow"></b><span>아이들은 [🎯 낱말 빙고] → [🧒 내 빙고판]에 이 번호를 넣어요</span><button class="bg-link-btn" id="bgKidLinkT" type="button">🔗 아이용 링크 복사</button><button class="bg-link-btn" id="bgTNewCode" type="button">🎲 새 게임 번호</button></div>
       <div class="bg-tplay">
         <div>
-          <p class="bg-tpick-tip">🎈 풍선을 누르면 펑! 터지면서 낱말과 설명이 나오고, <b>아이들 판에 그 낱말이 바로 칠해져요.</b></p>
+          <p class="bg-tpick-tip">🎈 풍선 펑! → <b>문제</b> 나옴 → [👀 정답 보기] → <b>아이들 판에 칠해져요</b></p>
           <div class="bg-sky" id="bgTPick"></div>
         </div>
         <div class="bg-tright">
@@ -669,6 +673,7 @@ body.big .card-empty p{font-size:34px}
           <div class="bg-clue-tags" id="bgTClueTags"></div>
           <p class="bg-clue" id="bgTClue"></p>
           <div class="bg-actions">
+            <button class="btn-ok" id="bgTShow" hidden>👀 정답 보기</button>
             <button class="bg-btn" id="bgTUndo" hidden>↩ 이 칸 칠하기 취소</button>
           </div>
         </div>
@@ -2475,7 +2480,7 @@ function startTeacher(code){
     // 새 게임 번호: 이전 번호와 다르게 만들고, 그 번호에 남아 있던 기록은 지워요
     let last = ""; try{ last = localStorage.getItem(KEY_BINGO + "-last-teacher") || ""; }catch(e){}
     do{ code = String(bingo.size) + String(Math.floor(Math.random()*900) + 100); }while(code === last);
-    try{ if(validCode(last)) localStorage.removeItem(KEY_BINGO + "-r-" + last); localStorage.removeItem(KEY_BINGO + "-r-" + code); }catch(e){}
+    try{ for(const c of [last, code]) if(validCode(c)){ localStorage.removeItem(KEY_BINGO + "-r-" + c); localStorage.removeItem(KEY_BINGO + "-a-" + c); } }catch(e){}
   }
   const g = poolFromCode(code);
   bingo.mode = "teacher"; bingo.code = code; bingo.words = g.words; bingo.queue = g.order;
@@ -2487,8 +2492,11 @@ function startTeacher(code){
 const BALLOON_COLORS = ["#ff6f5e","#ffb020","#22a559","#3b9be0","#7c5cff","#ff5fa2","#14b8a6","#f97316"];
 // 🎈 풍선: 상자 안에서 천천히 전후좌우로 떠다니고, 서로 부딪히면 튕겨 나가요 (겹치지 않게)
 let balloons = [], balloonRAF = 0, balloonT = 0;
+// 터뜨린 풍선(문제를 낸 번호) 순서 — 정답을 보인 번호(teacherRevealed)와 따로 저장해요
+function teacherAsked(){ try{ return JSON.parse(localStorage.getItem(KEY_BINGO + "-a-" + bingo.code) || "null") || teacherRevealed(); }catch(e){ return teacherRevealed(); } }
+function saveAsked(a){ try{ localStorage.setItem(KEY_BINGO + "-a-" + bingo.code, JSON.stringify(a)); }catch(e){} }
 function buildBalloons(){
-  const sky = $("#bgTPick"), rev = teacherRevealed(), n = bingo.size, total = bingo.queue.length;
+  const sky = $("#bgTPick"), rev = teacherAsked(), n = bingo.size, total = bingo.queue.length;
   const rnd = rngFrom(+bingo.code * 7 + 3);
   const bs = n === 3 ? 90 : n === 4 ? 70 : 58;
   sky.innerHTML = bingo.queue.map((wi,q)=> rev.includes(q) ? "" :
@@ -2539,25 +2547,28 @@ function stepBalloons(t){
 }
 window.addEventListener("resize", ()=>{ if(balloons.length && !$("#bgTeacher").hidden) placeBalloons(); });
 function renderTeacher_(){
-  const total = bingo.queue.length, rev = teacherRevealed();
+  const total = bingo.queue.length, rev = teacherRevealed(), asked = teacherAsked();
   $("#bgCodeShow").textContent = bingo.code;
   const q = bingo.sel;
   if(q === undefined || q === null || q < 0){
-    $("#bgQno").textContent = `${rev.length} / ${total} 터뜨림`;
+    $("#bgQno").textContent = `정답 ${rev.length} / ${total}`;
     $("#bgTWord").textContent = ""; $("#bgTClueTags").innerHTML = "";
-    $("#bgTClue").textContent = "👈 풍선을 하나 눌러 주세요."; $("#bgTUndo").hidden = true;
+    $("#bgTClue").textContent = "👈 풍선을 하나 눌러 주세요."; $("#bgTUndo").hidden = true; $("#bgTShow").hidden = true;
   }else{
-    const w = bingo.words[bingo.queue[q]];
-    $("#bgQno").textContent = `${q + 1}번 풍선 · ${rev.length} / ${total} 터뜨림`;
-    $("#bgTWord").textContent = w.answer + "!";
+    const w = bingo.words[bingo.queue[q]], shown = rev.includes(q);
+    $("#bgQno").textContent = `${q + 1}번 풍선 · 정답 ${rev.length} / ${total}`;
+    // 질문 먼저: 정답은 [정답 보기]를 눌러야 나와요
+    $("#bgTWord").textContent = shown ? w.answer + "!" : "❓ 정답은 무엇일까요?";
+    $("#bgTWord").classList.toggle("ask", !shown);
     $("#bgTClueTags").innerHTML = w.src ? `<span class="src">${esc(w.src)}</span>` : "";
     $("#bgTClue").textContent = w.clue;
-    $("#bgTUndo").hidden = !rev.includes(q);
+    $("#bgTShow").hidden = shown; $("#bgTUndo").hidden = !shown;
   }
-  $("#bgSaidCount").textContent = rev.length ? `(${rev.length}개)` : "";
-  requestAnimationFrame(()=>{ const ol = $("#bgCalled"); ol.scrollTop = ol.scrollHeight; });   // 가장 최근 낱말이 늘 보이게
-  $("#bgCalled").innerHTML = rev.length ? rev.map((i,k)=>`<li class="${k===rev.length-1?"last":""}" title="${esc(bingo.words[bingo.queue[i]].clue)}"><i>${k+1}</i><b>${esc(bingo.words[bingo.queue[i]].answer)}</b></li>`).join("")
+  $("#bgSaidCount").textContent = asked.length ? `(${asked.length}개)` : "";
+  $("#bgCalled").innerHTML = asked.length ? asked.map((i,k)=>{ const w = bingo.words[bingo.queue[i]], shown = rev.includes(i);
+      return `<li class="${shown?"":"wait "}${i===q?"last":""}" data-q="${i}" title="${shown?esc(w.clue):"아직 정답을 안 보였어요 (누르면 다시 보여요)"}"><i>${k+1}</i><b>${shown?esc(w.answer):"❓ "+(i+1)+"번"}</b></li>`; }).join("")
     : `<li class="bg-said-empty">아직 없어요. 풍선을 터뜨리면 여기에 순서대로 쌓여요.</li>`;
+  requestAnimationFrame(()=>{ const ol = $("#bgCalled"); ol.scrollTop = ol.scrollHeight; });   // 가장 최근 낱말이 늘 보이게
 }
 function saveRevealed(r){ try{ localStorage.setItem(KEY_BINGO + "-r-" + bingo.code, JSON.stringify(r)); }catch(e){} }
 // 풍선 터뜨리기: 조각이 튀고 '펑!' 하고 사라져요
@@ -2572,13 +2583,22 @@ function popBalloon(el){
 $("#bgTPick").addEventListener("click", ev=>{
   const b = ev.target.closest(".bg-balloon"); if(!b || b.classList.contains("popping")) return; const q = +b.dataset.q;
   bingo.sel = q;
-  const r = teacherRevealed(); if(!r.includes(q)){ r.push(q); saveRevealed(r); sendRevealed(); }
+  const a = teacherAsked(); if(!a.includes(q)){ a.push(q); saveAsked(a); }
   sound("pop"); popBalloon(b); renderTeacher_();
-  if(r.length >= bingo.queue.length) setTimeout(buildBalloons, 400);
+  if(a.length >= bingo.queue.length) setTimeout(buildBalloons, 400);
   if(matchMedia("(max-width:820px)").matches) $("#bgTCard").scrollIntoView({behavior:"smooth", block:"start"});
 });
+// [👀 정답 보기]: 정답이 나오고, 이때 아이들 판에 그 낱말이 칠해져요
+$("#bgTShow").addEventListener("click", ()=>{
+  const q = bingo.sel; if(q === null || q === undefined) return;
+  const r = teacherRevealed(); if(!r.includes(q)){ r.push(q); saveRevealed(r); sendRevealed(); }
+  sound("good"); renderTeacher_();
+});
+// 목록의 낱말을 누르면 그 문제를 다시 보여 줘요
+$("#bgCalled").addEventListener("click", ev=>{ const li = ev.target.closest("[data-q]"); if(!li) return; bingo.sel = +li.dataset.q; renderTeacher_(); });
 $("#bgTUndo").addEventListener("click", ()=>{
   const q = bingo.sel; const r = teacherRevealed().filter(x=>x !== q); saveRevealed(r); sendRevealed();
+  saveAsked(teacherAsked().filter(x=>x !== q));
   toast(`${q+1}번 풍선을 다시 띄웠어요`); bingo.sel = null; buildBalloons(); renderTeacher_();
 });
 $("#bgStartTeacher").addEventListener("click", ()=>{
@@ -2636,7 +2656,7 @@ function mqttRelay(onMsg, onState){
 let relay = null, relayState = "wait";
 function relayStatus(){
   const t = $("#bgTRelay"), k = $("#bgKRelay");
-  const msg = relayState === "ok" ? ["ok", bingo.mode==="teacher" ? "📡 아이들 판과 연결됨 — 풍선을 터뜨리면 아이들 판에 그 낱말이 저절로 칠해져요" : "📡 선생님과 연결됨 · 정답은 저절로 칠해져요"]
+  const msg = relayState === "ok" ? ["ok", bingo.mode==="teacher" ? "📡 아이들 판과 연결됨 — [정답 보기]를 누르면 아이들 판에 그 낱말이 저절로 칠해져요" : "📡 선생님과 연결됨 · 정답은 저절로 칠해져요"]
     : relayState === "off" ? ["off", bingo.mode==="teacher" ? "📡 연결 안 됨 — 인터넷 연결을 확인하고 화면을 새로 고쳐 주세요" : "📡 연결이 끊겼어요 — 화면을 새로 고쳐 주세요"]
     : ["wait", "📡 연결하는 중…"];
   [t, k].forEach(el=>{ if(el){ el.className = "bg-relay " + msg[0]; el.textContent = msg[1]; } });
