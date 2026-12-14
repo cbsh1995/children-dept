@@ -219,6 +219,32 @@ body.kid-only .apptab[data-app]{display:none}
   #bgTeacher .bg-relay{padding:3px 10px; font-size:15px}
   #bgTeacher .bg-tpick-tip{margin:0 0 4px; font-size:15px}
 }
+/* 📺 발표 모드: 위쪽 메뉴·안내를 숨기고 풍선 상자와 문제 카드를 크게 (게임 번호·새 게임은 남겨요) */
+.bg-present-btn{background:#7c5cff; color:#fff; border-color:#7c5cff}
+.bg-present-btn:hover{background:#6a48f0}
+@media (min-width:821px){
+  body.present #bingo{padding-top:10px}
+  body.present #bingo .bg-wrap{max-width:1760px}
+  body.present #bingo .apptabs, body.present #bingo .bg-top, body.present #bgTRelay, body.present #bgTeacher .bg-tpick-tip,
+  body.present #bgTeacher .bg-code-big span, body.present #bgKidLinkT{display:none}
+  body.present #bgTeacher .bg-code-big{justify-content:flex-start}
+  body.present .bg-tplay{--skyh:calc(100vh - 122px); grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+  body.present .bg-tword{font-size:clamp(40px,4.6vw,72px)}
+  body.present .bg-tword.ask, body.present #bgTCard.asking .bg-tword.ask{font-size:24px}
+  body.present #bgTCard.asking .bg-clue{font-size:clamp(28px,3vw,46px)}
+  body.present #bgTCard .bg-clue{font-size:clamp(22px,2.2vw,32px)}
+  body.present #bgTCard .bg-qno{font-size:22px}
+  body.present #bgTShow{min-height:60px; font-size:26px; padding:0 30px}
+}
+/* 🎯 아이 빙고: 완성된 줄에 선을 긋고 크게 '빙고!' */
+#bgBoardKid{position:relative}
+.bg-lines{position:absolute; left:0; top:0; pointer-events:none; overflow:visible; z-index:2}
+.bg-lines line{stroke:#ff3d6e; stroke-linecap:round; opacity:.6}
+.bg-lines line.new{stroke-dasharray:1; stroke-dashoffset:1; animation:bgDrawLine .7s ease-out forwards}
+@keyframes bgDrawLine{to{stroke-dashoffset:0}}
+#party.bingo h2{font-size:clamp(64px,20vw,130px); color:#ff3d6e; animation:bgBingoPop .7s cubic-bezier(.2,1.6,.4,1)}
+@keyframes bgBingoPop{0%{transform:scale(.2) rotate(-12deg); opacity:0} 100%{transform:scale(1) rotate(0); opacity:1}}
+@media (prefers-reduced-motion: reduce){ .bg-lines line.new{animation:none; stroke-dashoffset:0} #party.bingo h2{animation:none} }
 /* 질문 먼저일 때: 문제 글을 크고 진하게, 노란 칸에 */
 #bgTCard.asking .bg-tword.ask{font-size:20px; margin:2px 0}
 #bgTCard.asking .bg-clue{font-family:var(--font-title); font-size:clamp(24px,2.5vw,34px); line-height:1.4; color:#24384a; background:#fff6cc; border:3px solid #ffc94a; border-radius:16px; padding:12px 16px; margin:8px 0 12px}
@@ -664,7 +690,7 @@ body.big .card-empty p{font-size:34px}
     <!-- 선생님 문제 내기 -->
     <div id="bgTeacher" hidden>
       <div class="bg-relay" id="bgTRelay"></div>
-      <div class="bg-code-big">게임 번호 <b id="bgCodeShow"></b><span>아이들은 [🎯 낱말 빙고] → [🧒 내 빙고판]에 이 번호를 넣어요</span><button class="bg-link-btn" id="bgKidLinkT" type="button">🔗 아이용 링크 복사</button><button class="bg-link-btn" id="bgTNewCode" type="button">🎲 새 게임 번호</button></div>
+      <div class="bg-code-big">게임 번호 <b id="bgCodeShow"></b><span>아이들은 [🎯 낱말 빙고] → [🧒 내 빙고판]에 이 번호를 넣어요</span><button class="bg-link-btn" id="bgKidLinkT" type="button">🔗 아이용 링크 복사</button><button class="bg-link-btn" id="bgTNewCode" type="button">🎲 새 게임 번호</button><button class="bg-link-btn bg-present-btn" id="bgPresent" type="button">📺 발표 모드</button></div>
       <div class="bg-tplay">
         <div>
           <p class="bg-tpick-tip">🎈 풍선 펑! → <b>문제</b> 나옴 → [👀 정답 보기] → <b>아이들 판에 칠해져요</b></p>
@@ -1493,7 +1519,7 @@ function check(){
 
 // ===== 축하 =====
 let partyTimer = null;
-function closeParty(){ clearTimeout(partyTimer); $("#party").classList.remove("show"); $("#party h2").textContent = "모두 맞혔어요!"; $("#party h2").style.color = ""; }
+function closeParty(){ clearTimeout(partyTimer); $("#party").classList.remove("show", "bingo"); $("#party p").textContent = "정말 잘했어요!"; $("#party h2").textContent = "모두 맞혔어요!"; $("#party h2").style.color = ""; }
 function party(){
   $("#party").classList.add("show"); sound("party");
   clearTimeout(partyTimer); partyTimer = setTimeout(closeParty, 1500);   // 1.5초 뒤 저절로 닫혀요
@@ -1780,6 +1806,21 @@ document.querySelectorAll(".fs-btn").forEach(b=>b.addEventListener("click", ()=>
 }));
 document.addEventListener("fullscreenchange", ()=>{ fullLabel(); setTimeout(fitBoard, 100); });
 document.addEventListener("webkitfullscreenchange", ()=>{ fullLabel(); setTimeout(fitBoard, 100); });
+// 📺 발표 모드 (선생님 풍선 화면): 전체화면 + 큰 글씨. Esc로 전체화면을 끄면 발표 모드도 꺼져요
+let presentFs = false;
+function setPresent(on){
+  document.body.classList.toggle("present", on);
+  const b = document.getElementById("bgPresent"); if(b) b.textContent = on ? "↩ 발표 모드 끄기" : "📺 발표 모드";
+  const d = document.documentElement;
+  try{
+    if(on && !fsEl()){ const r = (d.requestFullscreen || d.webkitRequestFullscreen); if(r){ const pr = r.call(d); presentFs = true; if(pr && pr.catch) pr.catch(()=>{ presentFs = false; }); } }
+    else if(!on && presentFs && fsEl()){ presentFs = false; (document.exitFullscreen||document.webkitExitFullscreen).call(document); }
+  }catch(e){ presentFs = false; }
+  setTimeout(()=>window.dispatchEvent(new Event("resize")), 150);
+}
+function presentFsOff(){ if(!fsEl() && presentFs){ presentFs = false; if(document.body.classList.contains("present")) setPresent(false); } }
+document.addEventListener("fullscreenchange", presentFsOff);
+document.addEventListener("webkitfullscreenchange", presentFsOff);
 
 // ===== 퍼즐 준비 화면 (말씀·찬양 입력 → 낱말 뽑기 → 퍼즐 만들기) =====
 const KEY_SETUP = "yunyeonbu-crossword-setup";
@@ -2283,11 +2324,11 @@ function countLines(marks, n){
   const L = []; for(let i=0;i<n;i++){ L.push([...Array(n)].map((_,j)=>i*n+j)); L.push([...Array(n)].map((_,j)=>j*n+i)); }
   L.push([...Array(n)].map((_,j)=>j*n+j)); L.push([...Array(n)].map((_,j)=>j*n+(n-1-j)));
   const done = L.filter(l=>l.every(i=>marks[i]));
-  return {count: done.length, cells: new Set(done.flat())};
+  return {count: done.length, cells: new Set(done.flat()), lines: done};
 }
 if(!(location.protocol === "file:" || /github\.io$|^localhost$/.test(location.hostname))) document.body.classList.add("no-pages");
 const kidOnly = window.__KID_ONLY === true || /^#kid/.test(location.hash);   // 아이 전용 앱(따로 된 주소) 또는 #kid 주소
-function bgShow(id){ if(kidOnly && id==="bgStart") id = "bgKidEntry"; ["bgStart","bgKidEntry","bgAll","bgTeacher","bgKid"].forEach(x=>{ $("#"+x).hidden = x!==id; }); $("#bgHome").hidden = id==="bgStart" || id==="bgKidEntry"; $("#bingo").scrollTop = 0; }
+function bgShow(id){ if(id !== "bgTeacher" && document.body.classList.contains("present")) setPresent(false); if(kidOnly && id==="bgStart") id = "bgKidEntry"; ["bgStart","bgKidEntry","bgAll","bgTeacher","bgKid"].forEach(x=>{ $("#"+x).hidden = x!==id; }); $("#bgHome").hidden = id==="bgStart" || id==="bgKidEntry"; $("#bingo").scrollTop = 0; }
 function renderSize(){ document.querySelectorAll("#bingo [data-size]").forEach(b=>{ const on = +b.dataset.size===bingo.size; b.classList.toggle("on", on); b.setAttribute("aria-checked", on); }); }
 function openBingo(){ closeSetup(); $("#bingo").classList.add("show"); renderSize(); renderTeamSetup(); bgShow("bgStart"); }
 // 모둠 수와 이름 정하기 (모둠 점수판과 같은 모둠을 써요)
@@ -2329,7 +2370,11 @@ function drawBoard(el, n){
 // 빙고 목표 줄 수는 정해 두지 않아요 (선생님이 그때그때 말로 정해요). 줄이 생길 때마다 알려 줘요
 function statusText(count, n){ return count ? `🎯 빙고 <em>${count}</em>줄` : "빙고 0줄"; }
 function bingoCheer(count, n){
-  if(count > bingo.lastLines){ bingo.lastLines = count; sound("good"); toast(`🎯 빙고 ${count}줄!`, 2200); }
+  if(count > bingo.lastLines){ bingo.lastLines = count;
+    if(bingo.mode === "kid"){   // 아이 판: 줄이 그어진 뒤 크게 '빙고!'
+      clearTimeout(bingo.cheerT); bingo.cheerT = setTimeout(()=>{ $("#party h2").textContent = count > 1 ? `빙고! ${count}줄` : "빙고!"; $("#party p").textContent = "한 줄 완성! 계속 해 봐요"; $("#party").classList.add("bingo"); party(); }, 600);
+    } else { sound("good"); toast(`🎯 빙고 ${count}줄!`, 2200); }
+  }
 }
 
 // --- 📺 모둠 대항 한 화면: 번호만 보이고, 맞힌 모둠 색으로 칠해요 ---
@@ -2519,12 +2564,16 @@ function buildBalloons(){
   if(!balloonRAF){ balloonT = 0; balloonRAF = requestAnimationFrame(stepBalloons); }
 }
 function placeBalloons(){ balloons.forEach(b=>{ b.el.style.transform = `translate(${(b.x - b.w/2).toFixed(1)}px, ${(b.y - b.h*.42).toFixed(1)}px)`; }); }
+let balloonWH = null;
 function stepBalloons(t){
   balloonRAF = 0;
   const sky = $("#bgTPick");
   if(!sky.isConnected || $("#bgTeacher").hidden || !$("#bingo").classList.contains("show") || !balloons.length) return;   // 화면이 바뀌면 멈춰요
   const dt = balloonT ? Math.min(0.05, (t - balloonT) / 1000) : 0; balloonT = t;
   const W = sky.clientWidth, H = sky.clientHeight;
+  // 상자 크기가 바뀌면(발표 모드 등) 풍선 자리도 같은 비율로 옮겨요
+  if(W > 0 && H > 0 && balloonWH && (balloonWH[0] !== W || balloonWH[1] !== H) && balloonWH[0] > 0 && balloonWH[1] > 0){ const sx = W/balloonWH[0], sy = H/balloonWH[1]; balloons.forEach(b=>{ b.x *= sx; b.y *= sy; }); }
+  balloonWH = [W, H];
   balloons = balloons.filter(b=>b.el.isConnected && !b.el.classList.contains("popping"));
   const wall = b=>{
     const top = b.h*.45, bot = H - b.h*.95, left = b.w*.55, right = W - b.w*.55;   // 줄까지 상자 안에
@@ -2609,6 +2658,7 @@ $("#bgTUndo").addEventListener("click", ()=>{
 $("#bgStartTeacher").addEventListener("click", ()=>{
   startTeacher();   // 항상 새 게임 (이전 게임은 지워요)
 });
+$("#bgPresent").addEventListener("click", ()=>setPresent(!document.body.classList.contains("present")));
 $("#bgTNewCode").addEventListener("click", async ()=>{ if(!(await ask("새 게임 번호를 만들까요?\n아이들도 새 번호를 다시 넣어야 해요."))) return; startTeacher(); });
 
 // ===== 아이 판 연동: 무료 공개 중계 서버(MQTT)로 선생님 화면과 아이 판을 이어요 =====
@@ -2700,13 +2750,28 @@ function startKid(code){
   let saved = null; try{ saved = JSON.parse(localStorage.getItem(KEY_BINGO + "-k-" + code) || "null"); }catch(e){}
   if(saved && saved.order && saved.order.length === n*n){ bingo.words = saved.order.map(i=>g.words[i]); bingo.marks = saved.marks; bingo.kidOrder = saved.order; }
   else { bingo.kidOrder = shuffleWith(g.words.map((_,i)=>i), Math.random); bingo.words = bingo.kidOrder.map(i=>g.words[i]); bingo.marks = Array(n*n).fill(false); }
-  bingo.lastLines = countLines(bingo.marks, n).count;
+  bingo.lastLines = countLines(bingo.marks, n).count; bingo.seenLines = null;   // 처음 열 때는 이미 있는 줄을 그냥 보여 줘요
   bingo.kidPool = g.order;   // 선생님이 내는 문제 순서 (문제 번호 → 낱말)
   bgShow("bgKid"); renderKid();
   const R = useRelay(); relayStatus(); if(R){ R.unsubscribeAll(); R.subscribe(relayTopic(code)); }
 }
 function saveKid(){ try{ localStorage.setItem(KEY_BINGO + "-k-" + bingo.code, JSON.stringify({order:bingo.kidOrder, marks:bingo.marks})); }catch(e){} }
-function renderKid(){ const n = bingo.size, count = drawBoard($("#bgBoardKid"), n); $("#bgStatusKid").innerHTML = `게임 번호 ${bingo.code} · ` + statusText(count, n); }
+function renderKid(){ const n = bingo.size, count = drawBoard($("#bgBoardKid"), n); $("#bgStatusKid").innerHTML = `게임 번호 ${bingo.code} · ` + statusText(count, n); drawKidLines(); }
+// 완성된 빙고 줄에 빨간 선을 그어요 (새로 생긴 줄은 쭉 그어지는 모습으로)
+function drawKidLines(){
+  const el = $("#bgBoardKid"), res = countLines(bingo.marks, bingo.size), cells = el.querySelectorAll(".bg-cell");
+  const old = bingo.seenLines, now = new Set();
+  if(res.lines.length && cells.length){
+    const br = el.getBoundingClientRect(), ox = br.left + el.clientLeft, oy = br.top + el.clientTop;
+    const ctr = i => { const r = cells[i].getBoundingClientRect(); return [r.left - ox + r.width/2, r.top - oy + r.height/2, r.width]; };
+    let svg = `<svg class="bg-lines" width="${el.clientWidth}" height="${el.clientHeight}" aria-hidden="true">`;
+    res.lines.forEach(l=>{ const key = l.join(","); now.add(key);
+      const [x1,y1,w] = ctr(l[0]), [x2,y2] = ctr(l[l.length-1]), dx = x2-x1, dy = y2-y1, len = Math.hypot(dx,dy) || 1, e = w*0.32;
+      svg += `<line class="${old && !old.has(key) ? "new" : ""}" pathLength="1" stroke-width="${Math.max(5, Math.min(12, w*0.1)).toFixed(1)}" x1="${(x1-dx/len*e).toFixed(1)}" y1="${(y1-dy/len*e).toFixed(1)}" x2="${(x2+dx/len*e).toFixed(1)}" y2="${(y2+dy/len*e).toFixed(1)}"/>`; });
+    el.insertAdjacentHTML("beforeend", svg + "</svg>");
+  }
+  bingo.seenLines = now;
+}
 $("#bgStartKid").addEventListener("click", ()=>startKid(($("#bgCodeIn").value||"").replace(/\D/g,"")));
 $("#bgStartKid2").addEventListener("click", ()=>startKid(($("#bgCodeIn2").value||"").replace(/\D/g,"")));
 $("#bgCodeIn2").addEventListener("keydown", ev=>{ if(ev.key==="Enter"){ ev.preventDefault(); startKid(($("#bgCodeIn2").value||"").replace(/\D/g,"")); } });
