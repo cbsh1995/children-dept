@@ -219,8 +219,11 @@ body.kid-only .apptab[data-app]{display:none}
   #bgTeacher .bg-relay{padding:3px 10px; font-size:15px}
   #bgTeacher .bg-tpick-tip{margin:0 0 4px; font-size:15px}
 }
+/* 질문 먼저일 때: 문제 글을 크고 진하게, 노란 칸에 */
+#bgTCard.asking .bg-tword.ask{font-size:20px; margin:2px 0}
+#bgTCard.asking .bg-clue{font-family:var(--font-title); font-size:clamp(24px,2.5vw,34px); line-height:1.4; color:#24384a; background:#fff6cc; border:3px solid #ffc94a; border-radius:16px; padding:12px 16px; margin:8px 0 12px}
 @media (max-height:800px) and (min-width:821px){
-  .bg-tword{font-size:30px; margin:2px 0} #bgTCard .bg-clue{margin:4px 0 6px}
+  .bg-tword{font-size:30px; margin:2px 0} #bgTCard .bg-clue{margin:4px 0 6px} #bgTCard.asking .bg-clue{font-size:26px; padding:8px 12px}
   /* 화면이 낮으면 위쪽 버튼·제목을 줄여 풍선 상자와 낱말 목록이 한 화면에 들어오게 */
   #bingo{padding-top:8px}
   #bingo .apptab{min-height:38px; font-size:16px; padding:0 14px}
@@ -2554,13 +2557,14 @@ function renderTeacher_(){
   if(q === undefined || q === null || q < 0){
     $("#bgQno").textContent = `정답 ${rev.length} / ${total}`;
     $("#bgTWord").textContent = ""; $("#bgTClueTags").innerHTML = "";
+    $("#bgTCard").classList.remove("asking");
     $("#bgTClue").textContent = "👈 풍선을 하나 눌러 주세요."; $("#bgTUndo").hidden = true; $("#bgTShow").hidden = true;
   }else{
     const w = bingo.words[bingo.queue[q]], shown = rev.includes(q);
     $("#bgQno").textContent = `${q + 1}번 풍선 · 정답 ${rev.length} / ${total}`;
     // 질문 먼저: 정답은 [정답 보기]를 눌러야 나와요
     $("#bgTWord").textContent = shown ? w.answer + "!" : "❓ 정답은 무엇일까요?";
-    $("#bgTWord").classList.toggle("ask", !shown);
+    $("#bgTWord").classList.toggle("ask", !shown); $("#bgTCard").classList.toggle("asking", !shown);
     $("#bgTClueTags").innerHTML = w.src ? `<span class="src">${esc(w.src)}</span>` : "";
     $("#bgTClue").textContent = w.clue;
     $("#bgTShow").hidden = shown; $("#bgTUndo").hidden = !shown;
