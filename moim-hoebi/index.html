@@ -516,16 +516,18 @@ function askRestore(s){dpClose();const bk=document.createElement('div');bk.class
     const dn=store.entries.length-n0,dg=store.groups.length-g0;status(dn||dg?`백업에서 ${dg?`모임 ${dg}개, `:''}내역 ${dn}건을 더했어요.`:'더할 내역이 없었어요. 이미 다 들어 있어요.')}}
 
 /* ----- 클라우드 자동 저장 ----- */
-let cloudKey=LS('hoebi.sync')||'',cloudBusy=false,cloudAgain=false,cloudT=null,cloudAt=+(LS('hoebi.syncAt')||0),cloudErr='',cloudMode='',dirty=LS('hoebi.dirty')==='1';
+let cloudFirst='',cloudFormMsg='',cloudKey=LS('hoebi.sync')||'',cloudBusy=false,cloudAgain=false,cloudT=null,cloudAt=+(LS('hoebi.syncAt')||0),cloudErr='',cloudMode='',dirty=LS('hoebi.dirty')==='1';
 function setDirty(v){dirty=v;LS('hoebi.dirty',v?'1':'0')}
-const fmtKey=k=>k.replace(/(.{4})(?=.)/g,'$1-');
-const newKey=()=>{const r=new Uint32Array(8);crypto.getRandomValues(r);return [...r].map(n=>n%10).join('')};
+const fmtKey=k=>k.replace(/^(\d{3})(?=\d)/,'$1-');
 function cloudKick(ms){if(!cloudKey)return;clearTimeout(cloudT);cloudT=setTimeout(cloudSync,ms??1500)}
 async function cloudSync(){if(!cloudKey)return;if(cloudBusy){cloudAgain=true;return}cloudBusy=true;renderCloud();const seq=editSeq;
   try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),20000);
-    const r=await fetch('/api/sync',{method:'POST',cache:'no-store',signal:ac.signal,headers:{'Content-Type':'application/json','X-Key':cloudKey},body:JSON.stringify({groups:store.groups,entries:store.entries,dels:store.dels||{}})});clearTimeout(t);
+    const r=await fetch('/api/sync',{method:'POST',cache:'no-store',signal:ac.signal,headers:{'Content-Type':'application/json','X-Key':cloudKey,...(cloudFirst?{'X-Mode':cloudFirst}:{})},body:JSON.stringify({groups:store.groups,entries:store.entries,dels:store.dels||{}})});clearTimeout(t);
     const ct=r.headers.get('content-type')||'';if(!ct.includes('json'))throw new Error('noapi');
-    const j=await r.json();if(!r.ok||!j.ok)throw new Error(j.err==='key'?'코드가 맞지 않아요':'서버 오류 '+r.status);
+    const j=await r.json();
+    if(j.err==='taken'||j.err==='none'){const was=cloudFirst;cloudKey='';cloudFirst='';LS('hoebi.sync','');cloudMode=was;cloudFormMsg=j.err==='taken'?'이미 다른 사람이 쓰고 있는 번호예요. 다른 번호로 정해 주세요.':'이 번호로 저장된 장부가 없어요. 번호를 다시 확인해 주세요.';cloudBusy=false;renderCloud();return}
+    if(!r.ok||!j.ok)throw new Error(j.err==='key'?'번호가 맞지 않아요':j.err==='slow'?'시도가 너무 많아요. 잠시 뒤에 다시 해 주세요':'서버 오류 '+r.status);
+    cloudFirst='';
     const m=mergeDocs(store,j);store.groups=m.groups;store.entries=m.entries;store.dels=m.dels;
     if(cur&&!store.groups.some(g=>g.id===cur))cur=null;
     groups=[...store.groups];entries=[...store.entries];persist();stamp(true);
@@ -539,19 +541,23 @@ async function upPhotos(have){const used=new Set(store.entries.map(e=>e.ph).filt
     try{const r=await fetch('/api/photo/'+encodeURIComponent(id),{method:'PUT',headers:{'X-Key':cloudKey,'Content-Type':'image/jpeg'},body:v.b});if(r.ok)await phPut(id,{b:v.b,up:1})}catch(_){return}}}
 const cloudHm=t=>{const d=new Date(t),td=today(),ds=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());return (ds===td?'':(d.getMonth()+1)+'/'+d.getDate()+' ')+pad(d.getHours())+':'+pad(d.getMinutes())};
 function renderCloud(){const b=$('cloudBox');if(!b)return;
-  if(cloudMode==='join'){b.innerHTML=`<p class="cbT">다른 기기의 연결 코드 넣기</p><p class="cbD">먼저 쓰던 기기의 메뉴·현황에서 연결 코드를 확인해 넣어 주세요. 두 기기의 장부가 합쳐져요.</p><form class="row cbJoin"><input id="cbIn" maxlength="9" autocomplete="off" inputmode="numeric" placeholder="예: 1234-5678"><button class="btn solid">연결</button><button type="button" class="btn" data-c="x">취소</button></form><p class="msg cbErr" id="cbMsg"></p>`;
-    const f=b.querySelector('form');f.onsubmit=e=>{e.preventDefault();const k=$('cbIn').value.replace(/\D/g,'');if(k.length!==8){$('cbMsg').textContent='숫자 8자리를 확인해 주세요.';return}cloudOn(k)};return}
-  if(!cloudKey){b.innerHTML=`<p class="cbT">클라우드 자동 저장 <span class="cbOff">꺼짐</span></p><p class="cbD">켜 두면 입력할 때마다 인터넷에 자동으로 저장돼요. 휴대폰을 바꾸거나 잃어버려도 장부가 남고, 휴대폰과 PC 기록도 저절로 맞춰져요.</p><div class="row"><button type="button" class="btn solid" data-c="on">자동 저장 켜기</button><button type="button" class="btn" data-c="join">코드로 연결</button></div>`;return}
+  if(cloudMode==='new'||cloudMode==='join'){const nw=cloudMode==='new';
+    b.innerHTML=nw?`<p class="cbT">내 연결 번호 정하기</p><p class="cbD">숫자 6자리를 정해 주세요. 다른 기기에서 이 장부를 불러올 때 이 번호를 넣어요. 생일이나 전화번호처럼 남이 알 만한 번호는 피해 주세요.</p>`:`<p class="cbT">다른 기기의 연결 번호 넣기</p><p class="cbD">먼저 쓰던 기기의 메뉴·현황에 나오는 숫자 6자리를 넣어 주세요. 두 기기의 장부가 합쳐져요.</p>`;
+    b.innerHTML+=`<form class="row cbJoin"><input id="cbIn" maxlength="7" autocomplete="off" inputmode="numeric" placeholder="예: 123-456"><button class="btn solid">${nw?'이 번호로 켜기':'연결'}</button><button type="button" class="btn" data-c="x">취소</button></form><p class="msg cbErr" id="cbMsg">${esc(cloudFormMsg)}</p>`;
+    const f=b.querySelector('form'),inp=$('cbIn');
+    inp.oninput=()=>{const d=inp.value.replace(/\D/g,'').slice(0,6);inp.value=d.length>3?d.slice(0,3)+'-'+d.slice(3):d;$('cbMsg').textContent=''};
+    f.onsubmit=e=>{e.preventDefault();const k=inp.value.replace(/\D/g,'');if(k.length!==6){$('cbMsg').textContent='숫자 6자리를 넣어 주세요.';return}
+      cloudFormMsg='';cloudOn(k,cloudMode)};return}
+  if(!cloudKey){b.innerHTML=`<p class="cbT">클라우드 자동 저장 <span class="cbOff">꺼짐</span></p><p class="cbD">켜 두면 입력할 때마다 인터넷에 자동으로 저장돼요. 휴대폰을 바꾸거나 잃어버려도 장부가 남고, 휴대폰과 PC 기록도 저절로 맞춰져요.</p><div class="row"><button type="button" class="btn solid" data-c="on">자동 저장 켜기</button><button type="button" class="btn" data-c="join">번호로 연결</button></div>`;return}
   const st=cloudBusy?'저장하는 중…':cloudErr?`<span class="cbErr">${esc(cloudErr)}</span>`:cloudAt?`${cloudHm(cloudAt)} 저장됨`:'';
-  b.innerHTML=`<p class="cbT">클라우드 자동 저장 <span class="cbOn">켜짐</span> <span class="cbSt">${st}</span></p><p class="cbD">다른 휴대폰이나 PC에서 [코드로 연결]을 누르고 이 코드를 넣으면 같은 장부를 써요. 코드는 장부 열쇠라서 내 기기에만 넣어 주세요.</p><div class="cbKey">${fmtKey(cloudKey)}</div><div class="row"><button type="button" class="btn" data-c="copy">코드 복사</button><button type="button" class="btn" data-c="now">지금 저장</button><button type="button" class="link danger" data-c="off">이 기기에서 끄기</button></div>`}
-function cloudOn(k){cloudKey=k;cloudMode='';cloudErr='';LS('hoebi.sync',k);setDirty(true);renderCloud();cloudSync()}
+  b.innerHTML=`<p class="cbT">클라우드 자동 저장 <span class="cbOn">켜짐</span> <span class="cbSt">${st}</span></p><p class="cbD">다른 휴대폰이나 PC에서 [번호로 연결]을 누르고 이 번호를 넣으면 같은 장부를 써요. 번호는 장부 열쇠라서 꼭 적어 두고, 내 기기에만 넣어 주세요.</p><div class="cbKey">${fmtKey(cloudKey)}</div><div class="row"><button type="button" class="btn" data-c="copy">번호 복사</button><button type="button" class="btn" data-c="now">지금 저장</button><button type="button" class="link danger" data-c="off">이 기기에서 끄기</button></div>`}
+function cloudOn(k,how){cloudKey=k;cloudFirst=how||'';cloudMode='';cloudErr='';LS('hoebi.sync',k);setDirty(true);renderCloud();cloudSync()}
 $('cloudBox').onclick=async e=>{const c=e.target.closest('[data-c]')?.dataset.c;if(!c)return;
-  if(c==='on')cloudOn(newKey());
-  else if(c==='join'){cloudMode='join';renderCloud();$('cbIn').focus()}
-  else if(c==='x'){cloudMode='';renderCloud()}
+  if(c==='on'||c==='join'){cloudMode=c==='on'?'new':'join';cloudFormMsg='';renderCloud();$('cbIn').focus()}
+  else if(c==='x'){cloudMode='';cloudFormMsg='';renderCloud()}
   else if(c==='now')cloudSync();
-  else if(c==='copy'){try{await navigator.clipboard.writeText(fmtKey(cloudKey));status('연결 코드를 복사했어요.')}catch(_){status('복사하지 못했어요. 코드를 직접 적어 두세요.')}}
-  else if(c==='off'){if(!confirm('이 기기에서만 자동 저장을 꺼요.\n클라우드에 저장된 장부는 그대로 남아 있고, 코드를 다시 넣으면 이어서 쓸 수 있어요.\n\n연결 코드: '+fmtKey(cloudKey)))return;cloudKey='';cloudErr='';LS('hoebi.sync','');renderCloud();bakDot()}};
+  else if(c==='copy'){try{await navigator.clipboard.writeText(fmtKey(cloudKey));status('연결 번호를 복사했어요.')}catch(_){status('복사하지 못했어요. 번호를 직접 적어 두세요.')}}
+  else if(c==='off'){if(!confirm('이 기기에서만 자동 저장을 꺼요.\n클라우드에 저장된 장부는 그대로 남아 있고, 번호를 다시 넣으면 이어서 쓸 수 있어요.\n\n연결 번호: '+fmtKey(cloudKey)))return;cloudKey='';cloudErr='';LS('hoebi.sync','');renderCloud();bakDot()}};
 window.addEventListener('online',()=>cloudKick(300));
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')cloudKick(300)});
 setInterval(()=>{if(document.visibilityState==='visible')cloudKick(0)},120000);

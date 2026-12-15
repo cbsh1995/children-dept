@@ -3,11 +3,11 @@
 // - 장부 하나 = 연결 코드 하나 = Durable Object 하나. 코드를 아는 기기끼리 같은 장부를 씁니다.
 import { DurableObject } from 'cloudflare:workers';
 
-const KEY_RE = /^[0-9]{8}$/;
+const KEY_RE = /^[0-9]{6}$/;
 const PID_RE = /^[A-Za-z0-9_-]{4,40}$/;
 const MAX_JSON = 4 * 1024 * 1024;   // 장부 한 번에 4MB까지
 const MAX_PHOTO = 1536 * 1024;      // 사진 한 장 1.5MB까지
-const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Content-Type, X-Key', 'Access-Control-Allow-Methods': 'GET, POST, PUT, OPTIONS' };
+const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Content-Type, X-Key, X-Mode', 'Access-Control-Allow-Methods': 'GET, POST, PUT, OPTIONS' };
 
 const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...CORS } });
 
@@ -50,6 +50,11 @@ export class Book extends DurableObject {
     const u = new URL(req.url), st = this.ctx.storage;
     if (u.pathname === '/api/sync' && req.method === 'POST') {
       const body = await req.json();
+      // 처음 켤 때(new)는 아무도 안 쓰는 번호여야 하고, 연결할 때(join)는 이미 장부가 있어야 함
+      const mode = req.headers.get('X-Mode') || '', has = (await st.get('meta:at')) != null;
+      if (mode === 'new' && has) return json({ ok: false, err: 'taken' }, 409);
+      // 처음 켤 때 말고는 없는 장부를 새로 만들지 않음 (남의 번호를 찔러 보는 것도 막음)
+      if (mode !== 'new' && !has) return json({ ok: false, err: 'none' }, 404);
       const stored = await this.load();
       const { put, del } = mergeInto(stored, body);
       const keys = Object.keys(put);
@@ -64,6 +69,7 @@ export class Book extends DurableObject {
     const m = u.pathname.match(/^\/api\/photo\/([^/]+)$/);
     if (m && PID_RE.test(m[1])) {
       if (req.method === 'PUT') {
+        if ((await st.get('meta:at')) == null) return json({ ok: false, err: 'none' }, 404);
         const buf = await req.arrayBuffer();
         if (!buf.byteLength || buf.byteLength > MAX_PHOTO) return json({ ok: false, err: 'size' }, 413);
         await st.put('p:' + m[1], buf);
@@ -81,6 +87,20 @@ export class Book extends DurableObject {
   }
 }
 
+// 번호를 이것저것 넣어 보는 시도를 막는 문지기: 접속 주소(IP)마다 10분에 200번, 없는 번호는 1시간에 20번까지
+export class Gate extends DurableObject {
+  async fetch(req) {
+    const a = new URL(req.url).searchParams.get('a'), now = Date.now(), st = this.ctx.storage;
+    const s = (await st.get('s')) || { w: now, n: 0, m: [] };
+    if (now - s.w > 600000) { s.w = now; s.n = 0 }
+    s.m = s.m.filter(t => now - t < 3600000);
+    if (a === 'miss') s.m.push(now); else s.n++;
+    await st.put('s', s);
+    const ok = s.n <= 200 && s.m.length < 20;
+    return new Response(ok ? 'ok' : 'no', { status: ok ? 200 : 429 });
+  }
+}
+
 export default {
   async fetch(req, env) {
     const u = new URL(req.url);
@@ -90,7 +110,13 @@ export default {
     if (!KEY_RE.test(key)) return json({ ok: false, err: 'key' }, 401);
     const len = +(req.headers.get('Content-Length') || 0);
     if (len > MAX_JSON) return json({ ok: false, err: 'size' }, 413);
-    const stub = env.BOOK.get(env.BOOK.idFromName(await sha(key)));
-    try { return await stub.fetch(req) } catch (e) { return json({ ok: false, err: 'server' }, 500) }
+    const gate = env.GATE.get(env.GATE.idFromName(req.headers.get('CF-Connecting-IP') || 'x'));
+    try {
+      if ((await gate.fetch('https://gate/?a=hit')).status === 429) return json({ ok: false, err: 'slow' }, 429);
+      const stub = env.BOOK.get(env.BOOK.idFromName(await sha(key)));
+      const res = await stub.fetch(req);
+      if (res.status === 404) await gate.fetch('https://gate/?a=miss');
+      return res;
+    } catch (e) { return json({ ok: false, err: 'server' }, 500) }
   }
 };

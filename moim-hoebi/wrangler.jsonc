@@ -10,9 +10,9 @@
     "binding": "ASSETS"
   },
   "durable_objects": {
-    "bindings": [{ "name": "BOOK", "class_name": "Book" }]
+    "bindings": [{ "name": "BOOK", "class_name": "Book" }, { "name": "GATE", "class_name": "Gate" }]
   },
   "migrations": [
-    { "tag": "v1", "new_sqlite_classes": ["Book"] }
+    { "tag": "v1", "new_sqlite_classes": ["Book", "Gate"] }
   ]
 }
