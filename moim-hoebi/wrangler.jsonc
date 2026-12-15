@@ -1,8 +1,18 @@
 {
-  // Cloudflare Workers 배포 설정: 이 폴더의 파일을 그대로 웹앱으로 올림
+  // Cloudflare Workers 배포 설정
+  // - 이 폴더의 파일은 그대로 웹앱으로 올리고(assets)
+  // - /api/ 요청은 worker.js 가 받아 클라우드 자동 저장을 처리합니다(Durable Object "Book").
   "name": "children-dept",
   "compatibility_date": "2026-12-01",
+  "main": "worker.js",
   "assets": {
-    "directory": "."
-  }
+    "directory": ".",
+    "binding": "ASSETS"
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "BOOK", "class_name": "Book" }]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["Book"] }
+  ]
 }

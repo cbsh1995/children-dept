@@ -291,13 +291,32 @@ input:focus,select:focus{outline-color:var(--gc);border-color:var(--gc)}
 .dt.sq{width:auto;min-width:26px;height:26px;padding:0 6px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;border-radius:99px;background:var(--panel);border:1px solid var(--line);color:var(--mute);font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
 h2.secT{font-size:21px;font-weight:900;margin:0 0 12px;letter-spacing:-.2px}
 #tabs{margin-top:18px}
+.top{flex-wrap:nowrap;gap:8px}.top .brand{min-width:0}
+.helpBtn{flex:none;align-self:center;font:inherit;font-size:12px;font-weight:700;letter-spacing:0;line-height:1;padding:6px 9px;margin-left:2px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--mute);cursor:pointer}
+.memoRow{display:flex;gap:8px;align-items:end}
+.phBtn{flex:none;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:52px;height:40px;padding:0;border:1px dashed var(--line);border-radius:var(--r,10px);background:var(--bg);color:var(--mute);font:inherit;font-size:10.5px;font-weight:600;cursor:pointer;overflow:hidden}
+.phBtn svg{width:18px;height:18px}.phBtn.has{border-style:solid;border-color:var(--gc,#00a86b)}.phBtn img{width:100%;height:100%;object-fit:cover;display:block}
+.phBtn.mini{flex-direction:row;width:auto;height:auto;min-height:40px;padding:6px 12px;gap:6px;font-size:13px}.phBtn.mini.has{color:var(--ink)}
+.phTag{display:inline-flex;vertical-align:middle;margin-left:6px;padding:3px 5px;border-radius:6px;background:color-mix(in srgb,var(--gc,#00a86b) 14%,transparent);color:var(--gc,#00a86b);cursor:pointer}.phTag svg{width:15px;height:15px}
+.phBox{width:min(560px,100%);padding:12px 12px 4px}.phImg{display:flex;align-items:center;justify-content:center;min-height:200px;max-height:72vh;overflow:auto;border-radius:10px;background:color-mix(in srgb,var(--ink) 6%,transparent)}.phImg img{max-width:100%;max-height:72vh;display:block}.phWait{color:var(--mute);font-size:14px;padding:20px;text-align:center}
+.dpBtns.three button.okGo{color:var(--greenInk);font-weight:800}.delD b.ink{color:var(--ink)}.delD b.gr{color:var(--greenInk)}.delD b+*{margin-left:0}
+.cloudBox{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:2px 0 10px}.cloudBox .row{flex-wrap:wrap;gap:8px}
+.cbT{margin:0 0 4px;font-weight:800;font-size:15px}.cbD{margin:0 0 10px;font-size:13px;color:var(--mute);line-height:1.5}
+.cbOn{color:var(--greenInk);font-size:13px}.cbOff{color:var(--mute);font-size:13px}.cbSt{font-weight:500;color:var(--mute);font-size:12.5px;margin-left:4px}.cbErr{color:var(--pinkInk)}
+.cbKey{font:700 19px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;margin:0 0 10px;user-select:all}
+.cbJoin input{flex:1;min-width:0;text-transform:uppercase;letter-spacing:.04em}
+.helpBox ul{margin:4px 0 8px;padding-left:18px;font-size:14.5px;line-height:1.55;color:var(--ink)}.helpBox li{margin-bottom:8px}.helpBox li b{margin-right:4px}
+.brand span,.topBtns .btn{white-space:nowrap}
+.dpBox .dpBtns.three{grid-template-columns:repeat(3,1fr)}.dpBox .dpBtns.one{grid-template-columns:1fr}
+@media (max-width:400px){.top h1{font-size:20px}.brand{gap:7px}.helpBtn{padding:5px 7px;font-size:11.5px}.topBtns{gap:6px}.topBtns .btn{padding:6px 10px;font-size:13.5px;min-height:38px}}
+@media (max-width:370px){.top h1{font-size:19px}.brand .logo{width:1.35em;height:1.35em}}
 </style>
 </head>
 <body>
 
 <div class="band" style="padding-bottom:0">
   <div class="top" style="align-items:center">
-    <h1 class="brand"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14c784"/><stop offset="1" stop-color="#00895a"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#lg)"/><rect x="15" y="13" width="28" height="35" rx="4" fill="#007a4e" transform="translate(2 2)"/><rect x="15" y="13" width="28" height="35" rx="4" fill="#fff"/><rect x="15" y="13" width="5" height="35" rx="2" fill="#d9f3e8"/><rect x="23" y="20" width="15" height="3" rx="1.5" fill="#00a86b"/><rect x="23" y="26" width="12" height="3" rx="1.5" fill="#9fdcc3"/><rect x="23" y="32" width="14" height="3" rx="1.5" fill="#9fdcc3"/><circle cx="43" cy="44" r="11" fill="#b9821a"/><circle cx="42" cy="43" r="11" fill="#ffc93c"/><circle cx="42" cy="43" r="8.3" fill="none" stroke="#e6a817" stroke-width="1.2"/><path d="M37.2 38.5l2 9 2.8-7 2.8 7 2-9M36.2 42h11.6M36.6 44.6h10.8" fill="none" stroke="#7a5200" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>머니로그</span></h1>
+    <h1 class="brand"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14c784"/><stop offset="1" stop-color="#00895a"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#lg)"/><rect x="15" y="13" width="28" height="35" rx="4" fill="#007a4e" transform="translate(2 2)"/><rect x="15" y="13" width="28" height="35" rx="4" fill="#fff"/><rect x="15" y="13" width="5" height="35" rx="2" fill="#d9f3e8"/><rect x="23" y="20" width="15" height="3" rx="1.5" fill="#00a86b"/><rect x="23" y="26" width="12" height="3" rx="1.5" fill="#9fdcc3"/><rect x="23" y="32" width="14" height="3" rx="1.5" fill="#9fdcc3"/><circle cx="43" cy="44" r="11" fill="#b9821a"/><circle cx="42" cy="43" r="11" fill="#ffc93c"/><circle cx="42" cy="43" r="8.3" fill="none" stroke="#e6a817" stroke-width="1.2"/><path d="M37.2 38.5l2 9 2.8-7 2.8 7 2-9M36.2 42h11.6M36.6 44.6h10.8" fill="none" stroke="#7a5200" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>머니로그</span><button type="button" class="helpBtn" id="helpBtn" aria-label="사용법 보기">사용법</button></h1>
     <span class="topBtns"><button class="btn" id="menuBtn" aria-expanded="false">메뉴·현황 ▾</button><button type="button" class="btn closeApp" id="closeApp" aria-label="앱 닫기">✕ 닫기</button></span>
   </div>
   <div class="chips" id="chips"></div>
@@ -307,6 +326,7 @@ h2.secT{font-size:21px;font-weight:900;margin:0 0 12px;letter-spacing:-.2px}
   <div class="menuPanel" id="menuPanel" hidden>
     <div class="row"><button class="btn solid" id="xlsBtn" disabled>이 모임 엑셀</button><button class="btn" id="xlsAll" disabled>전체 모임 엑셀</button><button class="btn" id="shareBtn" disabled style="background:#fee500;color:#191919;border-color:#fee500">카톡 공유</button></div>
     <div class="row"><button class="btn" id="bakBtn">백업 파일 받기</button><button class="btn" id="resBtn">백업 불러오기</button><input type="file" id="resFile" accept=".json,application/json" hidden></div>
+    <div class="cloudBox" id="cloudBox"></div>
     <div class="grid">
       <div class="bal">
         <div class="lbl" id="balLbl">현재 잔액</div>
@@ -351,7 +371,7 @@ h2.secT{font-size:21px;font-weight:900;margin:0 0 12px;letter-spacing:-.2px}
         <p class="msg" id="conv" style="color:var(--mute);text-align:right"></p>
         <div id="rateBox" class="rateBox"></div>
         <div class="quick" id="quick" hidden></div>
-        <label>메모<input id="fMemo" maxlength="80" placeholder="예: 12월 정기 라운드"></label>
+        <div class="memoRow"><label style="flex:1;min-width:0">메모<input id="fMemo" maxlength="80" placeholder="예: 12월 정기 라운드"></label><button type="button" class="phBtn" id="phAdd" aria-label="영수증 사진 붙이기"></button></div><input type="file" id="phFile" accept="image/*" hidden>
         <div class="row"><button class="btn solid" id="saveBtn" style="flex:1">저장</button><button type="button" class="btn" id="cancelEdit" hidden>취소</button></div>
         <div class="row" style="justify-content:space-between"><p class="msg" id="formMsg"></p><button type="button" class="link danger" id="delEntry" hidden>이 내역 삭제</button></div>
         <div id="dayBox" style="border-top:1px solid var(--line);padding-top:10px;font-size:14px"></div>
@@ -376,9 +396,6 @@ h2.secT{font-size:21px;font-weight:900;margin:0 0 12px;letter-spacing:-.2px}
     <ul class="list" id="list"></ul>
   </section>
 
-  <div class="foot" style="margin-top:24px">
-    <span>내역을 누르면 바로 고치거나 지울 수 있고, 길게 눌렀다 떼면 삭제, 길게 누른 채 끌면 순서나 날짜를 옮길 수 있어요. 위쪽 모임 이름을 길게 누르면 이름·색을 바꾸고, 길게 누른 채 옆으로 끌면 순서를 바꿀 수 있어요. <span style="opacity:.7">(앱 버전 12.11-59)</span></span>
-  </div>
 </div>
 
 <div class="band" id="dailyView" hidden>
@@ -432,8 +449,125 @@ const status=t=>{$('status').textContent=t||''};
 let store={groups:[],entries:[]};
 try{const s=JSON.parse(LS('hoebi.data')||'null');if(s&&Array.isArray(s.groups)&&Array.isArray(s.entries))store=s}catch(e){}
 const persist=()=>{try{localStorage.setItem('hoebi.data',JSON.stringify(store));return true}catch(e){status('저장 공간이 부족해 기록하지 못했어요. 백업 파일을 받아 두세요.');return false}};
-const sync=()=>{groups=[...store.groups];entries=[...store.entries];persist();try{localStorage.setItem('hoebi.mod',Date.now())}catch(_){}render()};
+const sync=()=>{stamp();groups=[...store.groups];entries=[...store.entries];persist();cloudKick();try{localStorage.setItem('hoebi.mod',Date.now())}catch(_){}render()};
 const newId=p=>(p||'e')+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+/* ===== 12.15: 고친 시각 기록 · 백업 합치기 · 영수증 사진 · 클라우드 자동 저장 ===== */
+/* 휴대폰 공간이 부족해도 브라우저가 이 앱 기록을 지우지 않도록 요청 */
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persisted().then(p=>{if(!p)navigator.storage.persist()}).catch(()=>{})}catch(_){}
+/* 내역·모임마다 마지막으로 고친 시각(u)을 붙이고, 지운 것은 dels에 시각과 함께 남김 (기기끼리 합칠 때 씀) */
+let snap=null,snapU=new Map(),editSeq=0;
+function stamp(only){if(!store.dels||typeof store.dels!=='object')store.dels={};const now=Date.now(),m=new Map(),mu=new Map();let ch=false;
+  store.groups.forEach((g,i)=>{g.o=i});
+  for(const x of [...store.groups,...store.entries]){const {u,...r}=x,s=JSON.stringify(r);m.set(x.id,s);
+    if(!only&&snap&&snap.get(x.id)!==s){x.u=now;ch=true}else if(x.u==null&&snapU.has(x.id))x.u=snapU.get(x.id);mu.set(x.id,x.u)}
+  if(!only&&snap)for(const id of snap.keys())if(!m.has(id)){store.dels[id]=now;ch=true}
+  snap=m;snapU=mu;if(ch){editSeq++;setDirty(true)}return ch}
+function mergeDocs(a,b){const dels={...(a.dels||{})};for(const [k,t] of Object.entries(b.dels||{}))if(typeof t==='number'&&!(dels[k]>=t))dels[k]=t;
+  const pick=(xa,xb)=>{const m=new Map();(xa||[]).forEach(x=>x&&x.id&&m.set(x.id,x));(xb||[]).forEach(x=>{if(!x||!x.id)return;const o=m.get(x.id);if(!o||(x.u||0)>(o.u||0))m.set(x.id,x)});return [...m.values()].filter(x=>!(dels[x.id]>=(x.u||0)))};
+  return {groups:pick(a.groups,b.groups).sort((x,y)=>(x.o??1e9)-(y.o??1e9)),entries:pick(a.entries,b.entries),dels}}
+const cleanEntry=x=>({...x,amount:+x.amount||0,date:String(x.date||''),at:String(x.at||'')});
+
+/* ----- 영수증 사진: 이 기기 안(IndexedDB)에 줄여서 보관 ----- */
+const PDB=(()=>{let p=null;return()=>p||(p=new Promise((ok,no)=>{const r=indexedDB.open('hoebi-ph',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>ok(r.result);r.onerror=()=>{p=null;no(r.error)}}))})();
+const pTx=async(mode,fn)=>{const db=await PDB();return new Promise((ok,no)=>{const t=db.transaction('p',mode),q=fn(t.objectStore('p'));t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>no(t.error)})};
+const phGet=id=>pTx('readonly',s=>s.get(id)).catch(()=>null);
+const phPut=(id,v)=>pTx('readwrite',s=>s.put(v,id));
+const phDel=id=>pTx('readwrite',s=>s.delete(id)).catch(()=>{});
+const phKeys=()=>pTx('readonly',s=>s.getAllKeys()).catch(()=>[]);
+async function shrink(file){let src;try{src=await createImageBitmap(file,{imageOrientation:'from-image'})}catch(_){src=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=URL.createObjectURL(file)})}
+  const w=src.width||src.naturalWidth,h=src.height||src.naturalHeight,k=Math.min(1,1600/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);
+  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(src,0,0,c.width,c.height);
+  return new Promise(ok=>c.toBlob(ok,'image/jpeg',.72))}
+const phUrls=new Map();
+async function phURL(id){if(phUrls.has(id))return phUrls.get(id);let v=await phGet(id);
+  if(!v&&cloudKey){try{const r=await fetch('/api/photo/'+encodeURIComponent(id),{headers:{'X-Key':cloudKey}});if(r.ok){v={b:await r.blob(),up:1};await phPut(id,v).catch(()=>{})}}catch(_){}}
+  if(!v)return '';const u=URL.createObjectURL(v.b);phUrls.set(id,u);return u}
+/* 사진 고르기 → 줄여서 저장 → 사진 번호(pid) 돌려줌 */
+function pickPhoto(done){const f=$('phFile');f.onchange=async()=>{const file=f.files[0];f.value='';if(!file)return;
+    try{status('사진을 줄이는 중…');const b=await shrink(file);const id=newId('p');await phPut(id,{b,up:0});status('');done(id)}catch(e){status('사진을 넣지 못했어요. 다른 사진으로 해 보세요.')}};f.click()}
+/* 사진 크게 보기 (빼기 버튼은 고칠 때만) */
+async function openPhoto(id,onRemove){dpClose();const bk=document.createElement('div');bk.className='dpBack phView';bk.innerHTML=`<div class="dpBox phBox" role="dialog" aria-label="영수증 사진"><div class="phImg"><span class="phWait">사진을 여는 중…</span></div><div class="dpBtns${onRemove?'':' one'}">${onRemove?'<button type="button" data-a="rm" class="delGo">사진 빼기</button>':''}<button type="button" data-a="x">닫기</button></div></div>`;
+  document.body.appendChild(bk);dpEl=bk;bk.onclick=e=>{e.stopPropagation();if(e.target===bk){dpClose();return}const x=e.target.closest('button');if(!x)return;if(x.dataset.a==='rm'){dpClose();onRemove()}else dpClose()};
+  const u=await phURL(id),box=bk.querySelector('.phImg');if(!box)return;box.innerHTML=u?`<img src="${u}" alt="영수증 사진">`:`<span class="phWait">사진을 찾지 못했어요.${cloudKey?' 인터넷 연결을 확인해 주세요.':' 이 사진은 다른 기기에 있어요.'}</span>`}
+/* 입력 칸 옆 사진 버튼 */
+let formPh='';
+const CAM='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.6-2.2h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="13.3" r="3.4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>';
+async function drawPhBtn(btn,id){btn.classList.toggle('has',!!id);btn.setAttribute('aria-label',id?'붙인 영수증 사진 보기':'영수증 사진 붙이기');
+  if(!id){btn.innerHTML=CAM+'<span>사진</span>';return}const u=await phURL(id);btn.innerHTML=u?`<img src="${u}" alt="">`:CAM+'<span>사진</span>'}
+const setFormPh=id=>{formPh=id||'';drawPhBtn($('phAdd'),formPh)};
+$('phAdd').onclick=()=>{if(formPh)openPhoto(formPh,()=>setFormPh(''));else pickPhoto(setFormPh)};
+const phTag=e=>e.ph?`<span class="phTag" data-ph="${esc(e.ph)}" role="button" aria-label="영수증 사진 보기">${CAM}</span>`:'';
+/* 쓰지 않는 사진은 앱을 열고 잠시 뒤 정리 */
+setTimeout(async()=>{const used=new Set(store.entries.map(e=>e.ph).filter(Boolean));for(const k of await phKeys())if(!used.has(k))phDel(k)},20000);
+
+/* ----- 백업 파일: 사진까지 같이 담기 ----- */
+const b64=blob=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>ok('');r.readAsDataURL(blob)});
+async function backupBlob(){const photos={};for(const id of new Set(store.entries.map(e=>e.ph).filter(Boolean))){const v=await phGet(id);if(v&&v.b){const d=await b64(v.b);if(d)photos[id]=d}}
+  return new Blob([JSON.stringify({app:'hoebi',v:2,saved:new Date().toISOString(),groups:store.groups,entries:store.entries,dels:store.dels||{},photos},null,1)],{type:'application/json'})}
+async function restorePhotos(ph){for(const [id,d] of Object.entries(ph||{})){try{if(await phGet(id))continue;const b=await (await fetch(d)).blob();await phPut(id,{b,up:0})}catch(_){}}}
+/* 백업 불러오기: 합치기(기본) 또는 바꾸기 */
+function askRestore(s){dpClose();const bk=document.createElement('div');bk.className='dpBack';
+  bk.innerHTML=`<div class="dpBox delBox" role="dialog" aria-label="백업 불러오기"><p class="delT">백업 불러오기</p><p class="delD">백업 파일에 모임 <b class="ink">${s.groups.length}개</b>, 내역 <b class="ink">${s.entries.length}건</b>이 있어요.</p><p class="delD"><b class="gr">합치기</b> 지금 장부는 그대로 두고, 백업에만 있는 내역을 더해요. 같은 내역은 한 번만 남아요.</p><p class="delD"><b>바꾸기</b> 지금 장부를 모두 지우고 백업 내용으로 바꿔요.</p><div class="dpBtns three"><button type="button" data-a="x">취소</button><button type="button" data-a="rep" class="delGo">바꾸기</button><button type="button" data-a="mrg" class="okGo">합치기</button></div></div>`;
+  document.body.appendChild(bk);dpEl=bk;
+  bk.onclick=async e=>{e.stopPropagation();if(e.target===bk){dpClose();return}const x=e.target.closest('button');if(!x)return;const a=x.dataset.a;dpClose();if(a==='x')return;
+    await restorePhotos(s.photos);const inc={groups:s.groups,entries:s.entries.map(cleanEntry),dels:s.dels||{}};
+    if(a==='rep'){store.groups=inc.groups;store.entries=inc.entries;cur=null;sync();bakMark();status('백업 내용으로 바꿨어요.');return}
+    const n0=store.entries.length,g0=store.groups.length,m=mergeDocs(store,inc);store.groups=m.groups;store.entries=m.entries;store.dels=m.dels;sync();bakMark();
+    const dn=store.entries.length-n0,dg=store.groups.length-g0;status(dn||dg?`백업에서 ${dg?`모임 ${dg}개, `:''}내역 ${dn}건을 더했어요.`:'더할 내역이 없었어요. 이미 다 들어 있어요.')}}
+
+/* ----- 클라우드 자동 저장 ----- */
+let cloudKey=LS('hoebi.sync')||'',cloudBusy=false,cloudAgain=false,cloudT=null,cloudAt=+(LS('hoebi.syncAt')||0),cloudErr='',cloudMode='',dirty=LS('hoebi.dirty')==='1';
+function setDirty(v){dirty=v;LS('hoebi.dirty',v?'1':'0')}
+const fmtKey=k=>k.replace(/(.{4})(?=.)/g,'$1-');
+const newKey=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',r=new Uint8Array(16);crypto.getRandomValues(r);return [...r].map(n=>A[n%32]).join('')};
+function cloudKick(ms){if(!cloudKey)return;clearTimeout(cloudT);cloudT=setTimeout(cloudSync,ms??1500)}
+async function cloudSync(){if(!cloudKey)return;if(cloudBusy){cloudAgain=true;return}cloudBusy=true;renderCloud();const seq=editSeq;
+  try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),20000);
+    const r=await fetch('/api/sync',{method:'POST',cache:'no-store',signal:ac.signal,headers:{'Content-Type':'application/json','X-Key':cloudKey},body:JSON.stringify({groups:store.groups,entries:store.entries,dels:store.dels||{}})});clearTimeout(t);
+    const ct=r.headers.get('content-type')||'';if(!ct.includes('json'))throw new Error('noapi');
+    const j=await r.json();if(!r.ok||!j.ok)throw new Error(j.err==='key'?'코드가 맞지 않아요':'서버 오류 '+r.status);
+    const m=mergeDocs(store,j);store.groups=m.groups;store.entries=m.entries;store.dels=m.dels;
+    if(cur&&!store.groups.some(g=>g.id===cur))cur=null;
+    groups=[...store.groups];entries=[...store.entries];persist();stamp(true);
+    if(editSeq===seq)setDirty(false);else cloudAgain=true;
+    cloudAt=Date.now();LS('hoebi.syncAt',cloudAt);cloudErr='';render();
+    upPhotos(new Set(j.photos||[]))}
+  catch(e){cloudErr=!navigator.onLine||e.name==='TypeError'||e.name==='AbortError'?'인터넷이 안 돼서 나중에 저장해요':e.message==='noapi'?'이 주소에서는 자동 저장이 안 돼요(실제 앱 주소에서 써 주세요)':e.message}
+  cloudBusy=false;renderCloud();if(cloudAgain){cloudAgain=false;cloudKick(500)}}
+async function upPhotos(have){const used=new Set(store.entries.map(e=>e.ph).filter(Boolean));
+  for(const id of used){if(!cloudKey)return;const v=await phGet(id);if(!v||(v.up&&have.has(id)))continue;
+    try{const r=await fetch('/api/photo/'+encodeURIComponent(id),{method:'PUT',headers:{'X-Key':cloudKey,'Content-Type':'image/jpeg'},body:v.b});if(r.ok)await phPut(id,{b:v.b,up:1})}catch(_){return}}}
+const cloudHm=t=>{const d=new Date(t),td=today(),ds=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());return (ds===td?'':(d.getMonth()+1)+'/'+d.getDate()+' ')+pad(d.getHours())+':'+pad(d.getMinutes())};
+function renderCloud(){const b=$('cloudBox');if(!b)return;
+  if(cloudMode==='join'){b.innerHTML=`<p class="cbT">다른 기기의 연결 코드 넣기</p><p class="cbD">먼저 쓰던 기기의 메뉴·현황에서 연결 코드를 확인해 넣어 주세요. 두 기기의 장부가 합쳐져요.</p><form class="row cbJoin"><input id="cbIn" maxlength="19" autocomplete="off" autocapitalize="characters" placeholder="예: ABCD-EFGH-JKLM-NPQR"><button class="btn solid">연결</button><button type="button" class="btn" data-c="x">취소</button></form><p class="msg cbErr" id="cbMsg"></p>`;
+    const f=b.querySelector('form');f.onsubmit=e=>{e.preventDefault();const k=$('cbIn').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(k.length!==16){$('cbMsg').textContent='코드 16자리를 확인해 주세요.';return}cloudOn(k)};return}
+  if(!cloudKey){b.innerHTML=`<p class="cbT">클라우드 자동 저장 <span class="cbOff">꺼짐</span></p><p class="cbD">켜 두면 입력할 때마다 인터넷에 자동으로 저장돼요. 휴대폰을 바꾸거나 잃어버려도 장부가 남고, 휴대폰과 PC 기록도 저절로 맞춰져요.</p><div class="row"><button type="button" class="btn solid" data-c="on">자동 저장 켜기</button><button type="button" class="btn" data-c="join">코드로 연결</button></div>`;return}
+  const st=cloudBusy?'저장하는 중…':cloudErr?`<span class="cbErr">${esc(cloudErr)}</span>`:cloudAt?`${cloudHm(cloudAt)} 저장됨`:'';
+  b.innerHTML=`<p class="cbT">클라우드 자동 저장 <span class="cbOn">켜짐</span> <span class="cbSt">${st}</span></p><p class="cbD">다른 휴대폰이나 PC에서 [코드로 연결]을 누르고 이 코드를 넣으면 같은 장부를 써요. 코드는 장부 열쇠라서 내 기기에만 넣어 주세요.</p><div class="cbKey">${fmtKey(cloudKey)}</div><div class="row"><button type="button" class="btn" data-c="copy">코드 복사</button><button type="button" class="btn" data-c="now">지금 저장</button><button type="button" class="link danger" data-c="off">이 기기에서 끄기</button></div>`}
+function cloudOn(k){cloudKey=k;cloudMode='';cloudErr='';LS('hoebi.sync',k);setDirty(true);renderCloud();cloudSync()}
+$('cloudBox').onclick=async e=>{const c=e.target.closest('[data-c]')?.dataset.c;if(!c)return;
+  if(c==='on')cloudOn(newKey());
+  else if(c==='join'){cloudMode='join';renderCloud();$('cbIn').focus()}
+  else if(c==='x'){cloudMode='';renderCloud()}
+  else if(c==='now')cloudSync();
+  else if(c==='copy'){try{await navigator.clipboard.writeText(fmtKey(cloudKey));status('연결 코드를 복사했어요.')}catch(_){status('복사하지 못했어요. 코드를 직접 적어 두세요.')}}
+  else if(c==='off'){if(!confirm('이 기기에서만 자동 저장을 꺼요.\n클라우드에 저장된 장부는 그대로 남아 있고, 코드를 다시 넣으면 이어서 쓸 수 있어요.\n\n연결 코드: '+fmtKey(cloudKey)))return;cloudKey='';cloudErr='';LS('hoebi.sync','');renderCloud();bakDot()}};
+window.addEventListener('online',()=>cloudKick(300));
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')cloudKick(300)});
+setInterval(()=>{if(document.visibilityState==='visible')cloudKick(0)},120000);
+
+/* ----- 사용법 창 ----- */
+$('helpBtn').onclick=()=>{dpClose();const bk=document.createElement('div');bk.className='dpBack';
+  bk.innerHTML=`<div class="dpBox delBox helpBox" role="dialog" aria-label="사용법"><p class="delT">사용법</p><ul>
+<li><b>입력</b> 입금(회비)·지출을 고르고 날짜, 이름이나 항목, 금액을 넣어 저장해요. 해외에서는 통화를 고르면 원화로 바꿔 줘요.</li>
+<li><b>영수증 사진</b> 메모 옆 사진 버튼을 눌러 찍거나 골라요. 목록의 사진 표시를 누르면 크게 보여요.</li>
+<li><b>고치기·지우기</b> 내역을 누르면 바로 고치거나 지울 수 있어요. 길게 눌렀다 떼면 삭제, 길게 누른 채 끌면 순서나 날짜를 옮겨요.</li>
+<li><b>모임</b> 위쪽 모임 이름을 길게 누르면 이름·색을 바꾸고, 길게 누른 채 옆으로 끌면 순서를 바꿔요.</li>
+<li><b>자동 저장·백업</b> 메뉴·현황에서 클라우드 자동 저장을 켜 두면 기기를 바꿔도 장부가 남아요. 백업 파일을 불러올 때는 합치기를 고르면 지금 장부가 지워지지 않아요.</li>
+</ul><p class="delD" style="opacity:.7">앱 버전 12.15-60</p><div class="dpBtns one"><button type="button" data-a="x">닫기</button></div></div>`;
+  document.body.appendChild(bk);dpEl=bk;bk.onclick=e=>{e.stopPropagation();if(e.target===bk||e.target.closest('button'))dpClose()}};
+
+stamp(true);
 
 function curGroup(){return groups.find(g=>g.id===cur)||groups[0]||null}
 function rows(){const g=curGroup();return g?entries.filter(e=>e.g===g.id).sort((a,b)=>(b.date+b.at).localeCompare(a.date+a.at)):[]}
@@ -490,7 +624,7 @@ function render(){
 }
 
 function setType(t){type=t;$('entryForm').dataset.t=t;$('tIn').classList.toggle('on',t==='in');$('tOut').classList.toggle('on',t==='out');$('nameLbl').textContent=t==='in'?'회원 이름':'지출 항목';$('fName').placeholder=t==='in'?'예: 김철수':'예: 식대, 그린피';render()}
-function resetForm(){editId=null;delArm=false;rateManual=false;$('entryForm').reset();$('fDate').value=today();$('formTitle').textContent='내역 입력';$('cancelEdit').hidden=true;$('delEntry').hidden=true;$('delEntry').textContent='이 내역 삭제'}
+function resetForm(){editId=null;delArm=false;rateManual=false;$('entryForm').reset();$('fDate').value=today();if(typeof setFormPh==='function')setFormPh('');$('formTitle').textContent='내역 입력';$('cancelEdit').hidden=true;$('delEntry').hidden=true;$('delEntry').textContent='이 내역 삭제'}
 /* 월을 눌러 원하는 달로 바로 이동 */
 /* 날짜 고르기: 날짜를 누르면 달력이 열림, ‹ › 는 내역이 있는 이전/다음 날로 이동 */
 function dayLbl(d){const t=today(),dt=new Date(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8));
@@ -538,7 +672,7 @@ const parseAmt=s=>parseFloat(String(s).replace(/[^0-9.]/g,''))||0;
 const fmtR=n=>(+n||0).toLocaleString('ko-KR',{maximumFractionDigits:4});
 let rates={};try{rates=JSON.parse(LS('hoebi.rates')||'{}')||{}}catch(e){}
 const fxs=e=>e.cur&&e.cur!=='KRW'?` (${CUR[e.cur]||e.cur}${fmtF(e.famt)})`:'';
-const note=e=>{const fx=e.cur&&e.cur!=='KRW'?`${CUR[e.cur]||e.cur}${fmtF(e.famt)} × ${fmtR(e.rate)}원`:'';const t=[fx,e.memo].filter(Boolean).join(' · ');return t?`<span class="memo">${esc(t)}</span>`:''};
+const note=e=>{const fx=e.cur&&e.cur!=='KRW'?`${CUR[e.cur]||e.cur}${fmtF(e.famt)} × ${fmtR(e.rate)}원`:'';const t=[fx,e.memo].filter(Boolean).join(' · ');return (t?`<span class="memo">${esc(t)}</span>`:'')+phTag(e)};
 /* 자동 환율: 앱을 열 때마다 새로 받아 옴 (인터넷이 없으면 마지막에 받은 환율 사용) */
 let autoRates=null;try{autoRates=JSON.parse(LS('hoebi.auto')||'null')}catch(e){}
 const rnd=x=>x>=100?Math.round(x*10)/10:x>=1?Math.round(x*100)/100:+x.toPrecision(4);
@@ -600,7 +734,7 @@ $('entryForm').onsubmit=e=>{
   if(cc!=='KRW'){rates[cc]=rate;LS('hoebi.rates',JSON.stringify(rates))}
   const amount=Math.round(famt*rate);
   const old=editId?entries.find(x=>x.id===editId):null;
-  const data={g:g.id,type,date:$('fDate').value||today(),name:$('fName').value.trim(),amount,cur:cc,famt,rate,memo:$('fMemo').value.trim(),at:old?.at||new Date().toISOString()};
+  const data={g:g.id,type,date:$('fDate').value||today(),name:$('fName').value.trim(),amount,cur:cc,famt,rate,memo:$('fMemo').value.trim(),at:old?.at||new Date().toISOString(),...(formPh?{ph:formPh}:{})};
   putEntry(data,editId);
   $('formMsg').textContent='';
   const t=type,dd=data.date;if(listPer==='month')listDay=dd;else if(listPer==='range'&&(dd<rFrom||dd>rTo)){listPer='month';listDay=dd}resetForm();$('fDate').value=dd;$('fCur').value=cc;fillRate();setType(t);if(document.activeElement)document.activeElement.blur();
@@ -610,21 +744,23 @@ let inl=null,draft=null,inlArm=false;
 const CURN={KRW:'원 ₩',USD:'달러 $',THB:'바트 ฿',VND:'동 ₫',PHP:'페소 ₱',JPY:'엔 ¥',CNY:'위안 元',EUR:'유로 €'};
 function holdList(){const a=document.activeElement;return !!(inl&&a&&a.closest&&a.closest('li.edit'))}
 function edRow(){const d=draft,o=(v,l,s)=>`<option value="${v}"${s===v?' selected':''}>${l}</option>`;
-  return `<li class="edit"><div class="eg"><select data-f="type">${o('in','입금',d.type)}${o('out','지출',d.type)}</select><input type="text" class="dpick" readonly inputmode="none" data-f="date" aria-label="날짜" value="${esc(dpTxt(d.date))}"><input data-f="name" class="w2" value="${esc(d.name)}" placeholder="이름 / 항목"><select data-f="cur">${Object.keys(CURN).map(c=>o(c,CURN[c],d.cur)).join('')}</select><input data-f="famt" inputmode="decimal" class="amt" value="${esc(d.famt)}" placeholder="금액">${d.cur!=='KRW'?`<input data-f="rate" class="w2" inputmode="decimal" value="${esc(d.rate)}" placeholder="환율: 1${CUR[d.cur]}은 몇 원">`:''}<input data-f="memo" class="w2" value="${esc(d.memo)}" placeholder="메모"></div><p class="msg" data-m></p><div class="row" style="align-items:center"><button type="button" class="btn solid" data-act="save" style="flex:1">저장</button><button type="button" class="btn" data-act="cancel">취소</button><button type="button" class="link danger" data-act="del">${inlArm?'한 번 더 누르면 삭제':'삭제'}</button></div></li>`}
+  return `<li class="edit"><div class="eg"><select data-f="type">${o('in','입금',d.type)}${o('out','지출',d.type)}</select><input type="text" class="dpick" readonly inputmode="none" data-f="date" aria-label="날짜" value="${esc(dpTxt(d.date))}"><input data-f="name" class="w2" value="${esc(d.name)}" placeholder="이름 / 항목"><select data-f="cur">${Object.keys(CURN).map(c=>o(c,CURN[c],d.cur)).join('')}</select><input data-f="famt" inputmode="decimal" class="amt" value="${esc(d.famt)}" placeholder="금액">${d.cur!=='KRW'?`<input data-f="rate" class="w2" inputmode="decimal" value="${esc(d.rate)}" placeholder="환율: 1${CUR[d.cur]}은 몇 원">`:''}<input data-f="memo" class="w2" value="${esc(d.memo)}" placeholder="메모"><button type="button" class="phBtn mini${d.ph?' has':''}" data-act="ph" data-pid="${esc(d.ph)}" aria-label="${d.ph?'영수증 사진 보기':'영수증 사진 붙이기'}">${CAM}<span>${d.ph?'사진 있음':'사진 붙이기'}</span></button></div><p class="msg" data-m></p><div class="row" style="align-items:center"><button type="button" class="btn solid" data-act="save" style="flex:1">저장</button><button type="button" class="btn" data-act="cancel">취소</button><button type="button" class="link danger" data-act="del">${inlArm?'한 번 더 누르면 삭제':'삭제'}</button></div></li>`}
 function startInline(id){const x=entries.find(y=>y.id===id);if(!x)return;const xf=x.cur&&x.cur!=='KRW';
-  draft={type:x.type,date:x.date,name:x.name,cur:xf?x.cur:'KRW',famt:String(xf?x.famt:x.amount),rate:xf?String(x.rate):'',memo:x.memo||''};inl=id;inlArm=false;render()}
+  draft={type:x.type,date:x.date,name:x.name,cur:xf?x.cur:'KRW',famt:String(xf?x.famt:x.amount),rate:xf?String(x.rate):'',memo:x.memo||'',ph:x.ph||''};inl=id;inlArm=false;render()}
 function listClick(e){if(lpJust)return;const ed=e.target.closest('li.edit');
   if(ed){const a=e.target.closest('[data-act]')?.dataset.act;if(!a)return;const msg=ed.querySelector('[data-m]');
     if(a==='cancel'){inl=null;render();return}
+    if(a==='ph'){const keep=inl;if(draft.ph)openPhoto(draft.ph,()=>{if(inl===keep){draft.ph='';render()}});else pickPhoto(id=>{if(inl===keep){draft.ph=id;render()}});return}
     if(a==='del'){if(!inlArm){inlArm=true;e.target.textContent='한 번 더 누르면 삭제';return}const id=inl;inl=null;dropEntry(id);status('');return}
     if(a==='save'){const d=draft,famt=parseAmt(d.famt),rate=d.cur==='KRW'?1:parseAmt(d.rate);
       if(!d.name.trim()){msg.textContent='이름이나 항목을 넣어 주세요.';return}
       if(!famt){msg.textContent='금액을 넣어 주세요.';return}
       if(!rate){msg.textContent='환율을 넣어 주세요.';return}
       const x=entries.find(y=>y.id===inl);if(!x){inl=null;render();return}
-      const data={g:x.g,type:d.type,date:d.date||x.date,name:d.name.trim(),amount:Math.round(famt*rate),cur:d.cur,famt,rate,memo:d.memo.trim(),at:x.at},id=inl;inl=null;
+      const data={g:x.g,type:d.type,date:d.date||x.date,name:d.name.trim(),amount:Math.round(famt*rate),cur:d.cur,famt,rate,memo:d.memo.trim(),at:x.at,...(d.ph?{ph:d.ph}:{})},id=inl;inl=null;
       putEntry(data,id);status('');return}
     return}
+  const pt=e.target.closest('[data-ph]');if(pt){openPhoto(pt.dataset.ph);return}
   const li=e.target.closest('li[data-id]');if(li)startInline(li.dataset.id)}
 function listInput(e){const f=e.target.dataset&&e.target.dataset.f;if(!f||!draft)return;draft[f]=f==='date'?e.target.value.slice(0,10):e.target.value;
   if(f==='cur'&&e.type==='change'){draft.rate=draft.cur==='KRW'?'':String(autoRates?.rates?.[draft.cur]||rates[draft.cur]||'');e.target.blur();render()}}
@@ -718,13 +854,12 @@ $('xlsBtn').onclick=()=>{const g=curGroup();if(!g||!window.XLSX)return;
 function bakMark(){try{localStorage.setItem('hoebi.bak',Date.now())}catch(_){}bakDot()}
 function bakDot(){let t=+localStorage.getItem('hoebi.bak')||0;if(!t&&store.entries.length){t=Date.now();try{localStorage.setItem('hoebi.bak',t)}catch(_){}}
   let m=+localStorage.getItem('hoebi.mod')||0;if(!m){m=t;try{localStorage.setItem('hoebi.mod',m)}catch(_){}}
-  const on=!!store.entries.length&&m>=t&&Date.now()-t>7*864e5;['menuBtn','bakBtn'].forEach(id=>{const b=$(id);b.classList.toggle('needBak',on);b.title=on?'백업한 지 7일이 지났어요':''})}
-$('bakBtn').onclick=()=>{bakMark();saveBlob(new Blob([JSON.stringify({app:'hoebi',v:1,saved:new Date().toISOString(),...store},null,1)],{type:'application/json'}),'머니로그 백업 '+today().replaceAll('-','')+'.json');status('')};
+  const on=!!store.entries.length&&m>=t&&Date.now()-t>7*864e5&&!(cloudKey&&!dirty&&Date.now()-cloudAt<3*864e5);['menuBtn','bakBtn'].forEach(id=>{const b=$(id);b.classList.toggle('needBak',on);b.title=on?'백업한 지 7일이 지났어요':''})}
+$('bakBtn').onclick=async()=>{status('백업 파일을 만드는 중…');const b=await backupBlob();bakMark();saveBlob(b,'머니로그 백업 '+today().replaceAll('-','')+'.json');status('')};
 $('resBtn').onclick=()=>$('resFile').click();
 $('resFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
   try{const s=JSON.parse(await f.text());if(!Array.isArray(s.groups)||!Array.isArray(s.entries))throw 0;
-    if(!confirm(`백업에 모임 ${s.groups.length}개, 내역 ${s.entries.length}건이 있어요.\n지금 이 기기의 장부를 이 백업으로 바꿀까요?`))return;
-    store={groups:s.groups,entries:s.entries.map(x=>({...x,amount:+x.amount||0,date:String(x.date||''),at:String(x.at||'')}))};cur=null;sync();bakMark();status('')}
+    askRestore(s)}
   catch(err){status('백업 파일을 읽지 못했어요. 이 장부에서 받은 파일인지 확인해 주세요.')}};
 
 const short=n=>n>=10000?(Math.round(n/1000)/10).toLocaleString('ko-KR')+'만':n.toLocaleString('ko-KR');
@@ -928,7 +1063,7 @@ renderRateBox();refreshRates();
 window.addEventListener('online',refreshRates);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-rateAt>3600e3)refreshRates()});
 groups=[...store.groups];entries=[...store.entries];
-status('');render();
+status('');render();renderCloud();if(cloudKey)cloudSync();
 window.addEventListener('load',()=>render());
 /* 길게 눌러 끌어서 순서·날짜 옮기기 (같은 날 안에서는 위가 먼저 입력한 것) */
 let lp=null,lpJust=false;
