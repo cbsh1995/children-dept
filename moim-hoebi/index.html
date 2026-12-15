@@ -639,7 +639,7 @@ $('helpBtn').onclick=()=>{dpClose();const bk=document.createElement('div');bk.cl
 <h3>모임</h3><ul>
 <li>[+ 모임]으로 모임을 더하고, 위쪽 모임 이름을 눌러 장부를 바꿔요.</li>
 <li>모임 이름을 길게 누르면 이름·색과 회비 설정을 바꿀 수 있어요. 길게 누른 채 옆으로 끌면 순서가 바뀌어요.</li>
-<li>[− 삭제]는 화면에 나온 번호 4자리를 넣어야 지워지고, 지우기 전에 백업 파일을 자동으로 받아 둬요.</li>
+<li>[− 삭제]는 화면에 나온 번호 4자리를 넣어야 지워지고, 지우기 전에 장부 전체 백업 파일(사진 포함)을 자동으로 받아 둬요. 나중에 [백업 불러오기]에서 그 파일로 <b>합치기</b>를 하면 지운 모임이 돌아와요.</li>
 </ul>
 <h3>회비·미납자 표시</h3><ul>
 <li>모임 이름을 길게 눌러 월회비·분기회비·연회비 중 하나를 고르고, 금액·납부일·회원 명단을 넣어요. 필요 없는 모임은 '쓰지 않음'으로 두면 지금처럼 보여요.</li>
@@ -657,6 +657,7 @@ $('helpBtn').onclick=()=>{dpClose();const bk=document.createElement('div');bk.cl
 <li>잔액, 총 입금·지출, 최근 6개월 흐름을 보여 줘요.</li>
 <li>[이 모임 엑셀]·[전체 모임 엑셀]로 엑셀 파일을 받아요. 분류와 영수증 유무도 같이 들어가요.</li>
 <li>[백업 파일 받기]로 장부 전체(사진 포함)를 파일로 받아 둘 수 있어요. [백업 불러오기]에서 <b>합치기</b>를 고르면 지금 장부는 그대로 두고 백업에만 있는 내역을 더하고, <b>바꾸기</b>를 고르면 백업 내용으로 통째로 바꿔요.</li>
+<li><b>엑셀 파일은 보고용이에요.</b> 엑셀로는 장부를 되살릴 수 없어요. 휴대폰을 바꾸거나 기록이 지워졌을 때는 백업 파일이나 자동 저장으로 되살려요.</li>
 <li>마지막 백업 뒤 7일이 지나면 메뉴 버튼에 빨간 점이 떠요. 자동 저장을 켜 두면 뜨지 않아요.</li>
 </ul>
 <h3>클라우드 자동 저장</h3><ul>
@@ -670,7 +671,7 @@ $('helpBtn').onclick=()=>{dpClose();const bk=document.createElement('div');bk.cl
 <li>홈 화면에 추가(설치)해 두면 아이콘으로 바로 열리고, 인터넷이 없어도 입력할 수 있어요.</li>
 <li>[✕ 닫기]로 앱을 닫아요. 휴대폰에 따라 닫히지 않으면 홈 버튼으로 나가면 돼요. 입력한 내용은 이미 저장돼 있어요.</li>
 </ul></div>
-<p class="delD" style="opacity:.7;margin-top:8px">앱 버전 12.15-61</p><div class="dpBtns one"><button type="button" data-a="x">닫기</button></div></div>`;
+<p class="delD" style="opacity:.7;margin-top:8px">앱 버전 12.15-62</p><div class="dpBtns one"><button type="button" data-a="x">닫기</button></div></div>`;
   document.body.appendChild(bk);dpEl=bk;bk.onclick=e=>{e.stopPropagation();if(e.target===bk||e.target.closest('button'))dpClose()}};
 
 stamp(true);
@@ -925,7 +926,7 @@ function askDelGroup(){const g=curGroup();if(!g)return;dpClose();const n=entries
   inp.onkeydown=e=>{if(e.key==='Enter'&&!go.disabled)go.click()};
   bk.onclick=e=>{e.stopPropagation();if(e.target===bk){dpClose();return}const x=e.target.closest('button');if(!x||x.disabled)return;
     if(x.dataset.a==='del'){if(inp.value!==code)return;const box=bk.firstChild;box.innerHTML=`<p class="delT">정말 삭제할까요?</p><div class="delName" style="border-color:${gColor(g)}"><span>삭제할 모임</span><b style="color:${gColor(g)}">${esc(g.name)}</b></div><p class="delD">이 모임${n?`과 내역 <b>${n}건</b>`:''}이 모두 지워져요.</p><div class="dpBtns"><button type="button" data-a="x">아니요</button><button type="button" data-a="del2" class="delGo">네, 삭제</button></div>`;return}
-    if(x.dataset.a==='del2'){try{bakMark();saveBlob(new Blob([JSON.stringify({app:'hoebi',v:1,saved:new Date().toISOString(),...store},null,1)],{type:'application/json'}),'머니로그 삭제전 백업 '+g.name.replace(/[\\/:*?"<>|]/g,'')+' '+today().replaceAll('-','')+'.json')}catch(_){}store.entries=store.entries.filter(y=>y.g!==g.id);store.groups=store.groups.filter(y=>y.id!==g.id);cur=null;dpClose();sync();status('')}else dpClose()};
+    if(x.dataset.a==='del2'){x.disabled=true;x.textContent='백업 받는 중…';(async()=>{try{const bb=await backupBlob();bakMark();saveBlob(bb,'머니로그 삭제전 백업 '+g.name.replace(/[\\/:*?"<>|]/g,'')+' '+today().replaceAll('-','')+'.json')}catch(_){}store.entries=store.entries.filter(y=>y.g!==g.id);store.groups=store.groups.filter(y=>y.id!==g.id);cur=null;dpClose();sync();status('')})()}else dpClose()};
   setTimeout(()=>inp.focus(),50)}
 
 /* 파일 내려받기 */
