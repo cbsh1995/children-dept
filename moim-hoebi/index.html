@@ -330,6 +330,7 @@ h2.secT{font-size:21px;font-weight:900;margin:0 0 12px;letter-spacing:-.2px}
 .duTip{margin:8px 0 0;font-size:12px;color:var(--mute)}
 #kcats .cat{grid-template-columns:8.6em minmax(0,1fr) auto}#kcats small{color:var(--mute);font-size:11.5px}
 .cloudBox .row.cbJoin input{grid-column:1/-1}
+.cbJoin .btn.solid:disabled{opacity:.35;cursor:default}
 </style>
 </head>
 <body>
@@ -565,9 +566,9 @@ const cloudHm=t=>{const d=new Date(t),td=today(),ds=d.getFullYear()+'-'+pad(d.ge
 function renderCloud(){const b=$('cloudBox');if(!b)return;
   if(cloudMode==='new'||cloudMode==='join'){const nw=cloudMode==='new';
     b.innerHTML=nw?`<p class="cbT">내 연결 번호 정하기</p><p class="cbD">숫자 6자리를 정해 주세요. 다른 기기에서 이 장부를 불러올 때 이 번호를 넣어요. 생일이나 전화번호처럼 남이 알 만한 번호는 피해 주세요.</p>`:`<p class="cbT">다른 기기의 연결 번호 넣기</p><p class="cbD">먼저 쓰던 기기의 메뉴·현황에 나오는 숫자 6자리를 넣어 주세요. 두 기기의 장부가 합쳐져요.</p>`;
-    b.innerHTML+=`<form class="row cbJoin"><input id="cbIn" maxlength="6" autocomplete="off" inputmode="numeric" placeholder="숫자 6자리"><button class="btn solid">${nw?'이 번호로 켜기':'연결'}</button><button type="button" class="btn" data-c="x">취소</button></form><p class="msg cbErr" id="cbMsg">${esc(cloudFormMsg)}</p>`;
+    b.innerHTML+=`<form class="row cbJoin"><input id="cbIn" maxlength="6" autocomplete="off" inputmode="numeric" placeholder="숫자 6자리"><button class="btn solid" disabled>${nw?'이 번호로 켜기':'연결'}</button><button type="button" class="btn" data-c="x">취소</button></form><p class="msg cbErr" id="cbMsg">${esc(cloudFormMsg)}</p>`;
     const f=b.querySelector('form'),inp=$('cbIn');
-    inp.oninput=()=>{const d=inp.value.replace(/\D/g,'').slice(0,6);inp.value=d;$('cbMsg').textContent=''};
+    const go=f.querySelector('.btn.solid');inp.oninput=()=>{const d=inp.value.replace(/\D/g,'').slice(0,6);inp.value=d;$('cbMsg').textContent='';go.disabled=d.length!==6;if(d.length===6)inp.blur()};
     f.onsubmit=e=>{e.preventDefault();const k=inp.value.replace(/\D/g,'');if(k.length!==6){$('cbMsg').textContent='숫자 6자리를 넣어 주세요.';return}
       cloudFormMsg='';cloudOn(k,cloudMode)};return}
   if(!cloudKey){b.innerHTML=`<p class="cbT">클라우드 자동 저장 <span class="cbOff">꺼짐</span></p><p class="cbD">켜 두면 입력할 때마다 인터넷에 자동으로 저장돼요. 휴대폰을 바꾸거나 잃어버려도 장부가 남고, 휴대폰과 PC 기록도 저절로 맞춰져요.</p><div class="row"><button type="button" class="btn solid" data-c="on">자동 저장 켜기</button><button type="button" class="btn" data-c="join">번호로 연결</button></div>`;return}
@@ -682,7 +683,7 @@ $('helpBtn').onclick=()=>{dpClose();const bk=document.createElement('div');bk.cl
 <li>홈 화면에 추가(설치)해 두면 아이콘으로 바로 열리고, 인터넷이 없어도 입력할 수 있어요.</li>
 <li>[✕ 닫기]로 앱을 닫아요. 휴대폰에 따라 닫히지 않으면 홈 버튼으로 나가면 돼요. 입력한 내용은 이미 저장돼 있어요.</li>
 </ul></div>
-<p class="delD" style="opacity:.7;margin-top:8px">앱 버전 12.15-70</p><div class="dpBtns one"><button type="button" data-a="x">닫기</button></div></div>`;
+<p class="delD" style="opacity:.7;margin-top:8px">앱 버전 12.15-71</p><div class="dpBtns one"><button type="button" data-a="x">닫기</button></div></div>`;
   document.body.appendChild(bk);dpEl=bk;bk.onclick=e=>{e.stopPropagation();if(e.target===bk||e.target.closest('button'))dpClose()}};
 
 stamp(true);
