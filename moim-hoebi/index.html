@@ -319,6 +319,7 @@ h2.secT{font-size:21px;font-weight:900;margin:0 0 12px;letter-spacing:-.2px}
 .duList{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .duChip{font:inherit;display:inline-flex;align-items:baseline;gap:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;padding:6px 10px;cursor:pointer}.duChip b{font-size:14px}.duChip span{font-size:12.5px;color:var(--pinkInk);font-weight:600}
 .duTip{margin:8px 0 0;font-size:12px;color:var(--mute)}
+#kcats .cat{grid-template-columns:8.6em minmax(0,1fr) auto}#kcats small{color:var(--mute);font-size:11.5px}
 </style>
 </head>
 <body>
@@ -429,7 +430,7 @@ h2.secT{font-size:21px;font-weight:900;margin:0 0 12px;letter-spacing:-.2px}
   </div>
   <div class="dgrid" style="margin-top:28px">
     <div><h2 class="secT">날짜별 합계</h2><div class="scroll"><table class="dtab"><thead><tr><th>날짜</th><th>건수</th><th>지출</th><th>입금</th></tr></thead><tbody id="dTab"></tbody></table></div></div>
-    <div><h2 class="secT">항목별 지출</h2><div id="cats"></div></div>
+    <div><h2 class="secT">분류별 지출</h2><div id="kcats"></div><h2 class="secT" style="margin-top:24px">항목별 지출</h2><div id="cats"></div></div>
   </div>
   <p class="foot" style="margin-top:20px">날짜를 누르면 그날 내역이 보이고, 내역을 누르면 고칠 수 있어요.</p>
 </div>
@@ -573,6 +574,11 @@ window.addEventListener('online',()=>cloudKick(300));
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')cloudKick(300)});
 setInterval(()=>{if(document.visibilityState==='visible')cloudKick(0)},120000);
 
+/* ----- 지출 분류: 항목 이름으로 자동 분류, 내역에서 직접 고를 수도 있음 ----- */
+const CATS=['식대','골프','숙박','교통','선물·경조사','회비·행사','기타'];
+const CAT_RE=[['골프',/그린|캐디|카트|라운드|골프|티업|부킹|락커|레슨|연습장/],['식대',/식대|식사|저녁|점심|아침|회식|술|주류|맥주|소주|와인|커피|카페|음료|간식|안주|고기|횟집|식당|뒤풀이|밥/],['숙박',/숙박|호텔|리조트|콘도|펜션|숙소|모텔|에어비앤비/],['교통',/택시|항공|비행기|버스|기차|ktx|주유|기름|톨비|통행|주차|렌트|대리|교통/i],['선물·경조사',/선물|화환|조화|부조|축의|조의|경조|꽃|기념품|상품/],['회비·행사',/대관|행사|현수막|트로피|시상|장소|회의|인쇄|문자|홍보/]];
+const autoCat=n=>{n=String(n||'');for(const [c,re] of CAT_RE)if(re.test(n))return c;return '기타'};
+const catOf=e=>e.cat&&CATS.includes(e.cat)?e.cat:autoCat(e.name);
 /* ----- 회비·미납자 표시 (모임마다 켜고 끔) ----- */
 const DUM={none:'쓰지 않음',month:'월회비',quarter:'분기회비',year:'연회비'};
 const perOf=(d,m)=>m==='month'?d.slice(0,7):m==='quarter'?d.slice(0,4)+'-Q'+(Math.floor((+d.slice(5,7)-1)/3)+1):d.slice(0,4);
@@ -619,6 +625,7 @@ $('helpBtn').onclick=()=>{dpClose();const bk=document.createElement('div');bk.cl
 <li><b>입력</b> 입금(회비)·지출을 고르고 날짜, 이름이나 항목, 금액을 넣어 저장해요. 해외에서는 통화를 고르면 원화로 바꿔 줘요.</li>
 <li><b>영수증 사진</b> 메모 옆 사진 버튼을 눌러 찍거나 골라요. 목록의 사진 표시를 누르면 크게 보여요.</li>
 <li><b>고치기·지우기</b> 내역을 누르면 바로 고치거나 지울 수 있어요. 길게 눌렀다 떼면 삭제, 길게 누른 채 끌면 순서나 날짜를 옮겨요.</li>
+<li><b>지출 분류</b> 월별·날짜별 현황에서 식대, 골프, 숙박처럼 분류별 합계를 볼 수 있어요. 항목 이름으로 자동 분류하고, 내역을 눌러 직접 고칠 수도 있어요.</li>
 <li><b>회비·미납자</b> 모임 이름을 길게 누르면 월회비·분기회비·연회비와 회원 명단을 정할 수 있어요. 정한 모임에만 아직 안 낸 사람이 보이고, 카톡 안내 글도 만들어 줘요. 필요 없는 모임은 \'쓰지 않음\'으로 두면 돼요.</li>
 <li><b>모임</b> 위쪽 모임 이름을 길게 누르면 이름·색을 바꾸고, 길게 누른 채 옆으로 끌면 순서를 바꿔요.</li>
 <li><b>자동 저장·백업</b> 메뉴·현황에서 클라우드 자동 저장을 켜 두면 기기를 바꿔도 장부가 남아요. 백업 파일을 불러올 때는 합치기를 고르면 지금 장부가 지워지지 않아요.</li>
@@ -802,9 +809,9 @@ let inl=null,draft=null,inlArm=false;
 const CURN={KRW:'원 ₩',USD:'달러 $',THB:'바트 ฿',VND:'동 ₫',PHP:'페소 ₱',JPY:'엔 ¥',CNY:'위안 元',EUR:'유로 €'};
 function holdList(){const a=document.activeElement;return !!(inl&&a&&a.closest&&a.closest('li.edit'))}
 function edRow(){const d=draft,o=(v,l,s)=>`<option value="${v}"${s===v?' selected':''}>${l}</option>`;
-  return `<li class="edit"><div class="eg"><select data-f="type">${o('in','입금',d.type)}${o('out','지출',d.type)}</select><input type="text" class="dpick" readonly inputmode="none" data-f="date" aria-label="날짜" value="${esc(dpTxt(d.date))}"><input data-f="name" class="w2" value="${esc(d.name)}" placeholder="이름 / 항목"><select data-f="cur">${Object.keys(CURN).map(c=>o(c,CURN[c],d.cur)).join('')}</select><input data-f="famt" inputmode="decimal" class="amt" value="${esc(d.famt)}" placeholder="금액">${d.cur!=='KRW'?`<input data-f="rate" class="w2" inputmode="decimal" value="${esc(d.rate)}" placeholder="환율: 1${CUR[d.cur]}은 몇 원">`:''}<input data-f="memo" class="w2" value="${esc(d.memo)}" placeholder="메모"><button type="button" class="phBtn mini${d.ph?' has':''}" data-act="ph" data-pid="${esc(d.ph)}" aria-label="${d.ph?'영수증 사진 보기':'영수증 사진 붙이기'}">${CAM}<span>${d.ph?'사진 있음':'사진 붙이기'}</span></button></div><p class="msg" data-m></p><div class="row" style="align-items:center"><button type="button" class="btn solid" data-act="save" style="flex:1">저장</button><button type="button" class="btn" data-act="cancel">취소</button><button type="button" class="link danger" data-act="del">${inlArm?'한 번 더 누르면 삭제':'삭제'}</button></div></li>`}
+  return `<li class="edit"><div class="eg"><select data-f="type">${o('in','입금',d.type)}${o('out','지출',d.type)}</select><input type="text" class="dpick" readonly inputmode="none" data-f="date" aria-label="날짜" value="${esc(dpTxt(d.date))}"><input data-f="name" class="w2" value="${esc(d.name)}" placeholder="이름 / 항목"><select data-f="cur">${Object.keys(CURN).map(c=>o(c,CURN[c],d.cur)).join('')}</select><input data-f="famt" inputmode="decimal" class="amt" value="${esc(d.famt)}" placeholder="금액">${d.cur!=='KRW'?`<input data-f="rate" class="w2" inputmode="decimal" value="${esc(d.rate)}" placeholder="환율: 1${CUR[d.cur]}은 몇 원">`:''}<input data-f="memo" class="w2" value="${esc(d.memo)}" placeholder="메모">${d.type==='out'?`<select data-f="cat" class="w2" aria-label="지출 분류"><option value="">분류: 자동 (${esc(autoCat(d.name))})</option>${CATS.map(c=>o(c,'분류: '+c,d.cat)).join('')}</select>`:''}<button type="button" class="phBtn mini${d.ph?' has':''}" data-act="ph" data-pid="${esc(d.ph)}" aria-label="${d.ph?'영수증 사진 보기':'영수증 사진 붙이기'}">${CAM}<span>${d.ph?'사진 있음':'사진 붙이기'}</span></button></div><p class="msg" data-m></p><div class="row" style="align-items:center"><button type="button" class="btn solid" data-act="save" style="flex:1">저장</button><button type="button" class="btn" data-act="cancel">취소</button><button type="button" class="link danger" data-act="del">${inlArm?'한 번 더 누르면 삭제':'삭제'}</button></div></li>`}
 function startInline(id){const x=entries.find(y=>y.id===id);if(!x)return;const xf=x.cur&&x.cur!=='KRW';
-  draft={type:x.type,date:x.date,name:x.name,cur:xf?x.cur:'KRW',famt:String(xf?x.famt:x.amount),rate:xf?String(x.rate):'',memo:x.memo||'',ph:x.ph||''};inl=id;inlArm=false;render()}
+  draft={type:x.type,date:x.date,name:x.name,cur:xf?x.cur:'KRW',famt:String(xf?x.famt:x.amount),rate:xf?String(x.rate):'',memo:x.memo||'',ph:x.ph||'',cat:x.cat||''};inl=id;inlArm=false;render()}
 function listClick(e){if(lpJust)return;const ed=e.target.closest('li.edit');
   if(ed){const a=e.target.closest('[data-act]')?.dataset.act;if(!a)return;const msg=ed.querySelector('[data-m]');
     if(a==='cancel'){inl=null;render();return}
@@ -815,12 +822,13 @@ function listClick(e){if(lpJust)return;const ed=e.target.closest('li.edit');
       if(!famt){msg.textContent='금액을 넣어 주세요.';return}
       if(!rate){msg.textContent='환율을 넣어 주세요.';return}
       const x=entries.find(y=>y.id===inl);if(!x){inl=null;render();return}
-      const data={g:x.g,type:d.type,date:d.date||x.date,name:d.name.trim(),amount:Math.round(famt*rate),cur:d.cur,famt,rate,memo:d.memo.trim(),at:x.at,...(d.ph?{ph:d.ph}:{})},id=inl;inl=null;
+      const data={g:x.g,type:d.type,date:d.date||x.date,name:d.name.trim(),amount:Math.round(famt*rate),cur:d.cur,famt,rate,memo:d.memo.trim(),at:x.at,...(d.ph?{ph:d.ph}:{}),...(d.type==='out'&&d.cat?{cat:d.cat}:{})},id=inl;inl=null;
       putEntry(data,id);status('');return}
     return}
   const pt=e.target.closest('[data-ph]');if(pt){openPhoto(pt.dataset.ph);return}
   const li=e.target.closest('li[data-id]');if(li)startInline(li.dataset.id)}
 function listInput(e){const f=e.target.dataset&&e.target.dataset.f;if(!f||!draft)return;draft[f]=f==='date'?e.target.value.slice(0,10):e.target.value;
+  if(f==='type'&&e.type==='change'){e.target.blur();render()}
   if(f==='cur'&&e.type==='change'){draft.rate=draft.cur==='KRW'?'':String(autoRates?.rates?.[draft.cur]||rates[draft.cur]||'');e.target.blur();render()}}
 ['list','dList'].forEach(k=>{const el=$(k);el.addEventListener('click',listClick);el.addEventListener('input',listInput);el.addEventListener('change',listInput)});
 $('delEntry').onclick=()=>{if(!delArm){delArm=true;$('delEntry').textContent='한 번 더 누르면 삭제';return}
@@ -885,9 +893,9 @@ function saveBlob(blob,fn){const a=document.createElement('a');a.href=URL.create
 function sqMap(es){const c={},m=new Map();[...es].sort((a,b)=>(a.date+a.at).localeCompare(b.date+b.at)).forEach(e=>{c[e.date]=(c[e.date]||0)+1;m.set(e.id,c[e.date])});return m}
 const gRows=g=>entries.filter(e=>e.g===g.id).sort((a,b)=>(a.date+a.at).localeCompare(b.date+b.at));
 const fmt=s=>{for(const k in s){if(k[0]!=='!'&&Number.isInteger(s[k].v))s[k].z='#,##0'}return s};
-const HEAD=['날짜','순번','구분','이름/항목','입금','지출','잔액','메모','통화','현지금액','환율'];
-const COLS=[{wch:12},{wch:5},{wch:6},{wch:16},{wch:12},{wch:12},{wch:12},{wch:28},{wch:6},{wch:12},{wch:8}];
-const detailRows=list=>{let bal=0;const sq=sqMap(list);return [HEAD].concat(list.map(e=>{bal+=e.type==='in'?e.amount:-e.amount;return[e.date,sq.get(e.id),e.type==='in'?'입금':'지출',e.name,e.type==='in'?e.amount:'',e.type==='out'?e.amount:'',bal,e.memo||'',...(e.cur&&e.cur!=='KRW'?[e.cur,e.famt,e.rate]:['','',''])]}))};
+const HEAD=['날짜','순번','구분','이름/항목','입금','지출','잔액','메모','통화','현지금액','환율','분류','영수증'];
+const COLS=[{wch:12},{wch:5},{wch:6},{wch:16},{wch:12},{wch:12},{wch:12},{wch:28},{wch:6},{wch:12},{wch:8},{wch:11},{wch:7}];
+const detailRows=list=>{let bal=0;const sq=sqMap(list);return [HEAD].concat(list.map(e=>{bal+=e.type==='in'?e.amount:-e.amount;return[e.date,sq.get(e.id),e.type==='in'?'입금':'지출',e.name,e.type==='in'?e.amount:'',e.type==='out'?e.amount:'',bal,e.memo||'',...(e.cur&&e.cur!=='KRW'?[e.cur,e.famt,e.rate]:['','','']),e.type==='out'?catOf(e):'',e.ph?'사진 있음':'']}))};
 const detailSheet=g=>{const s=XLSX.utils.aoa_to_sheet(detailRows(gRows(g)));s['!cols']=COLS;return fmt(s)};
 const sheetName=(n,used)=>{let b=(n.replace(/[\[\]:*?\/\\]/g,'').slice(0,28)||'모임'),x=b,i=2;while(used.has(x))x=b+'('+i+++')';used.add(x);return x};
 function saveXls(wb,fn){try{const buf=XLSX.write(wb,{bookType:'xlsx',type:'array'});saveBlob(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),fn);status('')}catch(err){status('엑셀 파일을 만들지 못했어요.')}}
@@ -1017,6 +1025,8 @@ function renderDaily(r){
   if(!holdList())$('dList').innerHTML=de.length?de.map((e,k)=>e.id===inl?edRow():`<li data-id="${esc(e.id)}"><span class="dt sq">${k+1}</span><span><span class="nm">${esc(e.name)}</span>${note(e)}</span><span class="money ${e.type}">${e.type==='in'?'+':'−'}${won(e.amount)}</span></li>`).join(''):`<li class="empty" style="cursor:default">이 날은 ${dfilter==='all'?'내역이':'지출이'} 없어요.</li>`;
   const days=Object.keys(byDay).filter(d=>dfilter==='all'||sumT(byDay[d],'out')>0).sort();
   $('dTab').innerHTML=days.length?days.map(d=>{const es=byDay[d],dt=pDate(d),ii=sumT(es,'in');return`<tr data-d="${d}"${d===selDay?' class="sel"':''}><td>${R&&d.slice(0,4)!==t.slice(0,4)?d.slice(2,4)+'년 ':''}${dt.getMonth()+1}/${dt.getDate()} (${WD[dt.getDay()]})</td><td>${es.filter(e=>dfilter==='all'||e.type==='out').length}</td><td>${won(sumT(es,'out'))}</td><td>${ii?won(ii):'-'}</td></tr>`}).join('')+`<tr><td><b>합계</b></td><td></td><td><b>${won(mOut)}</b></td><td><b>${won(mIn)}</b></td></tr>`:`<tr><td colspan="4" class="empty">${R?'이 기간':'이 달'} 내역이 없어요.</td></tr>`;
+  {const kc={};mr.filter(e=>e.type==='out').forEach(e=>{const k=catOf(e);kc[k]=(kc[k]||0)+e.amount});const kl=CATS.filter(k=>kc[k]).map(k=>[k,kc[k]]).sort((a,b)=>b[1]-a[1]),kt=kl.reduce((a,x)=>a+x[1],0),km=Math.max(1,...kl.map(c=>c[1]));
+    $('kcats').innerHTML=kl.length?kl.map(([n,v])=>`<div class="cat"><span>${esc(n)} <small>${Math.round(v/kt*100)}%</small></span><div><div class="t" style="width:${Math.max(2,v/km*100)}%"></div></div><b>${won(v)}</b></div>`).join('')+'<p class="duTip">지출 항목 이름을 보고 자동으로 나눠요. 다르게 나누려면 내역을 눌러 분류를 고르세요.</p>':`<p class="empty">${R?'이 기간':'이 달'} 지출이 없어요.</p>`}
   const cat={};mr.filter(e=>e.type==='out').forEach(e=>{cat[e.name]=(cat[e.name]||0)+e.amount});
   const cl=Object.entries(cat).sort((a,b)=>b[1]-a[1]).slice(0,8),cm=Math.max(1,...cl.map(c=>c[1]));
   $('cats').innerHTML=cl.length?cl.map(([n,v])=>`<div class="cat"><span>${esc(n)}</span><div><div class="t" style="width:${Math.max(2,v/cm*100)}%"></div></div><b>${won(v)}</b></div>`).join(''):`<p class="empty">${R?'이 기간':'이 달'} 지출이 없어요.</p>`;
