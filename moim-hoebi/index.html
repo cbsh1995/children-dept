@@ -336,7 +336,7 @@ h2.secT{font-size:21px;font-weight:900;margin:0 0 12px;letter-spacing:-.2px}
   <div class="install" id="install" hidden><span id="instTxt"><b>앱으로 설치</b>하면 아이콘을 눌러 바로 열 수 있어요.</span><span class="row" style="gap:6px"><button class="btn" id="instBtn">설치</button><button class="link" id="instX">닫기</button></span></div>
   <p class="msg" id="status">불러오는 중…</p>
   <div class="menuPanel" id="menuPanel" hidden>
-    <div class="row"><button class="btn solid" id="xlsBtn" disabled>이 모임 엑셀</button><button class="btn" id="xlsAll" disabled>전체 모임 엑셀</button><button class="btn" id="shareBtn" disabled style="background:#fee500;color:#191919;border-color:#fee500">카톡 공유</button></div>
+    <div class="row"><button class="btn" id="xlsBtn" disabled>이 모임 엑셀</button><button class="btn" id="xlsAll" disabled>전체 모임 엑셀</button><button class="btn" id="shareBtn" disabled style="background:#fee500;color:#191919;border-color:#fee500">카톡 공유</button></div>
     <div class="row"><button class="btn" id="bakBtn">백업 파일 받기</button><button class="btn" id="resBtn">백업 불러오기</button><input type="file" id="resFile" accept=".json,application/json" hidden></div>
     <div class="cloudBox" id="cloudBox"></div>
     <div class="grid">
@@ -674,7 +674,7 @@ $('helpBtn').onclick=()=>{dpClose();const bk=document.createElement('div');bk.cl
 <li>홈 화면에 추가(설치)해 두면 아이콘으로 바로 열리고, 인터넷이 없어도 입력할 수 있어요.</li>
 <li>[✕ 닫기]로 앱을 닫아요. 휴대폰에 따라 닫히지 않으면 홈 버튼으로 나가면 돼요. 입력한 내용은 이미 저장돼 있어요.</li>
 </ul></div>
-<p class="delD" style="opacity:.7;margin-top:8px">앱 버전 12.15-67</p><div class="dpBtns one"><button type="button" data-a="x">닫기</button></div></div>`;
+<p class="delD" style="opacity:.7;margin-top:8px">앱 버전 12.15-68</p><div class="dpBtns one"><button type="button" data-a="x">닫기</button></div></div>`;
   document.body.appendChild(bk);dpEl=bk;bk.onclick=e=>{e.stopPropagation();if(e.target===bk||e.target.closest('button'))dpClose()}};
 
 stamp(true);
