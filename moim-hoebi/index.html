@@ -625,7 +625,7 @@ $('helpBtn').onclick=()=>{dpClose();const bk=document.createElement('div');bk.cl
 <h3>내역 입력</h3><ul>
 <li>위에서 <b>입금(회비)</b> 또는 <b>지출</b>을 고르고 날짜, 이름이나 항목, 금액을 넣은 뒤 [저장]을 눌러요.</li>
 <li>날짜 칸을 누르면 달력이 열리고, [오늘]을 누르면 오늘 날짜로 돌아와요. 저장한 뒤에도 날짜와 입금·지출 선택은 그대로 남아서 연달아 넣기 편해요.</li>
-<li>[입력 취소]를 누르면 쓰던 이름·항목, 통화, 금액, 메모, 사진이 지워지고 처음 상태로 돌아가요. 날짜와 입금·지출 선택은 그대로 남아요.</li>
+<li>[입력 취소]를 누르고 [지우기]를 한 번 더 누르면 쓰던 이름·항목, 통화, 금액, 메모, 사진이 지워지고 처음 상태로 돌아가요. 날짜와 입금·지출 선택은 그대로 남아요.</li>
 <li>이름이나 항목은 한 번 넣은 적이 있으면 입력할 때 목록에 떠요.</li>
 <li>해외에서는 통화(바트, 동, 페소 등)를 고르면 그날 환율로 원화가 계산돼요. 환전한 환율이 다르면 [환율 직접 고치기]를 눌러 바꿔요. 인터넷이 없으면 마지막에 받은 환율을 써요.</li>
 <li>메모 칸 옆 <b>사진</b> 버튼으로 영수증을 찍거나 골라 붙여요. 붙인 사진을 다시 누르면 크게 보이고, 빼기도 할 수 있어요.</li>
@@ -672,7 +672,7 @@ $('helpBtn').onclick=()=>{dpClose();const bk=document.createElement('div');bk.cl
 <li>홈 화면에 추가(설치)해 두면 아이콘으로 바로 열리고, 인터넷이 없어도 입력할 수 있어요.</li>
 <li>[✕ 닫기]로 앱을 닫아요. 휴대폰에 따라 닫히지 않으면 홈 버튼으로 나가면 돼요. 입력한 내용은 이미 저장돼 있어요.</li>
 </ul></div>
-<p class="delD" style="opacity:.7;margin-top:8px">앱 버전 12.15-65</p><div class="dpBtns one"><button type="button" data-a="x">닫기</button></div></div>`;
+<p class="delD" style="opacity:.7;margin-top:8px">앱 버전 12.15-66</p><div class="dpBtns one"><button type="button" data-a="x">닫기</button></div></div>`;
   document.body.appendChild(bk);dpEl=bk;bk.onclick=e=>{e.stopPropagation();if(e.target===bk||e.target.closest('button'))dpClose()}};
 
 stamp(true);
@@ -847,7 +847,12 @@ $('entryForm').onsubmit=e=>{
   $('formMsg').textContent='';
   const t=type,dd=data.date;if(listPer==='month')listDay=dd;else if(listPer==='range'&&(dd<rFrom||dd>rTo)){listPer='month';listDay=dd}resetForm();$('fDate').value=dd;$('fCur').value=cc;fillRate();setType(t);if(document.activeElement)document.activeElement.blur();
 };
-$('cancelEdit').onclick=()=>{const d=editId?today():$('fDate').value,t=type;resetForm();$('fDate').value=d;$('fCur').value='KRW';fillRate();setType(t);$('formMsg').textContent='';$('fName').focus()};
+function doCancelInput(){const d=editId?today():$('fDate').value,t=type;resetForm();$('fDate').value=d;$('fCur').value='KRW';fillRate();setType(t);$('formMsg').textContent=''}
+$('cancelEdit').onclick=()=>{const has=$('fName').value.trim()||$('fAmt').value.trim()||$('fMemo').value.trim()||formPh||$('fCur').value!=='KRW';
+  if(!has){doCancelInput();return}
+  dpClose();const bk=document.createElement('div');bk.className='dpBack';
+  bk.innerHTML=`<div class="dpBox delBox" role="dialog" aria-label="입력 취소"><p class="delT">입력 취소</p><p class="delD">입력한 내용을 지울까요?<br>이름·항목, 통화, 금액, 메모, 사진이 처음 상태로 돌아가요.</p><div class="dpBtns"><button type="button" data-a="x">아니요</button><button type="button" data-a="go" class="delGo">지우기</button></div></div>`;
+  document.body.appendChild(bk);dpEl=bk;bk.onclick=e=>{e.stopPropagation();const b=e.target.closest('button');if(e.target!==bk&&!b)return;const go=b&&b.dataset.a==='go';dpClose();if(go)doCancelInput()}};
 let inl=null,draft=null,inlArm=false;
 const CURN={KRW:'원 ₩',USD:'달러 $',THB:'바트 ฿',VND:'동 ₫',PHP:'페소 ₱',JPY:'엔 ¥',CNY:'위안 元',EUR:'유로 €'};
 function holdList(){const a=document.activeElement;return !!(inl&&a&&a.closest&&a.closest('li.edit'))}
