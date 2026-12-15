@@ -310,6 +310,15 @@ h2.secT{font-size:21px;font-weight:900;margin:0 0 12px;letter-spacing:-.2px}
 .dpBox .dpBtns.three{grid-template-columns:repeat(3,1fr)}.dpBox .dpBtns.one{grid-template-columns:1fr}
 @media (max-width:400px){.top h1{font-size:20px}.brand{gap:7px}.helpBtn{padding:5px 7px;font-size:11.5px}.topBtns{gap:6px}.topBtns .btn{padding:6px 10px;font-size:13.5px;min-height:38px}}
 @media (max-width:370px){.top h1{font-size:19px}.brand .logo{width:1.35em;height:1.35em}}
+.rnBox{max-height:calc(100svh - 32px);overflow:auto}
+.duForm select{width:100%}.duMore{display:grid;gap:8px;margin-top:8px}.duTwo{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.duForm textarea{font:inherit;font-size:15px;padding:8px 10px;min-height:0;border-width:1px}.duForm small{font-weight:400}
+.duesBox{max-width:720px;margin-top:16px;border:1px solid var(--line);border-radius:16px;padding:12px 14px;background:var(--bg)}
+.duHead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.duHead b{font-size:15px}.duSum{font-size:14px;color:var(--mute)}.duSum em{font-style:normal;font-weight:800;color:var(--pinkInk)}
+.duDue{font-size:12.5px;color:var(--mute);background:var(--panel);border-radius:99px;padding:2px 8px}.duDue.late{color:var(--pinkInk);background:var(--pink)}.duHead .shareMini{margin-left:auto}
+.duList{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.duChip{font:inherit;display:inline-flex;align-items:baseline;gap:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;padding:6px 10px;cursor:pointer}.duChip b{font-size:14px}.duChip span{font-size:12.5px;color:var(--pinkInk);font-weight:600}
+.duTip{margin:8px 0 0;font-size:12px;color:var(--mute)}
 </style>
 </head>
 <body>
@@ -378,6 +387,8 @@ h2.secT{font-size:21px;font-weight:900;margin:0 0 12px;letter-spacing:-.2px}
       </form>
     </div>
   </div>
+
+  <div class="duesBox" id="duesBox" hidden></div>
 
   <section class="tsec" id="tsec" style="margin-top:24px">
     <div class="row" style="justify-content:space-between;align-items:baseline">
@@ -562,12 +573,53 @@ window.addEventListener('online',()=>cloudKick(300));
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')cloudKick(300)});
 setInterval(()=>{if(document.visibilityState==='visible')cloudKick(0)},120000);
 
+/* ----- 회비·미납자 표시 (모임마다 켜고 끔) ----- */
+const DUM={none:'쓰지 않음',month:'월회비',quarter:'분기회비',year:'연회비'};
+const perOf=(d,m)=>m==='month'?d.slice(0,7):m==='quarter'?d.slice(0,4)+'-Q'+(Math.floor((+d.slice(5,7)-1)/3)+1):d.slice(0,4);
+const perNext=(k,m)=>{if(m==='year')return String(+k+1);if(m==='month'){let [y,mo]=k.split('-').map(Number);mo++;if(mo>12){y++;mo=1}return y+'-'+pad(mo)}let [y,q]=[+k.slice(0,4),+k.slice(6)];q++;if(q>4){y++;q=1}return y+'-Q'+q};
+const perLbl=(k,m)=>m==='month'?(+k.slice(5))+'월':m==='quarter'?k.slice(6)+'분기':k+'년';
+function perDue(k,du){const m=du.mode;if(m==='year'){const [mo,dd]=(du.day||'12/31').split('/').map(Number);return k+'-'+pad(mo||12)+'-'+pad(dd||31)}
+  const y=+k.slice(0,4),mo=m==='month'?+k.slice(5):(+k.slice(6)-1)*3+1,last=new Date(y,mo,0).getDate();return y+'-'+pad(mo)+'-'+pad(Math.min(+du.day||last,last))}
+const dueTxt=du=>du.mode==='month'?`매달 ${du.day||'말'}일`:du.mode==='quarter'?`분기 첫 달 ${du.day||'말'}일`:`매년 ${(du.day||'12/31').replace('/','월 ')}일`;
+function duesInfo(g){const du=g&&g.dues;if(!du||du.mode==='none'||!du.amt||!(du.members||[]).length)return null;
+  const td=today(),curK=perOf(td,du.mode),es=entries.filter(e=>e.g===g.id&&e.type==='in');let ks=[],k=du.since||curK;for(let i=0;i<240&&k<=curK;i++){ks.push(k);k=perNext(k,du.mode)}
+  const due=perDue(curK,du),past=td>due;
+  const list=du.members.map(n=>{let cur=0,back=0,backN=0;ks.forEach(k=>{const paid=es.filter(e=>e.name.trim()===n&&perOf(e.date,du.mode)===k).reduce((a,e)=>a+e.amount,0),sh=Math.max(0,du.amt-paid);if(k===curK)cur=sh;else if(sh){back+=sh;backN++}});return {n,cur,back,backN}}).filter(x=>x.cur||x.back);
+  return {du,curK,lbl:perLbl(curK,du.mode),due,past,list,all:du.members.length}}
+function renderDues(g){const b=$('duesBox');const d=duesInfo(g);b.hidden=!d;if(!d)return;
+  const dd=d.due.slice(5).replace('-','/').replace(/^0/,'').replace('/0','/');
+  b.innerHTML=`<div class="duHead"><b>${d.lbl} 회비</b><span class="duSum">${d.list.length?`미납 <em>${d.list.length}명</em> / ${d.all}명`:'모두 냈어요'}</span><span class="duDue${d.past&&d.list.length?' late':''}">납부일 ${dd}${d.past?' 지남':''}</span>${d.list.length?'<button type="button" class="shareMini" id="duShare"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5C6.8 3.5 2.6 6.8 2.6 10.9c0 2.6 1.7 4.9 4.3 6.2l-.9 3.4c-.1.3.3.6.6.4l4-2.7c.5.1.9.1 1.4.1 5.2 0 9.4-3.3 9.4-7.4S17.2 3.5 12 3.5z" fill="currentColor"/></svg>안내</button>':''}</div>`+
+    (d.list.length?`<div class="duList">${d.list.map(x=>`<button type="button" class="duChip" data-n="${esc(x.n)}" data-a="${x.cur+x.back}"><b>${esc(x.n)}</b><span>${short(x.cur+x.back)}${x.back?` · 밀림 ${x.backN}번`:''}</span></button>`).join('')}</div><p class="duTip">이름을 누르면 입금 칸에 바로 채워져요.</p>`:'')}
+$('duesBox').onclick=e=>{if(e.target.closest('#duShare')){openShare('dues');return}const c=e.target.closest('.duChip');if(!c)return;
+  setType('in');$('fName').value=c.dataset.n;$('fCur').value='KRW';fillRate();$('fAmt').value=(+c.dataset.a).toLocaleString('ko-KR');window.scrollTo({top:0,behavior:'smooth'})};
+function duesShareText(){const g=curGroup(),d=duesInfo(g);if(!d)return '';const L=[`[${g.name}] ${d.lbl} 회비 안내`,`회비는 ${won(d.du.amt)}이고, ${dueTxt(d.du)}까지예요.`,'','아직 확인이 안 된 분'];
+  d.list.forEach(x=>L.push(`- ${x.n} ${won(x.cur+x.back)}${x.back?` (지난 회비 ${x.backN}번 포함)`:''}`));L.push('','이미 보내셨다면 말씀해 주세요. 감사합니다.');return L.join('\n')}
+/* 모임 설정 창 안의 회비 칸 */
+let duesErr='';
+function duesForm(g){const du=g.dues||{mode:'none'};const names=du.members&&du.members.length?du.members:[...new Set(entries.filter(e=>e.g===g.id&&e.type==='in').map(e=>e.name.trim()))];
+  return `<div class="duForm"><p class="delD" style="margin:16px 0 6px">회비·미납자 표시</p><select class="duMode">${Object.entries(DUM).map(([k,v])=>`<option value="${k}"${du.mode===k?' selected':''}>${v}</option>`).join('')}</select>
+  <div class="duMore"${du.mode==='none'?' hidden':''}><div class="duTwo"><label>회비 금액<input class="duAmt" inputmode="numeric" placeholder="예: 50,000" value="${du.amt?du.amt.toLocaleString('ko-KR'):''}"></label><label><span class="duDayL"></span><input class="duDay" inputmode="numeric" value="${esc(du.day||'')}"></label></div>
+  <label>회원 명단 <small>(한 줄에 한 명)</small><textarea class="duMem" rows="4" placeholder="김철수&#10;박영희">${esc(names.join('\n'))}</textarea></label></div></div>`}
+function duesWire(bk,g){const md=bk.querySelector('.duMode'),more=bk.querySelector('.duMore'),dl=bk.querySelector('.duDayL'),di=bk.querySelector('.duDay'),am=bk.querySelector('.duAmt');
+  const upd=()=>{const m=md.value;more.hidden=m==='none';dl.textContent=m==='year'?'납부 기한 (월/일)':m==='quarter'?'분기 첫 달 며칠까지':'매달 며칠까지';di.placeholder=m==='year'?'예: 3/31':'예: 10';di.inputMode=m==='year'?'text':'numeric'};
+  md.onchange=()=>{upd();bk.querySelector('.delMsg').textContent=''};upd();
+  am.oninput=()=>{const v=am.value.replace(/\D/g,'');am.value=v?(+v).toLocaleString('ko-KR'):''}}
+function duesRead(bk,g){const m=bk.querySelector('.duMode').value;if(m==='none')return null;
+  const amt=+bk.querySelector('.duAmt').value.replace(/\D/g,''),day=bk.querySelector('.duDay').value.trim(),mem=[...new Set(bk.querySelector('.duMem').value.split(/[\n,]/).map(x=>x.trim()).filter(Boolean))];
+  if(!amt){duesErr='회비 금액을 넣어 주세요.';return false}
+  if(m==='year'){if(day&&!/^(1[0-2]|0?[1-9])\/(3[01]|[12]\d|0?[1-9])$/.test(day)){duesErr='납부 기한은 3/31처럼 월/일로 넣어 주세요.';return false}}
+  else if(day&&!(+day>=1&&+day<=31)){duesErr='납부일은 1에서 31 사이 숫자로 넣어 주세요.';return false}
+  if(!mem.length){duesErr='회원 이름을 한 명 이상 넣어 주세요.';return false}
+  const old=g.dues,since=old&&old.mode===m&&old.since?old.since:perOf(today(),m);
+  return {mode:m,amt,day:m==='year'?day:(day?String(+day):''),members:mem,since}}
+
 /* ----- 사용법 창 ----- */
 $('helpBtn').onclick=()=>{dpClose();const bk=document.createElement('div');bk.className='dpBack';
   bk.innerHTML=`<div class="dpBox delBox helpBox" role="dialog" aria-label="사용법"><p class="delT">사용법</p><ul>
 <li><b>입력</b> 입금(회비)·지출을 고르고 날짜, 이름이나 항목, 금액을 넣어 저장해요. 해외에서는 통화를 고르면 원화로 바꿔 줘요.</li>
 <li><b>영수증 사진</b> 메모 옆 사진 버튼을 눌러 찍거나 골라요. 목록의 사진 표시를 누르면 크게 보여요.</li>
 <li><b>고치기·지우기</b> 내역을 누르면 바로 고치거나 지울 수 있어요. 길게 눌렀다 떼면 삭제, 길게 누른 채 끌면 순서나 날짜를 옮겨요.</li>
+<li><b>회비·미납자</b> 모임 이름을 길게 누르면 월회비·분기회비·연회비와 회원 명단을 정할 수 있어요. 정한 모임에만 아직 안 낸 사람이 보이고, 카톡 안내 글도 만들어 줘요. 필요 없는 모임은 \'쓰지 않음\'으로 두면 돼요.</li>
 <li><b>모임</b> 위쪽 모임 이름을 길게 누르면 이름·색을 바꾸고, 길게 누른 채 옆으로 끌면 순서를 바꿔요.</li>
 <li><b>자동 저장·백업</b> 메뉴·현황에서 클라우드 자동 저장을 켜 두면 기기를 바꿔도 장부가 남아요. 백업 파일을 불러올 때는 합치기를 고르면 지금 장부가 지워지지 않아요.</li>
 </ul><p class="delD" style="opacity:.7">앱 버전 12.15-60</p><div class="dpBtns one"><button type="button" data-a="x">닫기</button></div></div>`;
@@ -626,7 +678,7 @@ function render(){
   const qa=[...new Set(r.filter(e=>e.type===type).map(e=>e.amount))].slice(0,4);
   const base=type==='in'?[50000,100000,200000]:[];
   $('quick').innerHTML=[...new Set([...qa,...base])].slice(0,5).map(a=>`<button type="button" data-a="${a}">${won(a)}</button>`).join('');
-  renderDaily(r);
+  renderDaily(r);renderDues(g);
 }
 
 function setType(t){type=t;$('entryForm').dataset.t=t;$('tIn').classList.toggle('on',t==='in');$('tOut').classList.toggle('on',t==='out');$('nameLbl').textContent=t==='in'?'회원 이름':'지출 항목';$('fName').placeholder=t==='in'?'예: 김철수':'예: 식대, 그린피';render()}
@@ -783,12 +835,13 @@ const askGroup=()=>{const f=$('chips');if(f.querySelector('input'))return;const 
 $('chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;if(b.id==='addGroup'){askGroup();return}if(b.id==='delGroup'){askDelGroup();return}cur=b.dataset.id;LS('hoebi.cur',cur);resetForm();render()};
 /* 모임 이름 길게 눌러 바꾸기 */
 function askRename(id){const g=store.groups.find(x=>x.id===id);if(!g)return;dpClose();
-  const bk=document.createElement('div');bk.className='dpBack';bk.innerHTML=`<div class="dpBox delBox" role="dialog" aria-label="모임 이름 바꾸기"><p class="delT">모임 이름·색 바꾸기</p><p class="delD">지금 이름: <b style="color:var(--ink)">${esc(g.name)}</b></p><input class="rnIn" maxlength="30" autocomplete="off" aria-label="새 이름"><p class="delD" style="margin:14px 0 8px">모임 색</p><div class="colRow">${GCOL.map(([c,n])=>`<button type="button" class="colSw${gColor(g)===c?' on':''}" data-c="${c}" style="background:${c}" aria-label="${n}"></button>`).join('')}</div><p class="delMsg" aria-live="polite"></p><div class="dpBtns"><button type="button" data-a="x">취소</button><button type="button" data-a="ok">저장</button></div></div>`;
-  document.body.appendChild(bk);dpEl=bk;const inp=bk.querySelector('.rnIn'),msg=bk.querySelector('.delMsg');inp.value=g.name;
+  const bk=document.createElement('div');bk.className='dpBack';bk.innerHTML=`<div class="dpBox delBox rnBox" role="dialog" aria-label="모임 설정"><p class="delT">모임 이름·색·회비</p><p class="delD">지금 이름: <b style="color:var(--ink)">${esc(g.name)}</b></p><input class="rnIn" maxlength="30" autocomplete="off" aria-label="새 이름"><p class="delD" style="margin:14px 0 8px">모임 색</p><div class="colRow">${GCOL.map(([c,n])=>`<button type="button" class="colSw${gColor(g)===c?' on':''}" data-c="${c}" style="background:${c}" aria-label="${n}"></button>`).join('')}</div>${duesForm(g)}<p class="delMsg" aria-live="polite"></p><div class="dpBtns"><button type="button" data-a="x">취소</button><button type="button" data-a="ok">저장</button></div></div>`;
+  document.body.appendChild(bk);dpEl=bk;const inp=bk.querySelector('.rnIn'),msg=bk.querySelector('.delMsg');inp.value=g.name;duesWire(bk,g);
   let col=gColor(g);const ok=()=>{const v=inp.value.trim();if(!v){msg.textContent='이름을 넣어 주세요.';return}if(store.groups.some(x=>x.id!==id&&x.name===v)){msg.textContent='같은 이름의 모임이 있어요.';return}
-    const nc=col!==gColor(g);if(v!==g.name||nc){const old=g.name;g.name=v;g.color=col;sync();status('')}dpClose()};
+    const du=duesRead(bk,g);if(du===false){msg.textContent=duesErr;return}
+    const nc=col!==gColor(g),dc=JSON.stringify(du)!==JSON.stringify(g.dues||null);if(v!==g.name||nc||dc){g.name=v;g.color=col;if(du)g.dues=du;else delete g.dues;sync();status('')}dpClose()};
   inp.oninput=()=>msg.textContent='';inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ok()}};
-  bk.onclick=e=>{e.stopPropagation();if(e.target===bk){dpClose();return}const x=e.target.closest('button');if(!x)return;if(x.dataset.c){col=x.dataset.c;bk.querySelectorAll('.colSw').forEach(b=>b.classList.toggle('on',b===x));return}if(x.dataset.a==='ok')ok();else dpClose()};
+  bk.onclick=e=>{e.stopPropagation();if(e.target===bk){dpClose();return}const x=e.target.closest('button');if(!x||!x.closest('.dpBtns,.colRow'))return;if(x.dataset.c){col=x.dataset.c;bk.querySelectorAll('.colSw').forEach(b=>b.classList.toggle('on',b===x));return}if(x.dataset.a==='ok')ok();else dpClose()};
   setTimeout(()=>{inp.focus();inp.select()},50)}
 /* 모임 칩: 길게 눌러 손 떼면 이름 바꾸기, 길게 누른 채 옆으로 끌면 순서 바꾸기 */
 {let t=null,sx=0,sy=0,el=null,armed=false,drag=null,fired=false;const C=$('chips');
@@ -1045,7 +1098,7 @@ function kAlign(text){const FS=' ',PS=' ',L=text.split('\n'),out=[];
         blk.forEach(b=>out.push(`${padL(b[1],lw)}  ${sN(sg,b[2],b[3],mx)}원${b[4]}`))}else out.push(L[i]);i=j;continue}
     out.push(L[i]);i++}
   return out.join('\n')}
-function openShare(k){shK=k||shK;$('shKind').hidden=shK==='list'||shK==='year'||shK==='drange'||shK.startsWith('month:');[...$('shKind').children].forEach(b=>b.classList.toggle('on',b.dataset.k===shK));$('shText').value=kAlign(shK==='list'?listShareText():shK==='year'?yearShareText():shK.startsWith('month:')?monthShareText(shK.slice(6)):shK==='drange'?drangeShareText():shareText(shK));$('shMsg').textContent='복사한 뒤 카톡 대화방에 붙여넣기 하시면 됩니다.';$('shareSheet').hidden=false}
+function openShare(k){shK=k||shK;$('shKind').hidden=shK==='dues'||shK==='list'||shK==='year'||shK==='drange'||shK.startsWith('month:');[...$('shKind').children].forEach(b=>b.classList.toggle('on',b.dataset.k===shK));$('shText').value=shK==='dues'?duesShareText():kAlign(shK==='list'?listShareText():shK==='year'?yearShareText():shK.startsWith('month:')?monthShareText(shK.slice(6)):shK==='drange'?drangeShareText():shareText(shK));if(shK==='dues')$('shMsg').textContent='복사한 뒤 모임 카톡방에 붙여넣기 하시면 됩니다.';else $('shMsg').textContent='복사한 뒤 카톡 대화방에 붙여넣기 하시면 됩니다.';$('shareSheet').hidden=false}
 $('shareBtn').onclick=()=>openShare(view==='daily'?'day':'all');
 $('dShare').onclick=()=>openShare('day');
 $('shKind').onclick=e=>{const b=e.target.closest('button');if(b)openShare(b.dataset.k)};
