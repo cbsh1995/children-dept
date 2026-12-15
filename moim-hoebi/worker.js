@@ -3,7 +3,7 @@
 // - 장부 하나 = 연결 코드 하나 = Durable Object 하나. 코드를 아는 기기끼리 같은 장부를 씁니다.
 import { DurableObject } from 'cloudflare:workers';
 
-const KEY_RE = /^[A-Z0-9]{16}$/;
+const KEY_RE = /^[0-9]{8}$/;
 const PID_RE = /^[A-Za-z0-9_-]{4,40}$/;
 const MAX_JSON = 4 * 1024 * 1024;   // 장부 한 번에 4MB까지
 const MAX_PHOTO = 1536 * 1024;      // 사진 한 장 1.5MB까지

@@ -519,7 +519,7 @@ function askRestore(s){dpClose();const bk=document.createElement('div');bk.class
 let cloudKey=LS('hoebi.sync')||'',cloudBusy=false,cloudAgain=false,cloudT=null,cloudAt=+(LS('hoebi.syncAt')||0),cloudErr='',cloudMode='',dirty=LS('hoebi.dirty')==='1';
 function setDirty(v){dirty=v;LS('hoebi.dirty',v?'1':'0')}
 const fmtKey=k=>k.replace(/(.{4})(?=.)/g,'$1-');
-const newKey=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',r=new Uint8Array(16);crypto.getRandomValues(r);return [...r].map(n=>A[n%32]).join('')};
+const newKey=()=>{const r=new Uint32Array(8);crypto.getRandomValues(r);return [...r].map(n=>n%10).join('')};
 function cloudKick(ms){if(!cloudKey)return;clearTimeout(cloudT);cloudT=setTimeout(cloudSync,ms??1500)}
 async function cloudSync(){if(!cloudKey)return;if(cloudBusy){cloudAgain=true;return}cloudBusy=true;renderCloud();const seq=editSeq;
   try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),20000);
@@ -539,8 +539,8 @@ async function upPhotos(have){const used=new Set(store.entries.map(e=>e.ph).filt
     try{const r=await fetch('/api/photo/'+encodeURIComponent(id),{method:'PUT',headers:{'X-Key':cloudKey,'Content-Type':'image/jpeg'},body:v.b});if(r.ok)await phPut(id,{b:v.b,up:1})}catch(_){return}}}
 const cloudHm=t=>{const d=new Date(t),td=today(),ds=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());return (ds===td?'':(d.getMonth()+1)+'/'+d.getDate()+' ')+pad(d.getHours())+':'+pad(d.getMinutes())};
 function renderCloud(){const b=$('cloudBox');if(!b)return;
-  if(cloudMode==='join'){b.innerHTML=`<p class="cbT">다른 기기의 연결 코드 넣기</p><p class="cbD">먼저 쓰던 기기의 메뉴·현황에서 연결 코드를 확인해 넣어 주세요. 두 기기의 장부가 합쳐져요.</p><form class="row cbJoin"><input id="cbIn" maxlength="19" autocomplete="off" autocapitalize="characters" placeholder="예: ABCD-EFGH-JKLM-NPQR"><button class="btn solid">연결</button><button type="button" class="btn" data-c="x">취소</button></form><p class="msg cbErr" id="cbMsg"></p>`;
-    const f=b.querySelector('form');f.onsubmit=e=>{e.preventDefault();const k=$('cbIn').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(k.length!==16){$('cbMsg').textContent='코드 16자리를 확인해 주세요.';return}cloudOn(k)};return}
+  if(cloudMode==='join'){b.innerHTML=`<p class="cbT">다른 기기의 연결 코드 넣기</p><p class="cbD">먼저 쓰던 기기의 메뉴·현황에서 연결 코드를 확인해 넣어 주세요. 두 기기의 장부가 합쳐져요.</p><form class="row cbJoin"><input id="cbIn" maxlength="9" autocomplete="off" inputmode="numeric" placeholder="예: 1234-5678"><button class="btn solid">연결</button><button type="button" class="btn" data-c="x">취소</button></form><p class="msg cbErr" id="cbMsg"></p>`;
+    const f=b.querySelector('form');f.onsubmit=e=>{e.preventDefault();const k=$('cbIn').value.replace(/\D/g,'');if(k.length!==8){$('cbMsg').textContent='숫자 8자리를 확인해 주세요.';return}cloudOn(k)};return}
   if(!cloudKey){b.innerHTML=`<p class="cbT">클라우드 자동 저장 <span class="cbOff">꺼짐</span></p><p class="cbD">켜 두면 입력할 때마다 인터넷에 자동으로 저장돼요. 휴대폰을 바꾸거나 잃어버려도 장부가 남고, 휴대폰과 PC 기록도 저절로 맞춰져요.</p><div class="row"><button type="button" class="btn solid" data-c="on">자동 저장 켜기</button><button type="button" class="btn" data-c="join">코드로 연결</button></div>`;return}
   const st=cloudBusy?'저장하는 중…':cloudErr?`<span class="cbErr">${esc(cloudErr)}</span>`:cloudAt?`${cloudHm(cloudAt)} 저장됨`:'';
   b.innerHTML=`<p class="cbT">클라우드 자동 저장 <span class="cbOn">켜짐</span> <span class="cbSt">${st}</span></p><p class="cbD">다른 휴대폰이나 PC에서 [코드로 연결]을 누르고 이 코드를 넣으면 같은 장부를 써요. 코드는 장부 열쇠라서 내 기기에만 넣어 주세요.</p><div class="cbKey">${fmtKey(cloudKey)}</div><div class="row"><button type="button" class="btn" data-c="copy">코드 복사</button><button type="button" class="btn" data-c="now">지금 저장</button><button type="button" class="link danger" data-c="off">이 기기에서 끄기</button></div>`}
