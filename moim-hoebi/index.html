@@ -305,7 +305,7 @@ h2.secT{font-size:21px;font-weight:900;margin:0 0 12px;letter-spacing:-.2px}
 .cbOn{color:var(--greenInk);font-size:13px}.cbOff{color:var(--mute);font-size:13px}.cbSt{font-weight:500;color:var(--mute);font-size:12.5px;margin-left:4px}.cbErr{color:var(--pinkInk)}
 .cbKey{font:700 19px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;margin:0 0 10px;user-select:all}
 .cbJoin input{flex:1;min-width:0;text-transform:uppercase;letter-spacing:.04em}
-.helpBox ul{margin:4px 0 8px;padding-left:18px;font-size:14.5px;line-height:1.55;color:var(--ink)}.helpBox li{margin-bottom:8px}.helpBox li b{margin-right:4px}
+.helpBox{display:flex;flex-direction:column;max-height:calc(100svh - 32px);width:min(460px,100%)}.hpBody{overflow:auto;flex:1;min-height:0;margin:0 -4px;padding:0 4px}.helpBox h3{font-size:15px;font-weight:800;margin:14px 0 4px;color:var(--gc)}.helpBox h3:first-child{margin-top:0}.helpBox ul{margin:4px 0 8px;padding-left:18px;font-size:14.5px;line-height:1.55;color:var(--ink)}.helpBox li{margin-bottom:8px}.helpBox li b{margin-right:4px}
 .brand span,.topBtns .btn{white-space:nowrap}
 .dpBox .dpBtns.three{grid-template-columns:repeat(3,1fr)}.dpBox .dpBtns.one{grid-template-columns:1fr}
 @media (max-width:400px){.top h1{font-size:20px}.brand{gap:7px}.helpBtn{padding:5px 7px;font-size:11.5px}.topBtns{gap:6px}.topBtns .btn{padding:6px 10px;font-size:13.5px;min-height:38px}}
@@ -621,15 +621,56 @@ function duesRead(bk,g){const m=bk.querySelector('.duMode').value;if(m==='none')
 
 /* ----- 사용법 창 ----- */
 $('helpBtn').onclick=()=>{dpClose();const bk=document.createElement('div');bk.className='dpBack';
-  bk.innerHTML=`<div class="dpBox delBox helpBox" role="dialog" aria-label="사용법"><p class="delT">사용법</p><ul>
-<li><b>입력</b> 입금(회비)·지출을 고르고 날짜, 이름이나 항목, 금액을 넣어 저장해요. 해외에서는 통화를 고르면 원화로 바꿔 줘요.</li>
-<li><b>영수증 사진</b> 메모 옆 사진 버튼을 눌러 찍거나 골라요. 목록의 사진 표시를 누르면 크게 보여요.</li>
-<li><b>고치기·지우기</b> 내역을 누르면 바로 고치거나 지울 수 있어요. 길게 눌렀다 떼면 삭제, 길게 누른 채 끌면 순서나 날짜를 옮겨요.</li>
-<li><b>지출 분류</b> 월별·날짜별 현황에서 식대, 골프, 숙박처럼 분류별 합계를 볼 수 있어요. 항목 이름으로 자동 분류하고, 내역을 눌러 직접 고칠 수도 있어요.</li>
-<li><b>회비·미납자</b> 모임 이름을 길게 누르면 월회비·분기회비·연회비와 회원 명단을 정할 수 있어요. 정한 모임에만 아직 안 낸 사람이 보이고, 카톡 안내 글도 만들어 줘요. 필요 없는 모임은 \'쓰지 않음\'으로 두면 돼요.</li>
-<li><b>모임</b> 위쪽 모임 이름을 길게 누르면 이름·색을 바꾸고, 길게 누른 채 옆으로 끌면 순서를 바꿔요.</li>
-<li><b>자동 저장·백업</b> 메뉴·현황에서 클라우드 자동 저장을 켜 두면 기기를 바꿔도 장부가 남아요. 백업 파일을 불러올 때는 합치기를 고르면 지금 장부가 지워지지 않아요.</li>
-</ul><p class="delD" style="opacity:.7">앱 버전 12.15-60</p><div class="dpBtns one"><button type="button" data-a="x">닫기</button></div></div>`;
+  bk.innerHTML=`<div class="dpBox delBox helpBox" role="dialog" aria-label="사용법"><p class="delT">사용법</p><div class="hpBody">
+<h3>내역 입력</h3><ul>
+<li>위에서 <b>입금(회비)</b> 또는 <b>지출</b>을 고르고 날짜, 이름이나 항목, 금액을 넣은 뒤 [저장]을 눌러요.</li>
+<li>날짜 칸을 누르면 달력이 열리고, [오늘]을 누르면 오늘 날짜로 돌아와요. 저장한 뒤에도 날짜와 입금·지출 선택은 그대로 남아서 연달아 넣기 편해요.</li>
+<li>이름이나 항목은 한 번 넣은 적이 있으면 입력할 때 목록에 떠요.</li>
+<li>해외에서는 통화(바트, 동, 페소 등)를 고르면 그날 환율로 원화가 계산돼요. 환전한 환율이 다르면 [환율 직접 고치기]를 눌러 바꿔요. 인터넷이 없으면 마지막에 받은 환율을 써요.</li>
+<li>메모 칸 옆 <b>사진</b> 버튼으로 영수증을 찍거나 골라 붙여요. 붙인 사진을 다시 누르면 크게 보이고, 빼기도 할 수 있어요.</li>
+</ul>
+<h3>내역 보기·고치기</h3><ul>
+<li>입력 칸 아래 목록에서 ‹ ›를 누르면 내역이 있는 이전·다음 날로 넘어가요. 가운데 날짜 버튼을 누르면 하루 또는 기간(며칠 묶기)을 고를 수 있고, [전체]를 누르면 모든 내역이 나와요.</li>
+<li>[입금·지출 모두 보기]를 누르면 두 가지를 함께 보여 줘요.</li>
+<li>내역을 누르면 그 자리에서 고치거나 지울 수 있어요. 지출이면 분류도 여기서 바꿔요.</li>
+<li>내역을 길게 눌렀다 떼면 삭제, 길게 누른 채 끌면 순서나 날짜를 옮겨요. 실수로 지웠으면 화면 아래 [되돌리기]를 바로 누르세요.</li>
+<li>목록의 사진 표시를 누르면 영수증이 크게 보여요.</li>
+</ul>
+<h3>모임</h3><ul>
+<li>[+ 모임]으로 모임을 더하고, 위쪽 모임 이름을 눌러 장부를 바꿔요.</li>
+<li>모임 이름을 길게 누르면 이름·색과 회비 설정을 바꿀 수 있어요. 길게 누른 채 옆으로 끌면 순서가 바뀌어요.</li>
+<li>[− 삭제]는 화면에 나온 번호 4자리를 넣어야 지워지고, 지우기 전에 백업 파일을 자동으로 받아 둬요.</li>
+</ul>
+<h3>회비·미납자 표시</h3><ul>
+<li>모임 이름을 길게 눌러 월회비·분기회비·연회비 중 하나를 고르고, 금액·납부일·회원 명단을 넣어요. 필요 없는 모임은 '쓰지 않음'으로 두면 지금처럼 보여요.</li>
+<li>설정한 모임에는 입력 칸 아래에 아직 안 낸 사람과 모자란 금액이 나와요. 지난 회비가 밀린 것도 합쳐서 보여 줘요.</li>
+<li>미납자 이름을 누르면 입금 칸에 이름과 금액이 채워지고, [안내]를 누르면 카톡에 붙일 안내 글이 만들어져요.</li>
+<li>입금할 때 적은 이름과 회원 명단의 이름이 똑같아야 맞춰져요.</li>
+</ul>
+<h3>월별·날짜별 현황</h3><ul>
+<li>월별 표에서 달을 누르면 그달 지출 세부내역이 펼쳐져요.</li>
+<li>달력에서 날짜를 누르면 그날 내역이 보이고, [지출만]·[입금·지출]로 보는 범위를 바꿔요. [기간 정하기]로 여행 기간처럼 원하는 날짜만 묶어 볼 수도 있어요.</li>
+<li>분류별 지출은 항목 이름을 보고 식대·골프·숙박·교통 등으로 자동으로 나눠요.</li>
+<li>노란 [공유] 버튼을 누르면 그 화면 내용을 카톡에 붙일 글로 만들어 줘요.</li>
+</ul>
+<h3>메뉴·현황</h3><ul>
+<li>잔액, 총 입금·지출, 최근 6개월 흐름을 보여 줘요.</li>
+<li>[이 모임 엑셀]·[전체 모임 엑셀]로 엑셀 파일을 받아요. 분류와 영수증 유무도 같이 들어가요.</li>
+<li>[백업 파일 받기]로 장부 전체(사진 포함)를 파일로 받아 둘 수 있어요. [백업 불러오기]에서 <b>합치기</b>를 고르면 지금 장부는 그대로 두고 백업에만 있는 내역을 더하고, <b>바꾸기</b>를 고르면 백업 내용으로 통째로 바꿔요.</li>
+<li>마지막 백업 뒤 7일이 지나면 메뉴 버튼에 빨간 점이 떠요. 자동 저장을 켜 두면 뜨지 않아요.</li>
+</ul>
+<h3>클라우드 자동 저장</h3><ul>
+<li>메뉴·현황에서 [자동 저장 켜기]를 누르고 내 연결 번호(숫자 6자리)를 정해요. 다른 사람이 이미 쓰는 번호는 쓸 수 없다고 알려 줘요.</li>
+<li><b>이 번호는 장부 열쇠예요. 꼭 따로 적어 두세요.</b> 생일이나 전화번호 뒷자리처럼 남이 알 만한 번호는 피하는 게 좋아요.</li>
+<li>다른 휴대폰이나 PC에서는 [번호로 연결]을 누르고 그 번호를 넣으면 같은 장부를 함께 써요. 두 기기에 있던 내역은 합쳐져요.</li>
+<li>켜 두면 입력할 때마다 저절로 저장돼요. 인터넷이 안 될 때 넣은 내역은 연결되면 올라가요. 연결 번호는 메뉴·현황에서 언제든 다시 보고 [번호 복사]할 수 있어요.</li>
+<li>[이 기기에서 끄기]를 눌러도 클라우드 장부는 남아 있어서, 번호를 다시 넣으면 이어서 쓸 수 있어요.</li>
+</ul>
+<h3>설치·기타</h3><ul>
+<li>홈 화면에 추가(설치)해 두면 아이콘으로 바로 열리고, 인터넷이 없어도 입력할 수 있어요.</li>
+<li>[✕ 닫기]로 앱을 닫아요. 휴대폰에 따라 닫히지 않으면 홈 버튼으로 나가면 돼요. 입력한 내용은 이미 저장돼 있어요.</li>
+</ul></div>
+<p class="delD" style="opacity:.7;margin-top:8px">앱 버전 12.15-61</p><div class="dpBtns one"><button type="button" data-a="x">닫기</button></div></div>`;
   document.body.appendChild(bk);dpEl=bk;bk.onclick=e=>{e.stopPropagation();if(e.target===bk||e.target.closest('button'))dpClose()}};
 
 stamp(true);
