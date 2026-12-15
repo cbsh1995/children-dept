@@ -50,7 +50,7 @@ h2{font-size:19px;font-weight:700;margin:0 0 12px}
 .bal{background:var(--green);color:#fff;border-radius:18px;padding:22px 24px}
 .bal .lbl{font-size:15px;opacity:.9}
 .bal .big{font-size:clamp(40px,7vw,60px);font-weight:900;letter-spacing:-.03em;line-height:1.05;white-space:nowrap}
-.bal .sub{display:grid;grid-template-columns:repeat(auto-fit,minmax(8em,1fr));gap:10px;margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.35)}
+.bal .sub{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.35)}
 .bal .sub b{display:block;font-size:20px;white-space:nowrap}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
 .months{display:grid;gap:9px}
@@ -302,7 +302,14 @@ h2.secT{font-size:21px;font-weight:900;margin:0 0 12px;letter-spacing:-.2px}
 .dpBtns.three button.okGo{color:var(--greenInk);font-weight:800}.delD b.ink{color:var(--ink)}.delD b.gr{color:var(--greenInk)}.delD b+*{margin-left:0}
 .cloudBox{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:2px 0 10px}.cloudBox .row{flex-wrap:wrap;gap:8px}
 .cbT{margin:0 0 4px;font-weight:800;font-size:15px}.cbD{margin:0 0 10px;font-size:13px;color:var(--mute);line-height:1.5}
-.cbOn{color:var(--greenInk);font-size:13px}.cbOff{color:var(--mute);font-size:13px}.cbSt{font-weight:500;color:var(--mute);font-size:12.5px;margin-left:4px}.cbErr{color:var(--pinkInk)}
+.cbOn{color:var(--greenInk)}.cbOff{color:var(--mute)}
+.mpSec{display:grid;gap:8px}.mpH{margin:0;font-size:12.5px;font-weight:700;color:var(--mute);letter-spacing:.02em}
+.mpBtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mpBtns .btn{width:100%;min-height:46px;justify-content:center;text-align:center;padding:8px 6px;white-space:nowrap}.mpBtns .mpWide{grid-column:1/-1}
+.menuPanel .cloudBox{margin:0}.cloudBox .row{display:grid;grid-template-columns:1fr 1fr}.cloudBox .row .btn{width:100%;justify-content:center;white-space:nowrap;padding:8px 6px}.cloudBox .row .link{grid-column:1/-1;justify-self:start}
+.cloudBox [data-c="on"]{background:var(--green);border-color:var(--green);color:#fff}
+.cbOn,.cbOff{display:inline-block;vertical-align:2px;margin-left:4px;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;line-height:1.4}
+.cbOff{background:var(--panel);border:1px solid var(--line)}.cbOn{background:color-mix(in srgb,var(--green) 14%,transparent)}
+.cbSt{display:block;font-weight:500;color:var(--mute);font-size:12.5px;margin:3px 0 0}.cbSt:empty{display:none}.cbErr{color:var(--pinkInk)}
 .cbKey{font:700 24px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.5em;margin:0 0 10px;user-select:all}
 .cbJoin input{flex:1 1 100%;width:100%;min-width:0;box-sizing:border-box;text-align:center;font:700 24px/1.3 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.5em;text-indent:.5em;padding:10px 6px}.cbJoin input::placeholder{font-weight:400;font-size:17px;letter-spacing:.04em;text-indent:0}.cbJoin .btn{flex:1 1 auto;white-space:nowrap}
 .helpBox{display:flex;flex-direction:column;max-height:calc(100svh - 32px);width:min(460px,100%)}.hpBody{overflow:auto;flex:1;min-height:0;margin:0 -4px;padding:0 4px}.helpBox h3{font-size:15px;font-weight:800;margin:14px 0 4px;color:var(--gc)}.helpBox h3:first-child{margin-top:0}.helpBox ul{margin:4px 0 8px;padding-left:18px;font-size:14.5px;line-height:1.55;color:var(--ink)}.helpBox li{margin-bottom:8px}.helpBox li b{margin-right:4px}
@@ -336,8 +343,8 @@ h2.secT{font-size:21px;font-weight:900;margin:0 0 12px;letter-spacing:-.2px}
   <div class="install" id="install" hidden><span id="instTxt"><b>앱으로 설치</b>하면 아이콘을 눌러 바로 열 수 있어요.</span><span class="row" style="gap:6px"><button class="btn" id="instBtn">설치</button><button class="link" id="instX">닫기</button></span></div>
   <p class="msg" id="status">불러오는 중…</p>
   <div class="menuPanel" id="menuPanel" hidden>
-    <div class="row"><button class="btn" id="xlsBtn" disabled>이 모임 엑셀</button><button class="btn" id="xlsAll" disabled>전체 모임 엑셀</button><button class="btn" id="shareBtn" disabled style="background:#fee500;color:#191919;border-color:#fee500">카톡 공유</button></div>
-    <div class="row"><button class="btn" id="bakBtn">백업 파일 받기</button><button class="btn" id="resBtn">백업 불러오기</button><input type="file" id="resFile" accept=".json,application/json" hidden></div>
+    <div class="mpSec"><p class="mpH">엑셀·공유</p><div class="mpBtns"><button class="btn" id="xlsBtn" disabled>이 모임 엑셀</button><button class="btn" id="xlsAll" disabled>전체 모임 엑셀</button><button class="btn mpWide" id="shareBtn" disabled style="background:#fee500;color:#191919;border-color:#fee500">카톡 공유</button></div></div>
+    <div class="mpSec"><p class="mpH">백업</p><div class="mpBtns"><button class="btn" id="bakBtn">백업 파일 받기</button><button class="btn" id="resBtn">백업 불러오기</button></div><input type="file" id="resFile" accept=".json,application/json" hidden></div>
     <div class="cloudBox" id="cloudBox"></div>
     <div class="grid">
       <div class="bal">
@@ -674,7 +681,7 @@ $('helpBtn').onclick=()=>{dpClose();const bk=document.createElement('div');bk.cl
 <li>홈 화면에 추가(설치)해 두면 아이콘으로 바로 열리고, 인터넷이 없어도 입력할 수 있어요.</li>
 <li>[✕ 닫기]로 앱을 닫아요. 휴대폰에 따라 닫히지 않으면 홈 버튼으로 나가면 돼요. 입력한 내용은 이미 저장돼 있어요.</li>
 </ul></div>
-<p class="delD" style="opacity:.7;margin-top:8px">앱 버전 12.15-68</p><div class="dpBtns one"><button type="button" data-a="x">닫기</button></div></div>`;
+<p class="delD" style="opacity:.7;margin-top:8px">앱 버전 12.15-69</p><div class="dpBtns one"><button type="button" data-a="x">닫기</button></div></div>`;
   document.body.appendChild(bk);dpEl=bk;bk.onclick=e=>{e.stopPropagation();if(e.target===bk||e.target.closest('button'))dpClose()}};
 
 stamp(true);
@@ -1025,7 +1032,7 @@ function yearsHtml(sel){const cy=+today().slice(0,4),g=curGroup(),ys=g?entries.f
   return '<div class="mpHead" style="justify-content:center"><b>연도 선택</b></div><div class="mpGrid" style="grid-template-columns:repeat(3,minmax(0,1fr))">'+h+'</div><p class="mpNote">점이 있는 해에 내역이 있어요.</p>'}
 function monthsHtml(y,sel){const ym=today().slice(0,7),g=curGroup(),has=new Set(g?entries.filter(e=>e.g===g.id).map(e=>e.date.slice(0,7)):[]);
   let h='';for(let i=1;i<=12;i++){const m=y+'-'+pad(i);h+=`<button type="button" data-v="${m}" class="${has.has(m)?'has ':''}${m===ym?'cur ':''}${m===sel?'sel':''}"${m>ym?' disabled':''}>${i}월</button>`}
-  return `<div class="mpHead" style="justify-content:center"><b>${y}년 월 선택</b></div><div class="mpGrid">${h}</div><p class="mpNote">점이 있는 달에 내역이 있어요.</p>`}
+  return `<div class="mpHead" style="justify-content:center"><b>${y}년 월 선택</b></div><div class="mpBtns">${h}</div><p class="mpNote">점이 있는 달에 내역이 있어요.</p>`}
 const goVm=m=>{dmode='month';vm=m;yv=+m.slice(0,4);selDay=vm===today().slice(0,7)?today():vm+'-01';render()};
 $('yLbl').onclick=e=>{e.stopPropagation();if(popEl){closePop();return}openPop(e.currentTarget,yearsHtml(yv),v=>{yv=+v;render()})};
 $('mLblY').onclick=e=>{e.stopPropagation();if(popEl){closePop();return}openPop(e.currentTarget,yearsHtml(+vm.slice(0,4)),v=>{const t=today().slice(0,7);let m=v+'-'+vm.slice(5);if(m>t)m=t;goVm(m)})};
@@ -1237,7 +1244,7 @@ function dpOpen(inp){dpClose();const t=today(),cv=dpDesc.get.call(inp).slice(0,1
   const b=document.createElement('div');b.className='dpBack';b.innerHTML='<div class="dpBox" role="dialog" aria-label="날짜 선택"></div>';document.body.appendChild(b);dpEl=b;const box=b.firstChild;
   const fmt=d=>{const [y,m,dd]=d.split('-').map(Number);return y+'년 '+m+'월 '+dd+'일 ('+WD[new Date(y,m-1,dd).getDay()]+')'};
   const draw=()=>{const [y,m]=vmon.split('-').map(Number);let mid,grid,note;
-    if(ym){const lim=mx?mx.slice(0,7):'';mid=`<button type="button" class="dpHd" data-ym="1">${yy}년 ▴</button>`;grid='<div class="mpGrid">';
+    if(ym){const lim=mx?mx.slice(0,7):'';mid=`<button type="button" class="dpHd" data-ym="1">${yy}년 ▴</button>`;grid='<div class="mpBtns">';
       for(let i=1;i<=12;i++){const k=yy+'-'+pad(i);grid+=`<button type="button" data-mo="${k}" class="${hasM.has(k)?'has ':''}${k===t.slice(0,7)?'cur ':''}${k===vmon?'sel':''}"${lim&&k>lim?' disabled':''}>${i}월</button>`}
       grid+='</div>';note='달을 고르세요. 점이 있는 달에 내역이 있어요.'}
     else{const first=new Date(y,m-1,1).getDay(),dim=new Date(y,m,0).getDate();mid=`<button type="button" class="dpHd" data-ym="1" aria-label="연도·월 고르기">${y}년 ${m}월 ▾</button>`;
