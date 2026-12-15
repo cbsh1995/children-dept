@@ -309,7 +309,9 @@ h2.secT{font-size:21px;font-weight:900;margin:0 0 12px;letter-spacing:-.2px}
 .brand span,.topBtns .btn{white-space:nowrap}
 .dpBox .dpBtns.three{grid-template-columns:repeat(3,1fr)}.dpBox .dpBtns.one{grid-template-columns:1fr}
 @media (max-width:400px){.top h1{font-size:20px}.brand{gap:7px}.helpBtn{padding:5px 7px;font-size:11.5px}.topBtns{gap:6px}.topBtns .btn{padding:6px 10px;font-size:13.5px;min-height:38px}}
-@media (max-width:370px){.top h1{font-size:19px}.brand .logo{width:1.35em;height:1.35em}}
+.brand>span{flex:none;white-space:nowrap}
+@media (max-width:370px){.top h1{font-size:19px}.brand{gap:5px}.brand .logo{width:1.3em;height:1.3em}.helpBtn{padding:5px 6px;font-size:11px;margin-left:0}.topBtns{gap:4px}.topBtns .btn{padding:6px 8px;font-size:13px}}
+@media (max-width:340px){.top h1{font-size:17.5px}.topBtns .btn{padding:6px 7px;font-size:12.5px}}
 .rnBox{max-height:calc(100svh - 32px);overflow:auto}
 .duForm select{width:100%}.duMore{display:grid;gap:8px;margin-top:8px}.duTwo{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .duForm textarea{font:inherit;font-size:15px;padding:8px 10px;min-height:0;border-width:1px}.duForm small{font-weight:400}
@@ -672,7 +674,7 @@ $('helpBtn').onclick=()=>{dpClose();const bk=document.createElement('div');bk.cl
 <li>홈 화면에 추가(설치)해 두면 아이콘으로 바로 열리고, 인터넷이 없어도 입력할 수 있어요.</li>
 <li>[✕ 닫기]로 앱을 닫아요. 휴대폰에 따라 닫히지 않으면 홈 버튼으로 나가면 돼요. 입력한 내용은 이미 저장돼 있어요.</li>
 </ul></div>
-<p class="delD" style="opacity:.7;margin-top:8px">앱 버전 12.15-66</p><div class="dpBtns one"><button type="button" data-a="x">닫기</button></div></div>`;
+<p class="delD" style="opacity:.7;margin-top:8px">앱 버전 12.15-67</p><div class="dpBtns one"><button type="button" data-a="x">닫기</button></div></div>`;
   document.body.appendChild(bk);dpEl=bk;bk.onclick=e=>{e.stopPropagation();if(e.target===bk||e.target.closest('button'))dpClose()}};
 
 stamp(true);
