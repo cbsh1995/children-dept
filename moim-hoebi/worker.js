@@ -40,6 +40,20 @@ export function mergeInto(stored, incoming) {
 }
 
 export class Book extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    // 기기가 보내는 'ping'에는 Durable Object를 깨우지 않고 바로 'pong'으로 답함 (비용·배터리 절약)
+    try { this.ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong')) } catch (_) {}
+  }
+  kickOthers(sid) {
+    for (const ws of this.ctx.getWebSockets()) {
+      if (this.ctx.getTags(ws)[0] === sid) continue;
+      try { ws.send('kick'); ws.close(4001, 'kicked') } catch (_) {}
+    }
+  }
+  webSocketMessage() {}
+  webSocketClose(ws, code) { try { ws.close(code === 1005 || code === 1006 ? 1000 : code, 'bye') } catch (_) {} }
+  webSocketError(ws) { try { ws.close(1011, 'err') } catch (_) {} }
   async load() {
     const st = this.ctx.storage, out = { g: new Map(), e: new Map(), dels: {} };
     for (const [k, v] of await st.list({ prefix: 'g:' })) out.g.set(k.slice(2), v);
@@ -67,9 +81,20 @@ export class Book extends DurableObject {
       await st.put('meta:at', Date.now());
       // 한 번호에 한 기기만: 로그인(new/join)한 기기가 표를 가져가고, 표가 다른 기기는 내역만 합친 뒤 로그아웃시킴
       const sidH = req.headers.get('X-Sid') || '', sid = SID_RE.test(sidH) ? sidH : '', active = (await st.get('meta:sid')) || '';
-      if (mode === 'new' || mode === 'join' || (!active && sid)) { if (sid) await st.put('meta:sid', sid) }
+      if (mode === 'new' || mode === 'join' || (!active && sid)) { if (sid) { await st.put('meta:sid', sid); this.kickOthers(sid) } }
       else if (active && sid !== active) return json({ ok: false, err: 'kicked' }, 409);
       return json({ ok: true, at: Date.now(), groups: [...stored.g.values()], entries: [...stored.e.values()], dels: stored.dels, photos });
+    }
+    // 켜 둔 기기와 계속 이어 두는 줄(WebSocket): 다른 기기가 로그인하면 바로 알려서 곧장 로그아웃되게 함
+    if (u.pathname === '/api/watch' && req.headers.get('Upgrade') === 'websocket') {
+      if ((await st.get('meta:at')) == null) return json({ ok: false, err: 'none' }, 404);
+      const sidQ = u.searchParams.get('s') || '';
+      if (!SID_RE.test(sidQ)) return json({ ok: false, err: 'bad' }, 400);
+      const [client, server] = Object.values(new WebSocketPair());
+      this.ctx.acceptWebSocket(server, [sidQ]);
+      const active = (await st.get('meta:sid')) || '';
+      if (active && active !== sidQ) { server.send('kick'); server.close(4001, 'kicked') }
+      return new Response(null, { status: 101, webSocket: client });
     }
     const m = u.pathname.match(/^\/api\/photo\/([^/]+)$/);
     if (m && PID_RE.test(m[1])) {
@@ -111,7 +136,7 @@ export default {
     const u = new URL(req.url);
     if (!u.pathname.startsWith('/api/')) return env.ASSETS.fetch(req);
     if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
-    const key = (req.headers.get('X-Key') || '').toUpperCase();
+    const key = (req.headers.get('X-Key') || (u.pathname === '/api/watch' ? u.searchParams.get('k') : '') || '').toUpperCase();
     if (!KEY_RE.test(key)) return json({ ok: false, err: 'key' }, 401);
     const len = +(req.headers.get('Content-Length') || 0);
     if (len > MAX_JSON) return json({ ok: false, err: 'size' }, 413);
