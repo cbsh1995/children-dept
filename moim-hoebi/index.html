@@ -333,6 +333,8 @@ h2.secT{font-size:21px;font-weight:900;margin:0 0 12px;letter-spacing:-.2px}
 .cbJoin .btn.solid:disabled{opacity:.35;cursor:default}
 .cloudBox .row .btn.logout{grid-column:1/-1;color:var(--pinkInk);border-color:light-dark(#f0b8c8,#6b2a40)}
 .mpH .mpN{font-weight:500;margin-left:2px}
+.cbT .cbN{font-size:12.5px;font-weight:500;color:var(--mute)}
+.hlpT{width:100%;border-collapse:collapse;font-size:13.5px;margin:4px 0 8px}.hlpT th,.hlpT td{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left;vertical-align:top}.hlpT thead th{font-size:13px;color:var(--mute);font-weight:700}.hlpT tbody th{white-space:nowrap;color:var(--mute);font-weight:700}
 </style>
 </head>
 <body>
@@ -573,9 +575,9 @@ function renderCloud(){const b=$('cloudBox');if(!b)return;
     const go=f.querySelector('.btn.solid');inp.oninput=()=>{const d=inp.value.replace(/\D/g,'').slice(0,6);inp.value=d;$('cbMsg').textContent='';go.disabled=d.length!==6;if(d.length===6)inp.blur()};
     f.onsubmit=e=>{e.preventDefault();const k=inp.value.replace(/\D/g,'');if(k.length!==6){$('cbMsg').textContent='숫자 6자리를 넣어 주세요.';return}
       cloudFormMsg='';cloudOn(k,cloudMode)};return}
-  if(!cloudKey){b.innerHTML=`<p class="cbT">클라우드 자동 저장 <span class="cbOff">꺼짐</span></p><p class="cbD">켜 두면 입력할 때마다 인터넷에 자동으로 저장돼요. 휴대폰을 바꾸거나 잃어버려도 장부가 남고, 휴대폰과 PC 기록도 저절로 맞춰져요.</p><div class="row"><button type="button" class="btn solid" data-c="on">자동 저장 켜기</button><button type="button" class="btn" data-c="join">번호로 로그인</button></div>`;return}
+  if(!cloudKey){b.innerHTML=`<p class="cbT">클라우드 자동 저장 <span class="cbN">(온라인 자동 백업O)</span> <span class="cbOff">꺼짐</span></p><p class="cbD">켜 두면 입력할 때마다 인터넷에 자동으로 저장돼요. 휴대폰을 바꾸거나 잃어버려도 장부가 남고, 휴대폰과 PC 기록도 저절로 맞춰져요.</p><div class="row"><button type="button" class="btn solid" data-c="on">자동 저장 켜기</button><button type="button" class="btn" data-c="join">번호로 로그인</button></div>`;return}
   const st=cloudBusy?'저장하는 중…':cloudErr?`<span class="cbErr">${esc(cloudErr)}</span>`:cloudAt?`${cloudHm(cloudAt)} 저장됨`:'';
-  b.innerHTML=`<p class="cbT">클라우드 자동 저장 <span class="cbOn">켜짐</span> <span class="cbSt">${st}</span></p><p class="cbD">다른 휴대폰이나 PC에서 [번호로 로그인]을 누르고 이 번호를 넣으면 같은 장부를 써요. 번호는 장부 열쇠라서 꼭 적어 두고, 내 기기에만 넣어 주세요.</p><div class="cbKey">${fmtKey(cloudKey)}</div><div class="row"><button type="button" class="btn" data-c="copy">번호 복사</button><button type="button" class="btn" data-c="now">지금 저장</button><button type="button" class="btn logout" data-c="off">로그아웃</button></div>`}
+  b.innerHTML=`<p class="cbT">클라우드 자동 저장 <span class="cbN">(온라인 자동 백업O)</span> <span class="cbOn">켜짐</span> <span class="cbSt">${st}</span></p><p class="cbD">다른 휴대폰이나 PC에서 [번호로 로그인]을 누르고 이 번호를 넣으면 같은 장부를 써요. 번호는 장부 열쇠라서 꼭 적어 두고, 내 기기에만 넣어 주세요.</p><div class="cbKey">${fmtKey(cloudKey)}</div><div class="row"><button type="button" class="btn" data-c="copy">번호 복사</button><button type="button" class="btn" data-c="now">지금 저장</button><button type="button" class="btn logout" data-c="off">로그아웃</button></div>`}
 function cloudOn(k,how){cloudKey=k;cloudFirst=how||'';cloudMode='';cloudErr='';LS('hoebi.sync',k);setDirty(true);renderCloud();cloudSync()}
 $('cloudBox').onclick=async e=>{const c=e.target.closest('[data-c]')?.dataset.c;if(!c)return;
   if(c==='on'||c==='join'){cloudMode=c==='on'?'new':'join';cloudFormMsg='';renderCloud();$('cbIn').focus()}
@@ -692,11 +694,21 @@ $('helpBtn').onclick=()=>{dpClose();const bk=document.createElement('div');bk.cl
 <li>켜 두면 입력할 때마다 저절로 저장돼요. 인터넷이 안 될 때 넣은 내역은 연결되면 올라가요. 연결 번호는 메뉴·현황에서 언제든 다시 보고 [번호 복사]할 수 있어요.</li>
 <li>[로그아웃]을 누르면 이 기기 화면에서는 장부가 지워지지만 클라우드 장부는 그대로 남아요. [번호로 로그인]에 번호를 다시 넣으면 이어서 쓸 수 있어요. 저장이 덜 끝났으면 로그아웃되지 않아요.</li>
 </ul>
+<h3>백업 파일과 클라우드 저장, 무엇이 다른가요?</h3>
+<table class="hlpT"><thead><tr><th></th><th>백업 파일</th><th>클라우드 저장</th></tr></thead><tbody>
+<tr><th>저장 장소</th><td>내 휴대폰(PC) 다운로드 폴더</td><td>인터넷(클라우드)</td></tr>
+<tr><th>저장 시점</th><td>버튼을 누를 때만</td><td>입력할 때마다 자동</td></tr>
+<tr><th>여러 기기</th><td>안 돼요</td><td>같은 번호로 함께 써요</td></tr>
+<tr><th>되살리기</th><td>[백업 불러오기]</td><td>[번호로 로그인]</td></tr>
+<tr><th>인터넷</th><td>필요 없어요</td><td>필요해요</td></tr>
+</tbody></table>
+<ul><li>평소에는 클라우드 저장을 켜 두고, 한 달에 한 번쯤 백업 파일도 받아 두면 가장 안전해요. 실수로 지운 내용이 클라우드에도 저장됐거나 번호를 잊었을 때 백업 파일로 되살릴 수 있어요.</li>
+<li>엑셀 파일은 보기·공유용이라 백업이 되지 않아요.</li></ul>
 <h3>설치·기타</h3><ul>
 <li>홈 화면에 추가(설치)해 두면 아이콘으로 바로 열리고, 인터넷이 없어도 입력할 수 있어요.</li>
 <li>[✕ 닫기]로 앱을 닫아요. 휴대폰에 따라 닫히지 않으면 홈 버튼으로 나가면 돼요. 입력한 내용은 이미 저장돼 있어요.</li>
 </ul></div>
-<p class="delD" style="opacity:.7;margin-top:8px">앱 버전 12.17-73</p><div class="dpBtns one"><button type="button" data-a="x">닫기</button></div></div>`;
+<p class="delD" style="opacity:.7;margin-top:8px">앱 버전 12.17-74</p><div class="dpBtns one"><button type="button" data-a="x">닫기</button></div></div>`;
   document.body.appendChild(bk);dpEl=bk;bk.onclick=e=>{e.stopPropagation();if(e.target===bk||e.target.closest('button'))dpClose()}};
 
 stamp(true);
