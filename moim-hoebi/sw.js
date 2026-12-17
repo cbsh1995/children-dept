@@ -1,5 +1,5 @@
 // 머니로그(모임 회비 장부): 인터넷이 없어도 열리도록 앱 파일을 보관합니다.
-const VER='hoebi-v75';
+const VER='hoebi-v76';
 const FILES=['./','index.html','manifest.webmanifest','xlsx.full.min.js','icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VER).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==VER).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
