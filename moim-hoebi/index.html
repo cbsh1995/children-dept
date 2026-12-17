@@ -549,9 +549,10 @@ const fmtKey=k=>k;
 function cloudKick(ms){if(!cloudKey)return;clearTimeout(cloudT);cloudT=setTimeout(cloudSync,ms??1500)}
 async function cloudSync(){if(!cloudKey)return;if(cloudBusy){cloudAgain=true;return}cloudBusy=true;renderCloud();const seq=editSeq;
   try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),20000);
-    const r=await fetch('/api/sync',{method:'POST',cache:'no-store',signal:ac.signal,headers:{'Content-Type':'application/json','X-Key':cloudKey,...(cloudFirst?{'X-Mode':cloudFirst}:{})},body:JSON.stringify({groups:store.groups,entries:store.entries,dels:store.dels||{}})});clearTimeout(t);
+    const r=await fetch('/api/sync',{method:'POST',cache:'no-store',signal:ac.signal,headers:{'Content-Type':'application/json','X-Key':cloudKey,'X-Sid':cloudSid,...(cloudFirst?{'X-Mode':cloudFirst}:{})},body:JSON.stringify({groups:store.groups,entries:store.entries,dels:store.dels||{}})});clearTimeout(t);
     const ct=r.headers.get('content-type')||'';if(!ct.includes('json'))throw new Error('noapi');
     const j=await r.json();
+    if(j.err==='kicked'){cloudBusy=false;await cloudKicked();return}
     if(j.err==='taken'||j.err==='none'){const was=cloudFirst;cloudKey='';cloudFirst='';LS('hoebi.sync','');cloudMode=was;cloudFormMsg=j.err==='taken'?'이미 다른 사람이 쓰고 있는 번호예요. 다른 번호로 정해 주세요.':'이 번호로 저장된 장부가 없어요. 번호를 다시 확인해 주세요.';cloudBusy=false;renderCloud();return}
     if(!r.ok||!j.ok)throw new Error(j.err==='key'?'번호가 맞지 않아요':j.err==='slow'?'시도가 너무 많아요. 잠시 뒤에 다시 해 주세요':'서버 오류 '+r.status);
     cloudFirst='';
@@ -578,7 +579,9 @@ function renderCloud(){const b=$('cloudBox');if(!b)return;
   if(!cloudKey){b.innerHTML=`<p class="cbT">클라우드 자동 저장 <span class="cbN">(온라인 자동 백업O)</span> <span class="cbOff">꺼짐</span></p><p class="cbD">켜 두면 입력할 때마다 인터넷에 자동으로 저장돼요. 휴대폰을 바꾸거나 잃어버려도 장부가 남고, 휴대폰과 PC 기록도 저절로 맞춰져요.</p><div class="row"><button type="button" class="btn solid" data-c="on">자동 저장 켜기</button><button type="button" class="btn" data-c="join">번호로 로그인</button></div>`;return}
   const st=cloudBusy?'저장하는 중…':cloudErr?`<span class="cbErr">${esc(cloudErr)}</span>`:cloudAt?`${cloudHm(cloudAt)} 저장됨`:'';
   b.innerHTML=`<p class="cbT">클라우드 자동 저장 <span class="cbN">(온라인 자동 백업O)</span> <span class="cbOn">켜짐</span> <span class="cbSt">${st}</span></p><p class="cbD">다른 휴대폰이나 PC에서 [번호로 로그인]을 누르고 이 번호를 넣으면 같은 장부를 써요. 번호는 장부 열쇠라서 꼭 적어 두고, 내 기기에만 넣어 주세요.</p><div class="cbKey">${fmtKey(cloudKey)}</div><div class="row"><button type="button" class="btn" data-c="copy">번호 복사</button><button type="button" class="btn" data-c="now">지금 저장</button><button type="button" class="btn logout" data-c="off">로그아웃</button></div>`}
-function cloudOn(k,how){cloudKey=k;cloudFirst=how||'';cloudMode='';cloudErr='';LS('hoebi.sync',k);setDirty(true);renderCloud();cloudSync()}
+const newSid=()=>Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'[b&63]).join('');
+let cloudSid=LS('hoebi.sid')||'';if(cloudKey&&!cloudSid){cloudSid=newSid();LS('hoebi.sid',cloudSid)}
+function cloudOn(k,how){cloudSid=newSid();LS('hoebi.sid',cloudSid);cloudKey=k;cloudFirst=how||'';cloudMode='';cloudErr='';LS('hoebi.sync',k);setDirty(true);renderCloud();cloudSync()}
 $('cloudBox').onclick=async e=>{const c=e.target.closest('[data-c]')?.dataset.c;if(!c)return;
   if(c==='on'||c==='join'){cloudMode=c==='on'?'new':'join';cloudFormMsg='';renderCloud();$('cbIn').focus()}
   else if(c==='x'){cloudMode='';cloudFormMsg='';renderCloud()}
@@ -592,10 +595,17 @@ $('cloudBox').onclick=async e=>{const c=e.target.closest('[data-c]')?.dataset.c;
     if(dirty||cloudErr){status('');alert('아직 클라우드에 다 저장되지 않아서 로그아웃하지 않았어요.\n인터넷 연결을 확인하고 [지금 저장]을 누른 뒤 다시 해 주세요.');return}
     const used=[...new Set(store.entries.map(x=>x.ph).filter(Boolean))],have=new Set();for(const id of used){const v=await phGet(id);if(v&&v.up)have.add(id)}
     if(have.size<used.length){await upPhotos(have);for(const id of used){const v=await phGet(id);if(v&&!v.up){status('');alert('영수증 사진이 아직 다 올라가지 않아서 로그아웃하지 않았어요.\n인터넷 연결을 확인하고 잠시 뒤 다시 해 주세요.');return}}}
-    cloudKey='';cloudFirst='';cloudErr='';cloudMode='';cloudAt=0;LS('hoebi.sync','');LS('hoebi.syncAt','0');setDirty(false);
+    await cloudClearLocal();status('로그아웃했어요. 다시 보려면 [번호로 로그인]을 눌러 주세요.')}};
+async function cloudClearLocal(){clearTimeout(cloudT);cloudKey='';cloudSid='';cloudFirst='';cloudErr='';cloudMode='';cloudAt=0;LS('hoebi.sync','');LS('hoebi.sid','');LS('hoebi.syncAt','0');setDirty(false);
     store={groups:[],entries:[],dels:{}};persist();cur=null;LS('hoebi.cur','');try{localStorage.removeItem('hoebi.bak');localStorage.removeItem('hoebi.mod')}catch(_){}
     await pTx('readwrite',x=>x.clear()).catch(()=>{});
-    groups=[];entries=[];render();renderCloud();bakDot();status('로그아웃했어요. 다시 보려면 [번호로 로그인]을 눌러 주세요.')}};
+    groups=[];entries=[];render();renderCloud();bakDot()}
+/* 같은 번호로 다른 기기가 로그인하면: 남은 사진까지 올린 뒤 이 기기는 자동 로그아웃 */
+async function cloudKicked(){const k=cloudKey;
+  try{const used=[...new Set(store.entries.map(x=>x.ph).filter(Boolean))],have=new Set();for(const id of used){const v=await phGet(id);if(v&&v.up)have.add(id)}if(have.size<used.length)await upPhotos(have)}catch(_){}
+  await cloudClearLocal();dpClose();$('menuPanel').hidden=true;updMenu();
+  status('같은 번호('+fmtKey(k)+')로 다른 기기에서 로그인해서, 이 기기는 자동으로 로그아웃됐어요.');
+  setTimeout(()=>alert('같은 번호로 다른 기기에서 로그인했어요.\n이 기기는 자동으로 로그아웃됐어요. 장부는 클라우드에 그대로 있어요.\n\n다시 쓰려면 [번호로 로그인]을 눌러 주세요. (그러면 다른 기기가 로그아웃돼요)'),50)}
 window.addEventListener('online',()=>cloudKick(300));
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')cloudKick(300)});
 setInterval(()=>{if(document.visibilityState==='visible')cloudKick(0)},120000);
@@ -708,7 +718,7 @@ $('helpBtn').onclick=()=>{dpClose();const bk=document.createElement('div');bk.cl
 <li>홈 화면에 추가(설치)해 두면 아이콘으로 바로 열리고, 인터넷이 없어도 입력할 수 있어요.</li>
 <li>[✕ 닫기]로 앱을 닫아요. 휴대폰에 따라 닫히지 않으면 홈 버튼으로 나가면 돼요. 입력한 내용은 이미 저장돼 있어요.</li>
 </ul></div>
-<p class="delD" style="opacity:.7;margin-top:8px">앱 버전 12.17-74</p><div class="dpBtns one"><button type="button" data-a="x">닫기</button></div></div>`;
+<p class="delD" style="opacity:.7;margin-top:8px">앱 버전 12.17-75</p><div class="dpBtns one"><button type="button" data-a="x">닫기</button></div></div>`;
   document.body.appendChild(bk);dpEl=bk;bk.onclick=e=>{e.stopPropagation();if(e.target===bk||e.target.closest('button'))dpClose()}};
 
 stamp(true);

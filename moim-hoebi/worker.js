@@ -5,9 +5,10 @@ import { DurableObject } from 'cloudflare:workers';
 
 const KEY_RE = /^[0-9]{6}$/;
 const PID_RE = /^[A-Za-z0-9_-]{4,40}$/;
+const SID_RE = /^[A-Za-z0-9_-]{8,40}$/;   // 기기 표(로그인한 기기 하나만 쓰게)
 const MAX_JSON = 4 * 1024 * 1024;   // 장부 한 번에 4MB까지
 const MAX_PHOTO = 1536 * 1024;      // 사진 한 장 1.5MB까지
-const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Content-Type, X-Key, X-Mode', 'Access-Control-Allow-Methods': 'GET, POST, PUT, OPTIONS' };
+const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Content-Type, X-Key, X-Mode, X-Sid', 'Access-Control-Allow-Methods': 'GET, POST, PUT, OPTIONS' };
 
 const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...CORS } });
 
@@ -64,6 +65,10 @@ export class Book extends DurableObject {
       for (let i = 0; i < del.length; i += 100) await st.delete(del.slice(i, i + 100));
       const photos = (await st.get('pidx')) || [];
       await st.put('meta:at', Date.now());
+      // 한 번호에 한 기기만: 로그인(new/join)한 기기가 표를 가져가고, 표가 다른 기기는 내역만 합친 뒤 로그아웃시킴
+      const sidH = req.headers.get('X-Sid') || '', sid = SID_RE.test(sidH) ? sidH : '', active = (await st.get('meta:sid')) || '';
+      if (mode === 'new' || mode === 'join' || (!active && sid)) { if (sid) await st.put('meta:sid', sid) }
+      else if (active && sid !== active) return json({ ok: false, err: 'kicked' }, 409);
       return json({ ok: true, at: Date.now(), groups: [...stored.g.values()], entries: [...stored.e.values()], dels: stored.dels, photos });
     }
     const m = u.pathname.match(/^\/api\/photo\/([^/]+)$/);
